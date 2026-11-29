@@ -133,7 +133,36 @@ TPLS.push(
   { id: "drache", k: "fantasie", lock: "tp_fantasie", n: "Drache", e: "🐉", s: [["d", "M80 285 Q20 300 40 340 L22 356 L58 352 Q48 320 96 300 Z"], ["p", "128,215 88,105 122,140 146,112 162,150 180,132 178,215"], ["e", 110, 322, 24, 16], ["e", 190, 322, 24, 16], ["e", 150, 262, 82, 60], ["e", 138, 278, 46, 38], ["p", "188,232 212,138 246,148 224,248"], ["p", "232,108 242,80 252,110"], ["p", "214,112 218,86 232,112"], ["e", 242, 132, 42, 26], ["c", 250, 124, 5], ["c", 276, 136, 3], ["d", "M284 140 Q302 128 298 148 Q314 150 292 162 Z"], ["p", "120,205 128,190 136,205"], ["p", "146,201 154,186 162,201"], ["p", "172,206 180,191 188,206"]] },
   { id: "weltall", k: "fantasie", lock: "tp_fantasie", n: "Weltall", e: "🪐", s: [["e", 150, 205, 125, 24], ["c", 150, 200, 70], ["d", "M25 205 Q150 252 275 205"], ["d", "M110 160 Q150 145 190 165"], ["c", 55, 62, 26], ["c", 48, 55, 6], ["c", 63, 70, 4], ["c", 250, 335, 28], ["c", 242, 328, 6], ["c", 258, 344, 5], ["p", "60,330 75,300 90,330"], ["r", 66, 330, 18, 30], ["p", "70,360 80,360 75,378"], starP(240, 60, 18, 7), starP(270, 120, 12, 5), starP(30, 260, 14, 6), starP(160, 345, 12, 5), starP(115, 60, 10, 4)] }
 );
-const TPL_CATS = [["fantasie", "🦄 Fantasie"], ["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"]];
+/* 1.15: weitere Bilder zum Freischalten */
+const MANDALA2 = [[7, 14, 7], [18, 9, 6], [11, 11, 11], [24, 12, 6], [6, 6, 12], [15, 10, 5], [13, 13, 13], [22, 11, 11], [5, 10, 5], [16, 16, 8]];
+MANDALA2.forEach(([n1, n2, n3], i) => {
+  const cx = 150, cy = 200;
+  TPLS.push({ id: "mandalaB" + (i + 1), k: "mandala", lock: "tp_mandala2", n: "Mandala " + (11 + i), e: "🌀", s: [
+    ["c", cx, cy, 145], ...ring(cx, cy, 108, 145, n1, 2.4 / n1 * 2, Math.PI / n1), ["c", cx, cy, 108],
+    ...(i % 3 === 0 ? [starP(cx, cy, 106, 72, n2)] : ring(cx, cy, 70, 108, n2, 2.4 / n2 * 1.7)), ["c", cx, cy, 72],
+    ...ring(cx, cy, 38, 72, n3, 2.4 / n3 * 1.5, i % 2 ? Math.PI / n3 : 0), ["c", cx, cy, 38],
+    ...(i % 2 ? [starP(cx, cy, 36, 16, 5 + (i % 4))] : ring(cx, cy, 12, 37, 6, 0.6)), ["c", cx, cy, 11]] });
+});
+for (let n = 11; n <= 20; n++) {
+  const dots = [];
+  for (let k = 0; k < n; k++) { const r = Math.floor(k / 5), c = k % 5; dots.push(["c", 150 + (c - 2) * 40 + (r % 2 ? 0 : 0), 268 + r * 32, 13]); }
+  TPLS.push({ id: "zahl" + n, k: "zahlen", lock: "tp_zahlen2", n: "Zahl " + n, e: String(n), s: [["g", String(n), 150, 125, 165], ...dots] });
+}
+/* Muster: Flächen zum bunten Ausmalen */
+const MUSTER = [
+  ["Kreise", () => { const o = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) { o.push(["c", 45 + x * 70, 50 + y * 75, 32]); o.push(["c", 45 + x * 70, 50 + y * 75, 16]); } return o; }],
+  ["Karos", () => { const o = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) o.push(["r", 15 + x * 45, 20 + y * 45, 45, 45]); return o; }],
+  ["Dreiecke", () => { const o = []; for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { const X = 15 + x * 45, Y = 25 + y * 60; o.push(["p", `${X},${Y + 60} ${X + 22.5},${Y} ${X + 45},${Y + 60}`]); } return o; }],
+  ["Waben", () => { const o = []; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) { const cx = 40 + x * 55 + (y % 2 ? 27 : 0), cy = 40 + y * 48, r = 30; o.push(["p", [0, 1, 2, 3, 4, 5].map(k => `${(cx + r * Math.cos(k * Math.PI / 3 + Math.PI / 6)).toFixed(1)},${(cy + r * Math.sin(k * Math.PI / 3 + Math.PI / 6)).toFixed(1)}`).join(" ")]); } return o; }],
+  ["Wellen", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 1; y < 9; y++) o.push(["d", `M15 ${20 + y * 40} Q50 ${y * 40} 85 ${20 + y * 40} T155 ${20 + y * 40} T225 ${20 + y * 40} T295 ${20 + y * 40}`]); return o; }],
+  ["Sterne", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) o.push(starP(50 + x * 67 + (y % 2 ? 20 : 0), 60 + y * 72, 30, 13)); return o; }],
+  ["Herzen", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) o.push(["d", heartD(50 + x * 67, 65 + y * 70, 24)]); return o; }],
+  ["Schachbrett-Kreise", () => { const o = [["r", 15, 20, 270, 360]]; for (let k = 1; k <= 6; k++) o.push(["c", 150, 200, k * 24]); o.push(["l", "15,200 285,200"], ["l", "150,20 150,380"], ["l", "15,20 285,380"], ["l", "285,20 15,380"]); return o; }],
+  ["Spirale", () => { const o = [["r", 15, 20, 270, 360]]; let d = "M150 200"; for (let a = 0; a < Math.PI * 9; a += 0.2) d += ` L${(150 + a * 4.6 * Math.cos(a)).toFixed(1)} ${(200 + a * 4.6 * Math.sin(a)).toFixed(1)}`; o.push(["d", d], ["l", "15,200 285,200"], ["l", "150,20 150,380"]); return o; }],
+  ["Fische", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { const X = 60 + x * 90 + (y % 2 ? 25 : 0), Y = 60 + y * 70; o.push(["p", `${X + 28},${Y} ${X + 45},${Y - 14} ${X + 45},${Y + 14}`], ["e", X, Y, 32, 18], ["c", X - 16, Y - 4, 3]); } return o; }]
+];
+MUSTER.forEach(([n, f], i) => TPLS.push({ id: "muster" + (i + 1), k: "muster", lock: "tp_muster", n: "Muster: " + n, e: "🔷", s: f() }));
+const TPL_CATS = [["fantasie", "🦄 Fantasie"], ["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"], ["muster", "🔷 Muster"]];
 
 /* Schrift-Umriss: Buchstaben/Zahlen aus glyphs.js als hohle Buchstaben (["g", Text, Mitte x, Mitte y, Höhe]) */
 function tplGlyphs(f) {

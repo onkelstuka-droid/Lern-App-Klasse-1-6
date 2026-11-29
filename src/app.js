@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.14.0";
+const APP_VER = "1.15.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -30,7 +30,7 @@ function D() {
   const d = (G.data[p.id] = G.data[p.id] || {});
   d.xp = d.xp || 0; d.stars = d.stars || {}; d.plays = d.plays || {}; d.rev = d.rev || {}; d.hist = d.hist || {}; d.stk = d.stk || []; d.ok = d.ok || 0; d.all = d.all || 0;
   if (d.coins == null) d.coins = Math.floor(d.xp / 10); // Taler (1.14): wer schon Punkte hatte, bekommt die Taler dafür
-  d.owned = d.owned || []; d.lumi = d.lumi || {}; d.gbest = d.gbest || {};
+  d.owned = d.owned || []; d.lumi = d.lumi || {}; d.gbest = d.gbest || {}; d.troph = d.troph || {};
   return d;
 }
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -276,6 +276,7 @@ function go(v) {
 /* ======================= BILDSCHIRME ======================= */
 const app = () => $("#app");
 function render() {
+  applyTheme();
   if (SES) return;
   const p = P();
   if (!p || VIEW.v === "who") return renderWho();
@@ -336,7 +337,7 @@ function renderHome() {
   }).join("");
   app().innerHTML = `<div class="wrap">
     <div class="top"><button class="ava" data-act="who" aria-label="Kind wechseln">${p.av}</button>
-      <div class="hello sp"><b>${esc(p.name)}</b><span class="pill">🎒 Klasse ${p.cls}</span> <span class="pill">🏅 Level ${lv.n}</span></div>
+      <div class="hello sp"><b>${esc(p.name)}</b><span class="pill">🎒 Klasse ${p.cls}</span> <span class="pill">🏅 Level ${lv.n}</span>${owns("bd_champion") ? ` <span class="pill" style="background:#fff3c4">🏆 Lern-Champion</span>` : ""}</div>
       <button class="icon-btn" data-go="set" aria-label="Einstellungen">⚙️</button></div>
     <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${pick(msgs)}</div></div>
     <div class="stats">

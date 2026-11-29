@@ -378,3 +378,44 @@ body.noscroll #toast { bottom: 90px; }
 .pz-t.sel { outline: 4px solid var(--org); outline-offset: -4px; }
 .pz-prev { height: 54px; vertical-align: middle; border-radius: 6px; margin-left: 6px; box-shadow: var(--sh); background: #fff; }
 .st-cv { flex: 1; width: 100%; touch-action: none; display: block; }
+/* ---------- 1.15: neue Spiele, Lumi-Freund, Hintergründe ---------- */
+.lumi .l-pet { font-size: .42em; left: -.36em; bottom: -.05em; top: auto; }
+.g-msg { text-align: center; font-weight: 600; font-size: 18px; margin: 6px 0 10px; min-height: 24px; }
+.g-win { font-weight: 700; font-size: 19px; color: #a36a00; margin: 4px 0; }
+.race-vis { transform: scale(.85); transform-origin: top center; max-height: 220px; overflow: hidden; }
+.tf-ans { font-size: 24px; margin-top: 8px; }
+.tf-yes { background: var(--okbg) !important; border-color: var(--ok) !important; }
+.tf-no { background: var(--badbg) !important; border-color: var(--bad) !important; }
+.ttt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 340px; width: 100%; margin: 0 auto; }
+.ttt-c { aspect-ratio: 1; background: #fff; border-radius: 16px; font-size: 54px; box-shadow: 0 4px 0 var(--line); }
+.four { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: #3a6fd8; padding: 6px; border-radius: 14px; max-width: 420px; width: 100%; margin: 0 auto; }
+.four-c { aspect-ratio: 1; background: #fff; border-radius: 50%; font-size: 26px; line-height: 1; padding: 0; }
+.mole { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 360px; width: 100%; margin: auto; }
+.mole-h { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#6b4f3a 55%, #8b6a4f 56%); font-size: 52px; box-shadow: inset 0 6px 0 rgba(0,0,0,.25); }
+.mole-h.up { background: radial-gradient(#8b6a4f 55%, #a67c52 56%); animation: pop .2s; }
+.simon { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 340px; width: 100%; margin: auto; }
+.sim { aspect-ratio: 1; border-radius: 26px; opacity: .55; box-shadow: 0 6px 0 rgba(0,0,0,.2); }
+.sim.lit { opacity: 1; transform: scale(1.05); box-shadow: 0 0 24px rgba(255,255,255,.9); }
+.hang-top { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.hang-lives { font-size: 24px; }
+.hang-word { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.hang-word span { width: 34px; height: 44px; border-bottom: 4px solid var(--ink); font-size: 30px; font-weight: 700; text-align: center; font-family: "Andika", "Fredoka", sans-serif; }
+.kbd { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.kbd button { height: 46px; border-radius: 12px; background: #fff; font-size: 20px; font-weight: 700; box-shadow: 0 3px 0 var(--line); }
+.kbd button.hit { background: var(--okbg); } .kbd button.miss { background: #eef3f8; color: #b4c2d1; }
+.scr { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.scr button { width: 52px; height: 56px; border-radius: 14px; background: var(--sun); font-size: 28px; font-weight: 700; box-shadow: 0 4px 0 #c99400; }
+.scr button[disabled] { opacity: .25; }
+.snake-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.snake-pad button { height: 54px; border-radius: 14px; background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); }
+.tpl-grid .tpl-lock { opacity: .5; } .tpl-grid .tpl-lock svg { filter: grayscale(1); }
+/* App-Hintergründe */
+body[data-theme] { background-repeat: no-repeat !important; background-attachment: fixed !important; }
+body[data-theme="weltall"] { background: linear-gradient(#0b1440, #2b2f77 60%, #4b3a8f) !important; }
+body[data-theme="weltall"] .wrap > .head .t, body[data-theme="weltall"] .sec h3, body[data-theme="weltall"] .wrap > .muted { color: #fff; }
+body[data-theme="meer"] { background: linear-gradient(#bdf0ff, #49b7e8 60%, #1f7fbf) !important; }
+body[data-theme="wald"] { background: linear-gradient(#e4f8d6, #9ad98a 60%, #4fa65a) !important; }
+body[data-theme="abend"] { background: linear-gradient(#ffd6a5, #ff9f80 50%, #b5679e) !important; }
+body[data-theme="regenbogen"] { background: linear-gradient(#ffd1dc, #fff3b0 25%, #c1f0c1 50%, #b8e1ff 75%, #e0c3fc) !important; }
+body[data-theme="blumen"] { background: radial-gradient(circle at 20% 30%, #ffc8e0 0 40px, transparent 41px), radial-gradient(circle at 80% 60%, #fff3a0 0 50px, transparent 51px), linear-gradient(#fdf0ff, #d9f7c8) !important; }
+body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 0 30px, #fff6fb 30px 60px) !important; }

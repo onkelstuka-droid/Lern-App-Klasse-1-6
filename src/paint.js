@@ -36,7 +36,8 @@ function renderPaint() {
   if (!PDOC) newDrawing();
   const colors = paintColors().map(c => `<button class="sw" data-color="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("");
   const sizes = [[5, 8], [10, 14], [22, 22], [36, 30]].map(([w, px]) => `<button class="tool" data-width="${w}" aria-label="Größe"><i style="width:${px}px;height:${px}px"></i></button>`).join("");
-  const brushes = ownedOf("brush").map(r => `<button class="tool wide" data-brush="${r.id}">${r.e} ${r.id === "b_glitter" ? "Glitzer" : "Regenbogen"}</button>`).join("");
+  const BRN = { b_glitter: "Glitzer", b_rainbow: "Regenbogen", b_stars: "Sterne", b_chalk: "Kreide" };
+  const brushes = ownedOf("brush").map(r => `<button class="tool wide" data-brush="${r.id}">${r.e} ${BRN[r.id]}</button>`).join("");
   const modes = `<button class="tool wide" data-mode="pen">🖌️ Pinsel</button>${brushes}<button class="tool wide" data-mode="fill">🪣 Füllen</button><button class="tool wide" data-mode="erase">🧽 Schwamm</button>`;
   const stamps = paintStamps().map(s => `<button class="tool" data-stamp="${s}">${s}</button>`).join("");
   if (PAINT_FULL) {
@@ -163,8 +164,24 @@ function initPaint() {
       for (let i = 1; i < pts.length; i++) { c.strokeStyle = `hsl(${(i * 6) % 360} 90% 55%)`; c.beginPath(); c.moveTo(pts[i - 1][0], pts[i - 1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
       return;
     }
-    c.strokeStyle = c.fillStyle = s.c;
-    polyline(c, pts, 0, s.w * sc);
+    if (s.br === "b_chalk") { // Kreide: mehrere dünne, leicht versetzte Striche
+      let seed = 3; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      c.strokeStyle = s.c; c.globalAlpha = 0.45; c.lineWidth = Math.max(1, s.w * sc * 0.35);
+      for (let k = 0; k < 5; k++) { const ox = (rnd() - 0.5) * s.w * sc * 0.8, oy = (rnd() - 0.5) * s.w * sc * 0.8; polyline(c, pts.map(([x, y]) => [x + ox, y + oy]), 0, c.lineWidth); }
+      c.globalAlpha = 1; c.lineWidth = s.w * sc; return;
+    }
+    if (s.br === "b_stars") { c.strokeStyle = c.fillStyle = s.c; c.globalAlpha = 0.35; polyline(c, pts, 0, s.w * sc * 0.4); c.globalAlpha = 1; }
+    else { c.strokeStyle = c.fillStyle = s.c; polyline(c, pts, 0, s.w * sc); }
+    if (s.br === "b_stars") { // Sternen-Pinsel: Sterne entlang des Strichs
+      const r = Math.max(4, s.w * sc * 0.9);
+      c.globalAlpha = 1; c.fillStyle = "#fff";
+      for (let i = 0; i < pts.length; i += Math.max(2, Math.round(r / 2))) {
+        const [x, y] = pts[i]; c.beginPath();
+        for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.42 : r; c[k ? "lineTo" : "moveTo"](x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+        c.closePath(); c.fillStyle = s.c; c.fill(); c.lineWidth = Math.max(1, sc); c.strokeStyle = "#fff"; c.stroke();
+      }
+      c.lineWidth = s.w * sc;
+    }
     if (s.br === "b_glitter") { // Glitzer: helle Funken (immer gleich, damit Rückgängig dasselbe Bild ergibt)
       let seed = 7;
       const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -280,10 +297,12 @@ function pickTemplate() {
   d.innerHTML = `<div class="modal-box tpl-box"><div class="row"><b style="font-size:22px" class="sp">🖍️ Ausmalbilder</b><button class="icon-btn" data-tpl-close aria-label="Schließen">✖</button></div>
     <div class="chips" style="margin:8px 0 0;flex-wrap:wrap;overflow:visible">${TPL_CATS.map(([k, n]) => `<button class="chip" data-tcat="${k}" aria-pressed="${k === TPL_CAT}">${n}</button>`).join("")}</div>
     <div class="tpl-grid" id="tplGrid"></div></div>`;
-  const fill = () => { const lk = TPLS.find(t => t.k === TPL_CAT && t.lock && !owns(t.lock)); if (lk) { d.querySelector("#tplGrid").innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:20px">🔒 Diese Bilder werden bei <b>${RW[lk.lock].xp} Punkten</b> freigeschaltet. Du hast ${D().xp} Punkte – weiter üben!</div>`; d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); return; } d.querySelector("#tplGrid").innerHTML = `<button data-tpl=""><span class="blank">📄</span><small>Leeres Blatt</small></button>` + TPLS.filter(t => t.k === TPL_CAT).map(t => `<button data-tpl="${t.id}">${tplSvg(t)}<small>${t.n}</small></button>`).join(""); d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); };
+  const fill = () => { const list = TPLS.filter(t => t.k === TPL_CAT); d.querySelector("#tplGrid").innerHTML = `<button data-tpl=""><span class="blank">📄</span><small>Leeres Blatt</small></button>` + list.map(t => t.lock && !owns(t.lock) ? `<button class="tpl-lock" data-tpllock="${t.lock}">${tplSvg(t)}<small>🔒 ab ${RW[t.lock].xp} Punkten</small></button>` : `<button data-tpl="${t.id}">${tplSvg(t)}<small>${t.n}</small></button>`).join(""); d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); };
   d.addEventListener("click", e => {
     const cb = e.target.closest("[data-tcat]");
     if (cb) { e.stopPropagation(); TPL_CAT = cb.dataset.tcat; fill(); d.querySelector("#tplGrid").scrollTop = 0; return; }
+    const lk = e.target.closest("[data-tpllock]");
+    if (lk) { e.stopPropagation(); toast(`🔒 Dieses Bild gibt es ab ${RW[lk.dataset.tpllock].xp} Punkten. Du hast ${D().xp}.`); return; }
     const b = e.target.closest("[data-tpl],[data-tpl-close]");
     if (!b && e.target !== d) return;
     e.stopPropagation(); d.remove();

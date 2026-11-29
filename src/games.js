@@ -1,7 +1,25 @@
-/* ======================= MINI-SPIELE (1.14) =======================
-   Freigeschaltet über Punkte (REWARDS t:"game"), jede Runde kostet GAME_COST Taler. */
-let GAME = null; // { id, el, stop }
-const GAME_INFO = { g_memory: "Memory", g_balloons: "Ballon-Rechnen", g_puzzle: "Bilder-Puzzle", g_stars: "Sterne fangen" };
+/* ======================= MINI-SPIELE (1.14, 1.15) =======================
+   Freigeschaltet über Punkte (REWARDS t:"game"), jede Runde kostet GAME_COST Taler.
+   Je nach Ergebnis Pokal 🥉🥈🥇 → 2/4/6 Taler zurück; Lernspiele (learn) geben 2 Punkte je richtige Antwort (max. 40). */
+let GAME = null; // { id, el, stop, on }
+/* Spiele: Name, Funktion, Lernspiel (gibt auch Punkte), Pokal-Stufen (Punktzahl für 🥉 🥈 🥇) */
+const GAME_DEFS = {
+  g_memory: { n: "Memory", f: () => gMemory, tiers: [8, 14, 20] },
+  g_balloons: { n: "Ballon-Rechnen", f: () => gBalloons, learn: true, tiers: [5, 10, 15] },
+  g_puzzle: { n: "Bilder-Puzzle", f: () => gPuzzle, tiers: [15, 25, 32] },
+  g_stars: { n: "Sterne fangen", f: () => gStars, tiers: [15, 30, 45] },
+  g_race: { n: "Rechen-Rennen", f: () => gRace, learn: true, tiers: [8, 15, 22] },
+  g_ttt: { n: "Tic-Tac-Toe", f: () => gTTT, tiers: [1, 2, 3] },
+  g_hang: { n: "Wort-Detektiv", f: () => gHang, learn: true, tiers: [2, 4, 5] },
+  g_mole: { n: "Hamster hauen", f: () => gMole, tiers: [15, 25, 35] },
+  g_scramble: { n: "Buchstaben-Salat", f: () => gScramble, learn: true, tiers: [3, 5, 6] },
+  g_simon: { n: "Farben-Melodie", f: () => gSimon, tiers: [4, 7, 10] },
+  g_four: { n: "Vier gewinnt", f: () => gFour, tiers: [1, 2, 3] },
+  g_tf: { n: "Wahr oder falsch?", f: () => gTF, learn: true, tiers: [8, 11, 14] },
+  g_snake: { n: "Schlange", f: () => gSnake, tiers: [5, 12, 20] }
+};
+const GAME_INFO = Object.fromEntries(Object.entries(GAME_DEFS).map(([k, v]) => [k, v.n]));
+const TIER_COINS = [0, 2, 4, 6];
 function startGame(id, again) {
   const d = D();
   if (!owns(id)) return toast("Dieses Spiel ist noch nicht freigeschaltet.");
@@ -12,9 +30,10 @@ function startGame(id, again) {
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
   if (!again) pushLayer(() => closeGame());
-  GAME = { id, el, stop: null };
-  el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RW[id].e} ${GAME_INFO[id]}</b><span class="pill" id="gInfo"></span><span class="pill">🪙 ${d.coins}</span></div><div class="g-body" id="gBody"></div>`;
-  ({ g_memory: gMemory, g_balloons: gBalloons, g_puzzle: gPuzzle, g_stars: gStars })[id]($("#gBody"));
+  GAME = { id, el, stop: null, on: null };
+  const def = GAME_DEFS[id];
+  el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RW[id].e} ${def.n}</b><span class="pill" id="gInfo"></span><span class="pill">🪙 ${d.coins}</span></div><div class="g-body" id="gBody"></div>`;
+  def.f()($("#gBody"));
 }
 function closeGame() {
   if (GAME && GAME.stop) GAME.stop();
@@ -22,24 +41,42 @@ function closeGame() {
   GAME = null; document.body.classList.remove("noscroll");
   render();
 }
-function gameOver(text, score) {
-  if (GAME && GAME.stop) GAME.stop();
-  const d = D(); d.gbest = d.gbest || {};
+/* Spielende: Pokal-Stufe → Taler zurück; Lernspiele geben zusätzlich Punkte (learnPts) */
+function gameOver(text, score, learnPts = 0) {
+  if (!GAME || GAME.over) return;
+  GAME.over = true;
+  if (GAME.stop) GAME.stop();
+  const d = D(), def = GAME_DEFS[GAME.id];
+  d.gbest = d.gbest || {}; d.troph = d.troph || {};
   const best = score != null && score > (d.gbest[GAME.id] || 0);
-  if (score != null && best) d.gbest[GAME.id] = score;
+  if (best) d.gbest[GAME.id] = score;
+  const tier = score == null ? 0 : def.tiers.filter(t => score >= t).length;
+  const newTroph = tier > (d.troph[GAME.id] || 0);
+  if (newTroph) d.troph[GAME.id] = tier;
+  const coins = TIER_COINS[tier];
+  d.coins += coins;
+  let xp = 0, fresh = [];
+  if (def.learn && learnPts > 0) { xp = Math.min(40, learnPts * 2); const old = d.xp; d.xp += xp; fresh = gainPoints(old, d.xp, false).fresh; }
   save();
+  const medal = ["", "🥉 Bronze", "🥈 Silber", "🥇 Gold"][tier];
   const box = document.createElement("div");
   box.className = "g-over";
-  box.innerHTML = `<div class="modal-box"><div style="font-size:60px">${lumi("big")}</div><div class="modal-msg">${text}</div>${best ? `<div class="muted">🏆 Neuer Rekord!</div>` : score != null && d.gbest[GAME.id] ? `<div class="muted">Dein Rekord: ${d.gbest[GAME.id]}</div>` : ""}
+  box.innerHTML = `<div class="modal-box"><div style="font-size:60px">${tier ? ["", "🥉", "🥈", "🥇"][tier] : lumi("big")}</div><div class="modal-msg">${text}</div>
+    ${tier ? `<div class="g-win">${medal}${newTroph ? " – neuer Pokal!" : ""}</div>` : `<div class="muted">Für einen Pokal brauchst du ${def.tiers[0]} Punkte im Spiel. Probier's nochmal!</div>`}
+    <div class="g-win">${coins ? `🪙 +${coins} Taler` : ""}${xp ? ` · 🏅 +${xp} Punkte` : ""}</div>
+    ${best ? `<div class="muted">🏆 Neuer Rekord: ${score}</div>` : score != null && d.gbest[GAME.id] ? `<div class="muted">Dein Rekord: ${d.gbest[GAME.id]}</div>` : ""}
+    ${fresh.map(r => `<div class="g-win">🎁 Neu freigeschaltet: ${r.e} ${esc(r.n)}</div>`).join("")}
     <div class="padbar"><button class="btn orange" data-act="game-again">🔄 Nochmal (${GAME_COST} 🪙)</button><button class="btn green" data-act="game-close">Fertig</button></div></div>`;
   GAME.el.appendChild(box);
-  confetti(24); fanfare(); say(text);
+  if (tier) { confetti(12 + tier * 10); fanfare(); } else tone([523, 659]);
+  say(text + (coins ? ` Du bekommst ${coins} Taler.` : ""));
 }
 function gameClick(ds, el) {
   if (ds.act === "game-close") { back(); return true; }
   if (ds.act === "game-again") { startGame(GAME.id, true); return true; }
   if (ds.mem !== undefined && GAME && GAME.mem) { GAME.mem(Number(ds.mem)); return true; }
   if (ds.tile !== undefined && GAME && GAME.tile) { GAME.tile(Number(ds.tile)); return true; }
+  if (ds.gk !== undefined && GAME && GAME.on) { GAME.on(ds.gk, el); return true; }
   return false;
 }
 const gInfo = t => { const i = $("#gInfo"); if (i) i.textContent = t; };
@@ -105,7 +142,7 @@ function gBalloons(body) {
     sky.appendChild(b);
   };
   showQ(); spawn();
-  const sp = setInterval(spawn, 900), tm = setInterval(() => { time--; gInfo(`⏱ ${time} · ⭐ ${score}`); if (time <= 0) gameOver(`Zeit um! Du hast ${score} Ballons richtig platzen lassen!`, score); }, 1000);
+  const sp = setInterval(spawn, 900), tm = setInterval(() => { time--; gInfo(`⏱ ${time} · ⭐ ${score}`); if (time <= 0) gameOver(`Zeit um! Du hast ${score} Ballons richtig platzen lassen!`, score, score); }, 1000);
   gInfo(`⏱ ${time} · ⭐ ${score}`);
   GAME.stop = () => { alive = false; clearInterval(sp); clearInterval(tm); };
 }
