@@ -1,0 +1,63 @@
+# Baut die Android-App (APK) und stellt sie als „Release“ zum Herunterladen bereit.
+# Fester Download-Link: https://github.com/onkelstuka-droid/Lern-App-Klasse-1-6/releases/latest/download/Lern-App.apk
+name: Android-App bauen
+on:
+  push:
+    branches: [main]
+    # Nur wenn sich die App-Hülle ändert. Die Lern-Inhalte lädt die App selbst von GitHub Pages (immer aktuell).
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Web-App für den Offline-Start mitliefern
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+      - name: Version aus der Web-App lesen
+        id: ver
+        run: |
+          V=$(grep -o 'const APP_VER = "[0-9.]*"' index.html | grep -o '[0-9][0-9.]*')
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+      - name: Signier-Schlüssel bereitstellen
+        # Gibt es das Geheimnis LERNAPP_KEYSTORE (Base64) + LERNAPP_KEYSTORE_PASS, wird es benutzt (dann lassen sich
+        # neue Versionen einfach drüber installieren). Sonst wird für diesen Bau ein neuer Schlüssel erzeugt.
+        env:
+          KS_B64: ${{ secrets.LERNAPP_KEYSTORE }}
+          KS_PASS: ${{ secrets.LERNAPP_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            P=$(openssl rand -hex 16)
+            echo "::add-mask::$P"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.keystore" -alias lernapp -keyalg RSA -keysize 2048 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=Lern-App, C=DE"
+            echo "KEYSTORE_PASS=$P" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+      - name: APK bauen
+        run: gradle -p android assembleRelease -PversionCode=${{ github.run_number }} -PversionName=${{ steps.ver.outputs.name }}
+      - name: APK umbenennen
+        run: cp android/app/build/outputs/apk/release/app-release.apk Lern-App.apk
+      - name: Als Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-${{ steps.ver.outputs.name }}-${{ github.run_number }}
+          name: Lern-App ${{ steps.ver.outputs.name }} (Android)
+          body: |
+            Android-App der Lern-App Klasse 1–6, Version ${{ steps.ver.outputs.name }}.
+            Auf dem Handy herunterladen und öffnen: Lern-App.apk
+          files: Lern-App.apk
+          make_latest: true

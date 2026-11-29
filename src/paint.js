@@ -343,6 +343,11 @@ function downloadFile(file) {
 }
 /* Bild als Datei aufs Handy (Ordner „Downloads“). Verschicken per WhatsApp gibt es seit 1.8.1 nicht mehr (Wunsch des Nutzers, klappte dort nicht). */
 function exportPic(src) {
+  if (typeof NATIVE !== "undefined" && NATIVE) { // Android-App: direkt in die Galerie, Ordner „Lern-App“
+    const name = picFile(src).name, ok = NATIVE.saveImage(src.split(",")[1], name);
+    if (ok) toast("Gespeichert! 🖼️ In der Galerie im Ordner „Lern-App“.");
+    return Promise.resolve(false); // Meldung kam schon
+  }
   try { downloadFile(picFile(src)); return Promise.resolve(true); }
   catch (e) { toast("Das Bild konnte nicht gespeichert werden."); return Promise.resolve(false); }
 }

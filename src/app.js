@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.15.0";
+const APP_VER = "1.16.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -92,8 +92,12 @@ function speechText(s) {
     .replace(/ ≈ \?/g, ". Ungefähr wie viel?").replace(/≈/g, " ungefähr ").replace(/²/g, " hoch 2").replace(/³/g, " hoch 3").replace(/°C/g, " Grad").replace(/___/g, " … ")
     .replace(/→|–/g, ", ");
 }
+/* Android-App (1.16): Vorlesen, Spracherkennung und Speichern über Android (window.LernAppNative) */
+const NATIVE = window.LernAppNative || null;
 function say(text, rate = 1) {
-  if (!text || !("speechSynthesis" in window)) return;
+  if (!text) return;
+  if (NATIVE) { try { NATIVE.speak(speechText(text), 0.95 * G.set.rate * rate, 1.05); } catch (e) {} return; }
+  if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(speechText(text)), v = pickVoice();
@@ -104,7 +108,7 @@ function say(text, rate = 1) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-const stopSay = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const stopSay = () => { try { if (NATIVE) NATIVE.stopSpeak(); else speechSynthesis.cancel(); } catch (e) {} };
 
 /* ======================= SPRACHE: Spracherkennung (wie im Vokabelheft) ======================= */
 function joinResults(results) {
@@ -162,8 +166,26 @@ function webDict() {
   };
 }
 let DICT = null, MIC = null; // MIC = { btn, onText }
+/* Spracherkennung der Android-App, gleiche Form wie webDict() */
+function nativeDict() {
+  if (!NATIVE || !NATIVE.canListen()) return null;
+  const h = {};
+  let ok = null, no = null, done = null, heard = false;
+  window.__nativeSR = {
+    onStart() { h.s && h.s({ state: "listening" }); if (ok) { ok(); ok = no = null; } },
+    onPartial(t) { h.p && h.p({ text: t }); },
+    onFinal(t, alts) { heard = true; h.f && h.f({ text: t, alts: alts || [] }); },
+    onEnd(hd) { h.s && h.s({ state: "idle", reason: "stopped", heard: hd || heard }); if (done) { done(); done = null; } },
+    onError(code) { if (no) { no({ code }); ok = no = null; } }
+  };
+  return {
+    onPartial(fn) { h.p = fn; }, onFinal(fn) { h.f = fn; }, onState(fn) { h.s = fn; },
+    start(opts = {}) { return new Promise((res, rej) => { ok = res; no = rej; heard = false; h.s && h.s({ state: "starting" }); NATIVE.startListening(opts.lang || "de-DE"); }); },
+    stop() { return new Promise(res => { done = res; NATIVE.stopListening(); setTimeout(() => { if (done) { done(); done = null; } }, 2500); }); }
+  };
+}
 function initDict() {
-  DICT = webDict();
+  DICT = NATIVE ? nativeDict() : webDict();
   if (!DICT) return;
   DICT.onPartial(p => { const h = $("#heard"); if (h && MIC) h.innerHTML = `Ich höre: <b>${esc(p.text)}</b>`; });
   DICT.onFinal(f => { if (MIC && MIC.onText) MIC.onText(f.text, f.alts); });
@@ -452,13 +474,18 @@ function renderSet() {
       <div class="muted">Die App ist kostenlos und braucht keine Anmeldung. Jedes Handy, das den Link öffnet, hat seine eigene App mit eigenem Fortschritt – nichts wird geteilt.</div>
       <div class="padbar" style="justify-content:flex-start"><button class="btn small" data-act="share-app">📤 Link teilen</button></div>
     </div>
-    <p class="muted" style="text-align:center;margin-top:22px">Lern-App Klasse 1–6 · Version ${APP_VER}</p>
+    <p class="muted" style="text-align:center;margin-top:22px">Lern-App Klasse 1–6 · Version ${APP_VER}${NATIVE ? " · Android-App" : ""}</p>
   </div>`;
   $("#voiceSel").addEventListener("change", e => { G.set.voice = e.target.value; save(); say("Hallo! Ich bin Lumi, die Lern-Eule."); });
   $("#restoreFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) restore(f); });
 }
 function backup() {
-  const blob = new Blob([JSON.stringify({ app: "lernapp-klasse-1-6", v: 1, date: new Date().toISOString(), G }, null, 1)], { type: "application/json" });
+  const json = JSON.stringify({ app: "lernapp-klasse-1-6", v: 1, date: new Date().toISOString(), G }, null, 1);
+  if (NATIVE) {
+    const ok = NATIVE.saveFile(btoa(unescape(encodeURIComponent(json))), `lernapp-sicherung-${dayStr()}.json`, "application/json");
+    return toast(ok ? "Sicherung gespeichert (Ordner „Download › Lern-App“)." : "Sicherung hat nicht geklappt.");
+  }
+  const blob = new Blob([json], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = `lernapp-sicherung-${dayStr()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
