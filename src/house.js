@@ -172,7 +172,7 @@ function hItemHtml(h, k) {
   const it = hPart(h, k), lu = k === "lumi";
   if (!it) return "";
   const tf = hzTf(it);
-  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${tf ? ` style="transform:${tf}"` : ""}>${lu ? lumi() : hArt(RW[it.id])}</span></div>`;
+  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}${lu ? "" : " k-" + RW[it.id].k}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${tf ? ` style="transform:${tf}"` : ""}>${lu ? lumi() : hArt(RW[it.id])}</span></div>`;
 }
 function hBar(h) {
   if (HSEL === null || !hPart(h, HSEL)) return `<div class="muted" style="text-align:center;padding:10px 4px">👆 Tippe auf ein Teil und schieb es mit dem Finger an einen anderen Platz.</div>`;
@@ -193,6 +193,7 @@ function hCard(r, h) {
   return `<button class="rw ${has ? "has" : "buy"}" ${act}>${sw}<span class="rw-n">${esc(r.n)}</span><span class="rw-s">${st}</span></button>`;
 }
 function renderHouse() {
+  applySeason();
   const d = D(), h = houseData(), out = HSCENE === "out";
   if (HSEL !== null && !hPart(h, HSEL)) HSEL = null;
   const sec = (title, list) => `<div class="sec"><h3>${title}</h3></div><div class="rw-grid">${list.map(r => hCard(r, h)).join("")}</div>`;
@@ -203,7 +204,7 @@ function renderHouse() {
     <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">${out ? "🌳 Lumis Garten" : "🏠 Lumis Haus"}</div><span class="pill">🪙 ${d.coins}</span></div>
     <div class="hz-house${out ? " out" : ""}">${out ? "" : `<div class="hz-roof"><span>🦉</span></div>`}
       <div class="hz-room${out ? " out" : ""}" id="hzRoom"><div class="hz-box">${faces}</div>
-        ${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}
+        ${out ? seasonGardenDeco() : ""}${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}
         ${out ? `<button class="hz-go l" data-hgo="in">⬅️ 🏠<small>Ins Haus</small></button>` : `<button class="hz-go r" data-hgo="out">🌳 ➡️<small>In den Garten</small></button>`}</div></div>
     <div id="hzBar">${hBar(h)}</div>
     <div class="muted" style="margin:6px 2px">${out ? "Das ist Lumis Garten! Kaufe Bäume, Tiere und Weihnachts-Schmuck." : "Kaufe Möbel mit deinen Talern 🪙 und richte Lumis Haus ein. Rechts geht es raus in den Garten 🌳."} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>

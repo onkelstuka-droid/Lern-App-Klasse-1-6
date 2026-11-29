@@ -624,6 +624,59 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 .v-money .b50 { background: linear-gradient(135deg, #f5a24a, #c8701f); }
 .v-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
 .v-chips span { background: #fff3c4; border: 2px solid #f1d27a; border-radius: 12px; padding: 4px 10px; font: 600 20px "Andika", "Fredoka", sans-serif; }
+
+/* ======================= Jahreszeiten (1.22, season.js) ======================= */
+body[data-season="winter"]:not([data-theme]) { background-color: #eef5fc; background-image: radial-gradient(circle at 78% 150px, rgba(255,255,255,.9) 0 38px, transparent 39px), radial-gradient(circle at 88% 140px, rgba(255,255,255,.9) 0 48px, transparent 49px), linear-gradient(#c9dcef, #eef5fc 300px); }
+body[data-season="fruehling"]:not([data-theme]) { background-color: #f1fbea; background-image: radial-gradient(circle at 78% 150px, rgba(255,255,255,.85) 0 38px, transparent 39px), radial-gradient(circle at 88% 140px, rgba(255,255,255,.85) 0 48px, transparent 49px), linear-gradient(#d4f0ff, #f1fbea 300px); }
+body[data-season="sommer"]:not([data-theme]) { background-color: #eaf7ff; background-image: radial-gradient(circle at 30% 120px, rgba(255,255,255,.75) 0 30px, transparent 31px), radial-gradient(circle at 38% 112px, rgba(255,255,255,.75) 0 38px, transparent 39px), linear-gradient(#8fd3ff, #eaf7ff 320px); }
+body[data-season="herbst"]:not([data-theme]) { background-color: #fff4e4; background-image: radial-gradient(circle at 78% 150px, rgba(255,255,255,.7) 0 38px, transparent 39px), radial-gradient(circle at 88% 140px, rgba(255,255,255,.7) 0 48px, transparent 49px), linear-gradient(#ffd9ae, #fff4e4 300px); }
+#seasonBg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#seasonFx { position: fixed; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; }
+body[data-fxoff] #seasonFx, body[data-fxoff] .sb-lights { display: none; }
+.sb-ground { position: absolute; left: -5%; right: -5%; bottom: 0; height: 70px; }
+body[data-season="winter"] .sb-ground { background: radial-gradient(ellipse 30% 60px at 15% 100%, #fff 98%, transparent 100%), radial-gradient(ellipse 34% 70px at 55% 100%, #fbfdff 98%, transparent 100%), radial-gradient(ellipse 30% 56px at 92% 100%, #fff 98%, transparent 100%); filter: drop-shadow(0 -2px 3px rgba(110, 150, 190, .35)); }
+body[data-season="fruehling"] .sb-ground { height: 46px; background: radial-gradient(circle, #ff8fc0 0 3px, transparent 4px) 0 8px/38px 20px, radial-gradient(circle, #fff 0 3px, #ffd23f 3px 4px, transparent 5px) 18px 18px/46px 22px, linear-gradient(transparent 14px, #9ad98a 15px); }
+body[data-season="sommer"] .sb-ground { height: 40px; background: radial-gradient(circle, #ffd23f 0 3px, transparent 4px) 6px 6px/52px 18px, linear-gradient(transparent 12px, #8fd07c 13px); }
+body[data-season="herbst"] .sb-ground { height: 40px; background: radial-gradient(ellipse 9px 5px, #d9622b 90%, transparent) 0 8px/34px 16px, radial-gradient(ellipse 8px 5px, #e8a33a 90%, transparent) 16px 14px/40px 18px, radial-gradient(ellipse 7px 4px, #a8502a 90%, transparent) 8px 22px/30px 14px, linear-gradient(transparent 16px, #e0b57a 17px); }
+.sb-sun { position: absolute; right: -70px; top: -70px; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 26%, #ffe066 34%, rgba(255, 224, 102, .45) 44%, rgba(255, 224, 102, 0) 62%); }
+.sb-sun i { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 214, 70, .45) 0 7deg, transparent 7deg 22deg); -webkit-mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%); mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%); animation: sb-spin 40s linear infinite; }
+@keyframes sb-spin { to { transform: rotate(360deg); } }
+.sb-lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; display: flex; justify-content: space-around; background: radial-gradient(ellipse 4.2% 14px at 50% 0, transparent 92%, #2f5b36 94% 100%, transparent 102%) 0 -6px/8.33% 26px repeat-x; }
+.sb-lights i { width: 7px; height: 11px; margin-top: 7px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 8px 2px var(--c); animation: sb-blink 1.6s ease-in-out infinite alternate; }
+.sb-lights i:nth-child(odd) { margin-top: 11px; }
+@keyframes sb-blink { from { opacity: .35; box-shadow: none; } }
+.sf-p { position: absolute; top: -40px; line-height: 1; opacity: .9; animation: sf-fall linear infinite; will-change: transform; }
+.sf-p > i { display: block; font-style: normal; animation: sf-sway ease-in-out infinite alternate; }
+.sf-dot { display: block; width: 1em; height: 1em; border-radius: 50%; background: #fff; box-shadow: 0 0 3px 1px rgba(120, 160, 205, .55); }
+@keyframes sf-fall { to { transform: translateY(calc(100vh + 80px)); } }
+@keyframes sf-sway { from { transform: translateX(-16px) rotate(-20deg); } to { transform: translateX(16px) rotate(20deg); } }
+body[data-season="herbst"] .sf-p > i { animation-name: sf-leaf; }
+@keyframes sf-leaf { from { transform: translateX(-30px) rotate(-70deg); } to { transform: translateX(30px) rotate(60deg); } }
+.sf-p.fly { top: 50%; left: 0; animation-name: sf-fly; opacity: .95; }
+.sf-p.fly > i { animation-name: sf-bob; }
+@keyframes sf-fly { from { transform: translateX(-50px); } to { transform: translateX(calc(100vw + 50px)); } }
+@keyframes sf-bob { from { transform: translateY(-14px) scaleX(-1); } to { transform: translateY(14px) scaleX(-1) rotate(8deg); } }
+/* Garten je Jahreszeit */
+.hz-deco { pointer-events: none; cursor: default; }
+body[data-season="winter"] .hz-room.out { background: radial-gradient(circle at 86% 9%, #fffbe6 0 4%, rgba(255, 250, 220, .4) 6%, transparent 10%), linear-gradient(#a9c3dc, #eaf2fa 70%); }
+body[data-season="winter"] .out .hz-back { background: linear-gradient(#f7f2e8, #f7f2e8) 0 78%/100% 2% no-repeat, linear-gradient(#f7f2e8, #f7f2e8) 0 90%/100% 2% no-repeat, repeating-linear-gradient(90deg, #fff 0 2.2%, transparent 2.2% 5%) 0 100%/100% 26% no-repeat,
+  radial-gradient(ellipse 62% 32% at 22% 100%, #f4f8fd 98%, transparent 100%), radial-gradient(ellipse 72% 40% at 82% 100%, #e3edf7 98%, transparent 100%), transparent; }
+body[data-season="winter"] .out .hz-right { background: radial-gradient(circle, #f2f7fc 36%, transparent 38%) 0 0/5cqw 5cqw, #3f7d4e; }
+body[data-season="winter"] .out .hz-floor { background: radial-gradient(circle, #fff 0 .5cqw, transparent .7cqw) 0 0/6cqw 6cqw, repeating-linear-gradient(90deg, #f6f9fd 0 10cqw, #e9f0f8 10cqw 20cqw); }
+body[data-season="winter"] .out .hz-floor::after { background: linear-gradient(rgba(70, 100, 140, .2), rgba(0, 0, 0, 0) 70%); }
+body[data-season="herbst"] .hz-room.out { background: radial-gradient(circle at 86% 9%, #fff3c0 0 4.5%, #ffc35a 5.5%, rgba(255, 190, 90, .3) 8%, transparent 12%), linear-gradient(#9fcdf0, #f3e6d0 70%); }
+body[data-season="herbst"] .out .hz-back { background: linear-gradient(#f7f2e8, #f7f2e8) 0 78%/100% 2% no-repeat, linear-gradient(#f7f2e8, #f7f2e8) 0 90%/100% 2% no-repeat, repeating-linear-gradient(90deg, #fff 0 2.2%, transparent 2.2% 5%) 0 100%/100% 26% no-repeat,
+  radial-gradient(ellipse 62% 32% at 22% 100%, #d9a441 98%, transparent 100%), radial-gradient(ellipse 72% 40% at 82% 100%, #c47f34 98%, transparent 100%), transparent; }
+body[data-season="herbst"] .out .hz-right { background: radial-gradient(circle, #e39a3a 36%, transparent 38%) 0 0/5cqw 5cqw, #b5662c; }
+body[data-season="herbst"] .out .hz-floor { background: radial-gradient(ellipse 1.2cqw .7cqw, #d9622b 90%, transparent) 0 0/7cqw 5cqw, radial-gradient(ellipse 1.1cqw .6cqw, #f0b43c 90%, transparent) 3cqw 2.5cqw/9cqw 6cqw, repeating-linear-gradient(90deg, #a9bb57 0 10cqw, #9cae4c 10cqw 20cqw); }
+body[data-season="fruehling"] .out .hz-floor { background: radial-gradient(circle, #ff9cc8 0 .6cqw, transparent .8cqw) 0 0/8cqw 6cqw, radial-gradient(circle, #fff 0 .5cqw, #ffd23f .5cqw .8cqw, transparent 1cqw) 4cqw 3cqw/10cqw 7cqw, repeating-linear-gradient(90deg, #86d672 0 10cqw, #78c964 10cqw 20cqw); }
+body[data-season="fruehling"] .out .hz-right { background: radial-gradient(circle, #ffc2dc 18%, transparent 20%) 1cqw 1cqw/5cqw 5cqw, radial-gradient(circle, #62b352 36%, transparent 38%) 0 0/5cqw 5cqw, #4c9a42; }
+body[data-season="winter"] .hz-roof { position: relative; }
+body[data-season="winter"] .hz-roof::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#fff, #f1f6fc); clip-path: polygon(50% 0, 65% 30%, 60% 36%, 55% 31%, 50% 38%, 44% 32%, 39% 36%, 35% 30%); }
+body[data-season="winter"] .hz-roof span { position: relative; }
+body[data-season="winter"] .out .k-g .hz-in { filter: saturate(.6) brightness(1.06) drop-shadow(0 -.025em 0 #fff) drop-shadow(0 -.01em .01em #fff); }
+body[data-season="winter"] .out .k-g .cmp i { display: none; }
+body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue-rotate(-12deg); }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -3236,10 +3289,11 @@ function nextReward() {
 }
 
 /* ---------- Lumi mit Verkleidung ---------- */
-function lumi(cls = "") {
+function lumi(cls = "", seasonal = false) {
   const d = G.cur && D();
   const L = (d && d.lumi) || {};
-  const it = slot => { const r = RW[L[slot]]; return r && owns(r.id) ? `<i class="l-${slot}">${r.e}</i>` : ""; };
+  const sa = seasonal && typeof curSeason === "function" && curSeason(); // Jahreszeit-Sachen nur, wenn der Platz frei ist (1.22)
+  const it = slot => { const r = RW[L[slot]]; return r && owns(r.id) ? `<i class="l-${slot}">${r.e}</i>` : sa && sa.acc[0] === slot ? `<i class="l-${slot}">${sa.acc[1]}</i>` : ""; };
   return `<span class="lumi ${cls}">🦉${it("hat")}${it("face")}${it("neck")}${it("hand")}${it("pet")}</span>`;
 }
 
@@ -3490,7 +3544,7 @@ function hItemHtml(h, k) {
   const it = hPart(h, k), lu = k === "lumi";
   if (!it) return "";
   const tf = hzTf(it);
-  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${tf ? ` style="transform:${tf}"` : ""}>${lu ? lumi() : hArt(RW[it.id])}</span></div>`;
+  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}${lu ? "" : " k-" + RW[it.id].k}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${tf ? ` style="transform:${tf}"` : ""}>${lu ? lumi() : hArt(RW[it.id])}</span></div>`;
 }
 function hBar(h) {
   if (HSEL === null || !hPart(h, HSEL)) return `<div class="muted" style="text-align:center;padding:10px 4px">👆 Tippe auf ein Teil und schieb es mit dem Finger an einen anderen Platz.</div>`;
@@ -3511,6 +3565,7 @@ function hCard(r, h) {
   return `<button class="rw ${has ? "has" : "buy"}" ${act}>${sw}<span class="rw-n">${esc(r.n)}</span><span class="rw-s">${st}</span></button>`;
 }
 function renderHouse() {
+  applySeason();
   const d = D(), h = houseData(), out = HSCENE === "out";
   if (HSEL !== null && !hPart(h, HSEL)) HSEL = null;
   const sec = (title, list) => `<div class="sec"><h3>${title}</h3></div><div class="rw-grid">${list.map(r => hCard(r, h)).join("")}</div>`;
@@ -3521,7 +3576,7 @@ function renderHouse() {
     <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">${out ? "🌳 Lumis Garten" : "🏠 Lumis Haus"}</div><span class="pill">🪙 ${d.coins}</span></div>
     <div class="hz-house${out ? " out" : ""}">${out ? "" : `<div class="hz-roof"><span>🦉</span></div>`}
       <div class="hz-room${out ? " out" : ""}" id="hzRoom"><div class="hz-box">${faces}</div>
-        ${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}
+        ${out ? seasonGardenDeco() : ""}${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}
         ${out ? `<button class="hz-go l" data-hgo="in">⬅️ 🏠<small>Ins Haus</small></button>` : `<button class="hz-go r" data-hgo="out">🌳 ➡️<small>In den Garten</small></button>`}</div></div>
     <div id="hzBar">${hBar(h)}</div>
     <div class="muted" style="margin:6px 2px">${out ? "Das ist Lumis Garten! Kaufe Bäume, Tiere und Weihnachts-Schmuck." : "Kaufe Möbel mit deinen Talern 🪙 und richte Lumis Haus ein. Rechts geht es raus in den Garten 🌳."} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>
@@ -4339,10 +4394,106 @@ function hrOn(k) {
   if (cmd === "setup") return hrSetup();
 }
 
+/* ======================= JAHRESZEITEN (1.22) =======================
+   Wunsch: Die App verändert sich mit der Jahreszeit – Winter Schnee, Sommer Sonne, Herbst Blätter, Frühling Blüten.
+   Automatisch nach Datum (meteorologisch: Mär–Mai, Jun–Aug, Sep–Nov, Dez–Feb), vom 1. Advent bis 6. Januar
+   Weihnachtszeit (Winter + Lichterkette). In den Einstellungen auch fest wählbar oder aus (G.set.season).
+   Zwei Ebenen: #seasonBg (hinter allem: Sonne, Schneehügel, Wiese, Laub, Lichterkette) und
+   #seasonFx (über dem Inhalt, aber unter Übung/Spiel/Malen: fallender Schnee, Blätter, Blüten, Schmetterlinge). */
+const SEASON_DEF = {
+  fruehling: { n: "Frühling", e: "🌸", p: ["🌸", "🌸", "🌼", "💮", "🌸"], fly: ["🦋"], acc: ["hand", "🌷"], deco: "🌷",
+    hi: n => `Hallo ${n}! Es ist Frühling – überall blühen Blumen. 🌸` },
+  sommer: { n: "Sommer", e: "☀️", p: [], fly: ["🦋", "🐝", "🦋"], acc: ["face", "🕶️"], deco: "🌻",
+    hi: n => `Hallo ${n}! Es ist Sommer und die Sonne scheint! ☀️ Lust auf ein bisschen Lernen?` },
+  herbst: { n: "Herbst", e: "🍂", p: ["🍂", "🍁", "🍂", "🍃", "🍁"], fly: [], acc: ["hand", "🍁"], deco: "🎃",
+    hi: n => `Hallo ${n}! Es ist Herbst – die bunten Blätter fallen von den Bäumen. 🍂` },
+  winter: { n: "Winter", e: "❄️", p: ["❄️", "*", "*", "*", "❄️", "*", "*"], fly: [], acc: ["neck", "🧣"], deco: "⛄",
+    hi: n => `Brrr, ${n}! Es ist Winter. ❄️ Draußen schneit es – drinnen lernen wir!` },
+};
+const SEASON_IDS = ["fruehling", "sommer", "herbst", "winter"];
+function advent1(y) { // 1. Advent = vier Sonntage vor dem 4. Advent (letzter Sonntag bis 24.12.)
+  const x = new Date(y, 11, 24);
+  x.setDate(24 - x.getDay() - 21);
+  return x;
+}
+function isXmas(dt = new Date()) {
+  const m = dt.getMonth(), day = dt.getDate();
+  if (m === 0) return day <= 6;
+  if (m < 10) return false;
+  const a = advent1(dt.getFullYear());
+  return dt >= new Date(a.getFullYear(), a.getMonth(), a.getDate());
+}
+function seasonOfDate(dt = new Date()) {
+  if (isXmas(dt)) return "winter";
+  const m = dt.getMonth();
+  return m >= 2 && m <= 4 ? "fruehling" : m >= 5 && m <= 7 ? "sommer" : m >= 8 && m <= 10 ? "herbst" : "winter";
+}
+function curSeason() {
+  const s = (G.set && G.set.season) || "auto";
+  if (s === "aus") return null;
+  const id = SEASON_DEF[s] ? s : seasonOfDate();
+  return { id, xmas: id === "winter" && isXmas(), ...SEASON_DEF[id] };
+}
+const seasonName = s => (s.xmas ? "Weihnachtszeit" : s.n);
+const seasonHi = (s, name) => (s.xmas ? `Hallo ${name}! Bald ist Weihnachten. 🎄 Lernst du heute mit mir?` : s.hi(name));
+
+function seasonLayers(s) {
+  const key = s ? s.id + (s.xmas ? "x" : "") : "";
+  const old = $("#seasonFx");
+  if (old && old.dataset.k === key) return;
+  if (old) old.remove();
+  const oldBg = $("#seasonBg"); if (oldBg) oldBg.remove();
+  if (!s) return;
+  const R = (a, b) => a + Math.random() * (b - a);
+  // Hintergrund
+  let bg = "";
+  if (s.id === "sommer") bg += `<div class="sb-sun"><i></i></div>`;
+  bg += `<div class="sb-ground"></div>`;
+  if (s.xmas) bg += `<div class="sb-lights">${[...Array(24)].map((_, i) => `<i style="--c:${["#ff4d4d", "#ffd23f", "#3ecf6e", "#4da3ff"][i % 4]};animation-delay:${(i % 3) * 0.5}s"></i>`).join("")}</div>`;
+  const b = document.createElement("div"); b.id = "seasonBg"; b.setAttribute("aria-hidden", "true"); b.innerHTML = bg;
+  // Fallende / fliegende Teile
+  let fx = "";
+  const nFall = s.id === "winter" ? 26 : s.p.length ? 11 : 0;
+  for (let i = 0; i < nFall; i++) {
+    const e = pick(s.p), dur = s.id === "winter" ? R(9, 16) : R(10, 17);
+    const inner = e === "*" ? `<b class="sf-dot"></b>` : e;
+    fx += `<span class="sf-p" style="left:${R(0, 97).toFixed(1)}%;font-size:${(e === "*" ? R(5, 11) : R(16, 26)).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${R(0, dur).toFixed(1)}s"><i style="animation-duration:${R(2.2, 4).toFixed(1)}s">${inner}</i></span>`;
+  }
+  s.fly.forEach((e, i) => {
+    const dur = R(18, 28);
+    fx += `<span class="sf-p fly" style="top:${R(18, 80).toFixed(0)}%;font-size:${R(20, 28).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(dur * (i / s.fly.length) + R(0, 4)).toFixed(1)}s"><i style="animation-duration:${R(1.4, 2.4).toFixed(1)}s">${e}</i></span>`;
+  });
+  const f = document.createElement("div"); f.id = "seasonFx"; f.dataset.k = key; f.setAttribute("aria-hidden", "true"); f.innerHTML = fx;
+  document.body.prepend(b);
+  document.body.appendChild(f);
+}
+function applySeason() {
+  const s = curSeason(), bd = document.body;
+  if (s) { bd.dataset.season = s.id; if (s.xmas) bd.dataset.xmas = "1"; else delete bd.dataset.xmas; }
+  else { delete bd.dataset.season; delete bd.dataset.xmas; }
+  // Beim Malen und drinnen in Lumis Haus fällt nichts
+  const off = typeof VIEW !== "undefined" && (VIEW.v === "paint" || (VIEW.v === "house" && typeof HSCENE !== "undefined" && HSCENE === "in"));
+  if (off) bd.dataset.fxoff = "1"; else delete bd.dataset.fxoff;
+  seasonLayers(s);
+}
+/* Deko im Garten: Schneemann, Kürbis, Tulpen, Sonnenblume (nicht verschiebbar) */
+function seasonGardenDeco() {
+  const s = curSeason();
+  if (!s) return "";
+  const list = s.id === "winter" ? [["⛄", 90, 97, 17], ...(s.xmas ? [["🎁", 79, 99, 6]] : [])] : s.id === "herbst" ? [["🎃", 9, 98, 10], ["🍂", 58, 99, 7]] : s.id === "fruehling" ? [["🌷", 7, 99, 8], ["🌷", 12, 98, 7], ["🐣", 60, 99, 7]] : [["🌻", 92, 95, 15]];
+  return list.map(([e, x, y, sz]) => `<div class="hz-it fl hz-deco" style="left:${x}%;top:${y}%;font-size:${(sz * hzScale(y)).toFixed(2)}cqw;z-index:${y}"><span class="hz-in">${e}</span></div>`).join("");
+}
+function seasonSetHtml() {
+  const s = G.set.season || "auto", cur = curSeason(), auto = SEASON_DEF[seasonOfDate()];
+  const opts = [["auto", "🗓️ Automatisch"], ["fruehling", "🌸"], ["sommer", "☀️"], ["herbst", "🍂"], ["winter", "❄️"], ["aus", "🚫 Aus"]];
+  return `<div class="seg">${opts.map(([k, l]) => `<button data-season-set="${k}" aria-pressed="${s === k}" aria-label="${k === "auto" ? "Automatisch" : k === "aus" ? "Aus" : SEASON_DEF[k].n}">${l}</button>`).join("")}</div>
+    <div class="muted" style="margin-top:8px">${cur ? `Gerade: <b>${cur.e} ${seasonName(cur)}</b>${s === "auto" ? " (nach dem Datum)" : ""}.` : "Aus – die App sieht immer gleich aus."} Automatisch wechselt die App von selbst: 🌸 Frühling (März–Mai), ☀️ Sommer (Juni–August), 🍂 Herbst (September–November), ❄️ Winter (Dezember–Februar). Vom 1. Advent bis 6. Januar ist 🎄 Weihnachtszeit mit Schnee und Lichterkette.${s === "auto" ? "" : ` Nach dem Datum wäre jetzt ${auto.e} ${auto.n}${isXmas() ? " (Weihnachtszeit)" : ""}.`}</div>`;
+}
+
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.21.0";
+const APP_VER = "1.22.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -4662,7 +4813,7 @@ function go(v) {
 /* ======================= BILDSCHIRME ======================= */
 const app = () => $("#app");
 function render() {
-  applyTheme();
+  applyTheme(); applySeason();
   if (SES) return;
   const p = P();
   if (!p || VIEW.v === "who") return renderWho();
@@ -4715,7 +4866,7 @@ function suggestion() {
 function renderHome() {
   const p = P(), d = D(), lv = level(d.xp), tn = todayN(), goal = G.set.goal, due = revDue().length;
   const sug = suggestion();
-  const msgs = tn >= goal ? [`Super, ${esc(p.name)}! Dein Tagesziel ist geschafft! 🎉`] : tn ? [`Weiter so, ${esc(p.name)}! Noch ${goal - tn} Aufgaben bis zum Tagesziel.`] : [`Hallo ${esc(p.name)}! Schön, dass du da bist. Was möchtest du lernen?`, `Hallo ${esc(p.name)}! Lust auf ein bisschen Lernen?`];
+  const msgs = tn >= goal ? [`Super, ${esc(p.name)}! Dein Tagesziel ist geschafft! 🎉`] : tn ? [`Weiter so, ${esc(p.name)}! Noch ${goal - tn} Aufgaben bis zum Tagesziel.`] : [`Hallo ${esc(p.name)}! Schön, dass du da bist. Was möchtest du lernen?`, `Hallo ${esc(p.name)}! Lust auf ein bisschen Lernen?`, ...(curSeason() ? [seasonHi(curSeason(), esc(p.name)), seasonHi(curSeason(), esc(p.name))] : [])];
   const areaTiles = AREAS.map(a => {
     const us = unitsFor(a.id, p.cls);
     if (!us.length) return "";
@@ -4726,7 +4877,7 @@ function renderHome() {
     <div class="top"><button class="ava" data-act="who" aria-label="Kind wechseln">${p.av}</button>
       <div class="hello sp"><b>${esc(p.name)}</b><span class="pill">🎒 Klasse ${p.cls}</span> <span class="pill">🏅 Level ${lv.n}</span>${owns("bd_champion") ? ` <span class="pill" style="background:#fff3c4">🏆 Lern-Champion</span>` : ""}</div>
       <button class="icon-btn" data-go="set" aria-label="Einstellungen">⚙️</button></div>
-    <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${pick(msgs)}</div></div>
+    <div class="mascot"><div class="owl">${lumi("", true)}</div><div class="bubble">${pick(msgs)}</div></div>
     <div class="stats">
       <div class="stat"><b>⭐ ${Object.values(d.stars).reduce((a, b) => a + b, 0)}</b><span>Sterne</span></div>
       <div class="stat"><b>🔥 ${streak()}</b><span>Tage in Folge</span></div>
@@ -4829,6 +4980,8 @@ function renderSet() {
       <div class="set-row"><span>Probe hören</span><button class="btn small ghost" data-act="test-voice">🔊 Hallo!</button></div>
       <div class="set-row"><span>Spracherkennung</span><span class="muted">${DICT ? "✅ bereit" : "❌ nicht in diesem Browser (Chrome benutzen)"}</span></div>
     </div>
+    <div class="sec"><h3>🌦️ Jahreszeit</h3></div>
+    <div class="card">${seasonSetHtml()}</div>
     <div class="sec"><h3>Tagesziel</h3></div>
     <div class="card"><div class="seg">${[10, 15, 20, 30].map(g => `<button data-goal="${g}" aria-pressed="${s.goal === g}">${g}</button>`).join("")}</div><div class="muted" style="margin-top:8px">Aufgaben pro Tag</div></div>
     <div class="sec"><h3>Sicherung (für Eltern)</h3></div>
@@ -5336,6 +5489,7 @@ document.addEventListener("click", e => {
   if (ds.toggle) { G.set[ds.toggle] = !G.set[ds.toggle]; save(); el.setAttribute("aria-pressed", G.set[ds.toggle]); return; }
   if (ds.rate) { G.set.rate = Number(ds.rate); save(); renderSet(); say("So schnell spreche ich jetzt."); return; }
   if (ds.goal) { G.set.goal = Number(ds.goal); save(); return renderSet(); }
+  if (ds.seasonSet) { G.set.season = ds.seasonSet; save(); applySeason(); return renderSet(); }
   switch (ds.act) {
     case "back": return back();
     case "who": G.cur = null; save(); STACK.length = 0; VIEW = { v: "home" }; return render();

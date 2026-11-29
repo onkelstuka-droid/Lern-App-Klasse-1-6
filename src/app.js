@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.21.0";
+const APP_VER = "1.22.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -321,7 +321,7 @@ function go(v) {
 /* ======================= BILDSCHIRME ======================= */
 const app = () => $("#app");
 function render() {
-  applyTheme();
+  applyTheme(); applySeason();
   if (SES) return;
   const p = P();
   if (!p || VIEW.v === "who") return renderWho();
@@ -374,7 +374,7 @@ function suggestion() {
 function renderHome() {
   const p = P(), d = D(), lv = level(d.xp), tn = todayN(), goal = G.set.goal, due = revDue().length;
   const sug = suggestion();
-  const msgs = tn >= goal ? [`Super, ${esc(p.name)}! Dein Tagesziel ist geschafft! 🎉`] : tn ? [`Weiter so, ${esc(p.name)}! Noch ${goal - tn} Aufgaben bis zum Tagesziel.`] : [`Hallo ${esc(p.name)}! Schön, dass du da bist. Was möchtest du lernen?`, `Hallo ${esc(p.name)}! Lust auf ein bisschen Lernen?`];
+  const msgs = tn >= goal ? [`Super, ${esc(p.name)}! Dein Tagesziel ist geschafft! 🎉`] : tn ? [`Weiter so, ${esc(p.name)}! Noch ${goal - tn} Aufgaben bis zum Tagesziel.`] : [`Hallo ${esc(p.name)}! Schön, dass du da bist. Was möchtest du lernen?`, `Hallo ${esc(p.name)}! Lust auf ein bisschen Lernen?`, ...(curSeason() ? [seasonHi(curSeason(), esc(p.name)), seasonHi(curSeason(), esc(p.name))] : [])];
   const areaTiles = AREAS.map(a => {
     const us = unitsFor(a.id, p.cls);
     if (!us.length) return "";
@@ -385,7 +385,7 @@ function renderHome() {
     <div class="top"><button class="ava" data-act="who" aria-label="Kind wechseln">${p.av}</button>
       <div class="hello sp"><b>${esc(p.name)}</b><span class="pill">🎒 Klasse ${p.cls}</span> <span class="pill">🏅 Level ${lv.n}</span>${owns("bd_champion") ? ` <span class="pill" style="background:#fff3c4">🏆 Lern-Champion</span>` : ""}</div>
       <button class="icon-btn" data-go="set" aria-label="Einstellungen">⚙️</button></div>
-    <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${pick(msgs)}</div></div>
+    <div class="mascot"><div class="owl">${lumi("", true)}</div><div class="bubble">${pick(msgs)}</div></div>
     <div class="stats">
       <div class="stat"><b>⭐ ${Object.values(d.stars).reduce((a, b) => a + b, 0)}</b><span>Sterne</span></div>
       <div class="stat"><b>🔥 ${streak()}</b><span>Tage in Folge</span></div>
@@ -488,6 +488,8 @@ function renderSet() {
       <div class="set-row"><span>Probe hören</span><button class="btn small ghost" data-act="test-voice">🔊 Hallo!</button></div>
       <div class="set-row"><span>Spracherkennung</span><span class="muted">${DICT ? "✅ bereit" : "❌ nicht in diesem Browser (Chrome benutzen)"}</span></div>
     </div>
+    <div class="sec"><h3>🌦️ Jahreszeit</h3></div>
+    <div class="card">${seasonSetHtml()}</div>
     <div class="sec"><h3>Tagesziel</h3></div>
     <div class="card"><div class="seg">${[10, 15, 20, 30].map(g => `<button data-goal="${g}" aria-pressed="${s.goal === g}">${g}</button>`).join("")}</div><div class="muted" style="margin-top:8px">Aufgaben pro Tag</div></div>
     <div class="sec"><h3>Sicherung (für Eltern)</h3></div>
@@ -995,6 +997,7 @@ document.addEventListener("click", e => {
   if (ds.toggle) { G.set[ds.toggle] = !G.set[ds.toggle]; save(); el.setAttribute("aria-pressed", G.set[ds.toggle]); return; }
   if (ds.rate) { G.set.rate = Number(ds.rate); save(); renderSet(); say("So schnell spreche ich jetzt."); return; }
   if (ds.goal) { G.set.goal = Number(ds.goal); save(); return renderSet(); }
+  if (ds.seasonSet) { G.set.season = ds.seasonSet; save(); applySeason(); return renderSet(); }
   switch (ds.act) {
     case "back": return back();
     case "who": G.cur = null; save(); STACK.length = 0; VIEW = { v: "home" }; return render();

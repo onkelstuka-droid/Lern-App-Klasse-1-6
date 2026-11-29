@@ -124,10 +124,11 @@ function nextReward() {
 }
 
 /* ---------- Lumi mit Verkleidung ---------- */
-function lumi(cls = "") {
+function lumi(cls = "", seasonal = false) {
   const d = G.cur && D();
   const L = (d && d.lumi) || {};
-  const it = slot => { const r = RW[L[slot]]; return r && owns(r.id) ? `<i class="l-${slot}">${r.e}</i>` : ""; };
+  const sa = seasonal && typeof curSeason === "function" && curSeason(); // Jahreszeit-Sachen nur, wenn der Platz frei ist (1.22)
+  const it = slot => { const r = RW[L[slot]]; return r && owns(r.id) ? `<i class="l-${slot}">${r.e}</i>` : sa && sa.acc[0] === slot ? `<i class="l-${slot}">${sa.acc[1]}</i>` : ""; };
   return `<span class="lumi ${cls}">🦉${it("hat")}${it("face")}${it("neck")}${it("hand")}${it("pet")}</span>`;
 }
 
