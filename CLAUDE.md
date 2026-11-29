@@ -26,6 +26,12 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 - Falsch beim ersten Versuch → Aufgabe kommt am Ende der Runde nochmal (max. 5).
 - Serie (1.11, Wunsch: mehr Lob, wenn mehrere hintereinander richtig): `SES.streak` zählt beim ersten Versuch richtige Antworten in Folge (falsch/zweiter Versuch → 0). `streakPraise(n)`: ab 2 eigenes Lob, ab 3 🔥 mit Bonus-Punkten (2/5/10/20), bei 3/5/7/10 Konfetti, ab 5 Fanfare, mit Namen des Kindes. Anzeige „🔥 n“ oben in der Übung, „Längste Serie“ im Ergebnis, `D().bestStreak` im Fortschritt. 1.12 (Wunsch: „Wow, du bist super / echt krass / du wirst immer besser, mach weiter so“ + Wow-Ton): Lob-Sätze zufällig je Stufe, `wowSound(lvl)` = synthetische „Wooow“-Stimme (Sägezahn durch Formant-Filter u→a→u) + ab 3 Klatschen + ab 5 Glitzer-Töne; nur bei „Töne“ an.
 
+## Belohnungen, Shop, Mini-Spiele (1.14, `src/rewards.js`, `src/games.js`)
+- Wunsch: Punkte sollen etwas bringen – alle 100 Punkte etwas freischalten, dazu ein Shop, Mini-Spiele kosten etwas (aber nicht zu viel).
+- Punkte (`D().xp`) gehen nie weg: `REWARDS` mit `xp` (100, 200 … 1500) werden automatisch frei (`owns`). Danach alle 100 Punkte +5 Bonus-Taler. Taler `D().coins`: 1 Taler je 10 Punkte (`gainPoints` beim Ergebnis; Alt-Kinder bekommen beim ersten Laden xp/10). Shop-Teile mit `cost` (6–15 Taler) → `D().owned`. Mini-Spiel = `GAME_COST` 3 Taler pro Runde.
+- Arten: game (Memory, Ballon-Rechnen nach Klasse, Bilder-Puzzle aus eigenem Bild/Ausmalbild, Sterne fangen), lumi (Verkleidung, Plätze hat/face/neck/hand, `D().lumi`, `lumi()` zeichnet Lumi überall mit Verkleidung), avatar (zusätzliche Profil-Tiere), stamps/color (Malen), brush (✨ Glitzer, 🌈 Regenbogen; Strich-Eigenschaft `br`), tpl (Fantasie-Ausmalbilder Einhorn/Drache/Weltall, `lock`).
+- Bildschirm `VIEW.v = "shop"` („🎁 Belohnungen“ auf der Startseite): Punkte/Taler, nächste Belohnung mit Balken, Lumi-Vorschau, Raster je Art. Ergebnis-Seite zeigt +Taler und „🎁 Neu freigeschaltet“. Rekorde je Spiel `D().gbest`.
+
 ## Schreiben mit dem Finger (glyphs.js)
 - `GLY`: Druckschrift A–Z, Ä Ö Ü, a–z, ä ö ü ß, 0–9 als SVG-Striche in Schreibreihenfolge. Lineatur: Oberlinie 10, Mittellinie 40, Grundlinie 70, Unterlinie 92.
 - Vorlage zeigt grüne Startpunkte mit Nummer und Richtungspfeil; „Zeig mir“ malt die Striche vor.

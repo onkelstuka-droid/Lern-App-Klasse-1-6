@@ -127,7 +127,13 @@ for (let n = 1; n <= 10; n++) {
 }
 /* ABC: großer und kleiner Buchstabe */
 for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") TPLS.push({ id: "abc" + ch, k: "abc", n: ch + " " + ch.toLowerCase(), e: ch, s: [["g", ch + ch.toLowerCase(), 150, 200, 240], starP(40, 45, 18, 7), starP(262, 50, 16, 6), starP(45, 360, 14, 6), starP(258, 355, 18, 7)] });
-const TPL_CATS = [["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"]];
+/* Fantasie-Paket: wird mit Punkten freigeschaltet (lock = Belohnung) */
+TPLS.push(
+  { id: "einhorn", k: "fantasie", lock: "tp_fantasie", n: "Einhorn", e: "🦄", s: [["d", "M248 250 Q292 262 280 312 Q270 342 292 362"], ["r", 95, 290, 18, 80], ["r", 125, 295, 18, 75], ["r", 190, 295, 18, 75], ["r", 220, 290, 18, 80], ["e", 160, 262, 92, 55], ["p", "92,140 140,132 178,240 122,255"], ["e", 100, 125, 48, 30], ["p", "122,100 132,72 142,102"], ["p", "112,98 138,30 150,104"], ["d", "M150 105 Q178 135 160 165 Q188 188 166 222 Q192 240 172 262"], ["c", 98, 116, 5], ["c", 62, 132, 3], ["l", "95,372 95,380"], ["c", 40, 60, 3], starP(260, 60, 18, 7), starP(40, 340, 14, 6)] },
+  { id: "drache", k: "fantasie", lock: "tp_fantasie", n: "Drache", e: "🐉", s: [["d", "M80 285 Q20 300 40 340 L22 356 L58 352 Q48 320 96 300 Z"], ["p", "128,215 88,105 122,140 146,112 162,150 180,132 178,215"], ["e", 110, 322, 24, 16], ["e", 190, 322, 24, 16], ["e", 150, 262, 82, 60], ["e", 138, 278, 46, 38], ["p", "188,232 212,138 246,148 224,248"], ["p", "232,108 242,80 252,110"], ["p", "214,112 218,86 232,112"], ["e", 242, 132, 42, 26], ["c", 250, 124, 5], ["c", 276, 136, 3], ["d", "M284 140 Q302 128 298 148 Q314 150 292 162 Z"], ["p", "120,205 128,190 136,205"], ["p", "146,201 154,186 162,201"], ["p", "172,206 180,191 188,206"]] },
+  { id: "weltall", k: "fantasie", lock: "tp_fantasie", n: "Weltall", e: "🪐", s: [["e", 150, 205, 125, 24], ["c", 150, 200, 70], ["d", "M25 205 Q150 252 275 205"], ["d", "M110 160 Q150 145 190 165"], ["c", 55, 62, 26], ["c", 48, 55, 6], ["c", 63, 70, 4], ["c", 250, 335, 28], ["c", 242, 328, 6], ["c", 258, 344, 5], ["p", "60,330 75,300 90,330"], ["r", 66, 330, 18, 30], ["p", "70,360 80,360 75,378"], starP(240, 60, 18, 7), starP(270, 120, 12, 5), starP(30, 260, 14, 6), starP(160, 345, 12, 5), starP(115, 60, 10, 4)] }
+);
+const TPL_CATS = [["fantasie", "🦄 Fantasie"], ["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"]];
 
 /* Schrift-Umriss: Buchstaben/Zahlen aus glyphs.js als hohle Buchstaben (["g", Text, Mitte x, Mitte y, Höhe]) */
 function tplGlyphs(f) {

@@ -332,3 +332,49 @@ body.noscroll #toast { bottom: 90px; }
 .gallery img { cursor: pointer; }
 .gallery figure.cur img { box-shadow: 0 0 0 4px var(--org); }
 .paint-wrap canvas.paint { margin: 0 auto; }
+/* ---------- Belohnungen & Shop (1.14) ---------- */
+.rw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.rw { background: #fff; border-radius: 18px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 4px 0 var(--line); border: 2px solid var(--line); text-align: center; }
+.rw:active { transform: translateY(3px); }
+.rw-e { font-size: 38px; line-height: 1.1; }
+.rw-n { font-size: 14px; font-weight: 600; line-height: 1.15; }
+.rw-s { font-size: 13px; font-weight: 600; color: var(--muted); }
+.rw.buy .rw-s { color: #a36a00; }
+.rw.has { border-color: var(--ok); }
+.rw.has .rw-s { color: var(--ok); }
+.rw.lock { opacity: .55; }
+.rw.lock .rw-e { filter: grayscale(1); }
+.next-rw { margin-top: 4px; }
+.lumi-box { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 22px; padding: 12px 16px; box-shadow: var(--sh); margin-top: 12px; }
+/* Lumi mit Verkleidung */
+.lumi { position: relative; display: inline-block; line-height: 1; }
+.lumi i { position: absolute; font-style: normal; line-height: 1; pointer-events: none; }
+.lumi .l-hat { font-size: .62em; left: 50%; top: -.42em; transform: translateX(-50%); }
+.lumi .l-face { font-size: .42em; left: 50%; top: .2em; transform: translateX(-50%); }
+.lumi .l-neck { font-size: .36em; left: 50%; top: .62em; transform: translateX(-50%); }
+.lumi .l-hand { font-size: .45em; right: -.32em; top: .45em; }
+.lumi-big { font-size: 64px; padding-top: 16px; }
+.lumi.big { font-size: 1em; }
+.unlock { animation: pop .6s .3s backwards; border: 3px solid var(--sun); }
+/* Mini-Spiele */
+.game { position: fixed; inset: 0; z-index: 30; background: linear-gradient(#cdeeff, #fff7e8); display: flex; flex-direction: column; }
+.g-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); font-size: 18px; }
+.g-body { flex: 1; position: relative; overflow: hidden; padding: 8px 12px 16px; display: flex; flex-direction: column; }
+.g-over { position: absolute; inset: 0; background: rgba(35, 50, 74, .45); display: grid; place-items: center; padding: 20px; z-index: 5; }
+.mem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; width: 100%; margin: auto; }
+.mem-c { aspect-ratio: 1; border-radius: 18px; background: var(--sky); color: #fff; font-size: 40px; box-shadow: 0 5px 0 #1c6fc7; }
+.mem-c.open { background: #fff; box-shadow: 0 5px 0 var(--line); }
+.mem-c.done { background: var(--okbg); box-shadow: 0 5px 0 var(--ok); }
+.bal-q { text-align: center; font-size: 34px; font-weight: 700; background: #fff; border-radius: 18px; padding: 8px; box-shadow: var(--sh); z-index: 2; }
+.bal-sky { position: relative; flex: 1; overflow: hidden; }
+.bal { position: absolute; bottom: -120px; width: 74px; height: 90px; border-radius: 50% 50% 46% 46%; color: #fff; font-size: 26px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.35); animation: rise linear forwards; touch-action: manipulation; }
+.bal:after { content: ""; position: absolute; left: 50%; bottom: -26px; height: 26px; border-left: 2px solid #8a98a8; }
+.bal.pop { animation: popb .2s forwards; }
+.bal.no { filter: grayscale(.6); }
+@keyframes rise { to { transform: translateY(calc(-100vh - 140px)); } }
+@keyframes popb { to { transform: scale(1.6); opacity: 0; } }
+.pz { display: grid; gap: 3px; max-width: 420px; width: 100%; margin: 0 auto; background: var(--ink); padding: 3px; border-radius: 12px; }
+.pz-t { aspect-ratio: 3 / 4; background-repeat: no-repeat; border-radius: 4px; }
+.pz-t.sel { outline: 4px solid var(--org); outline-offset: -4px; }
+.pz-prev { height: 54px; vertical-align: middle; border-radius: 6px; margin-left: 6px; box-shadow: var(--sh); background: #fff; }
+.st-cv { flex: 1; width: 100%; touch-action: none; display: block; }

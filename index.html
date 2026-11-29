@@ -343,6 +343,52 @@ body.noscroll #toast { bottom: 90px; }
 .gallery img { cursor: pointer; }
 .gallery figure.cur img { box-shadow: 0 0 0 4px var(--org); }
 .paint-wrap canvas.paint { margin: 0 auto; }
+/* ---------- Belohnungen & Shop (1.14) ---------- */
+.rw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.rw { background: #fff; border-radius: 18px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 4px 0 var(--line); border: 2px solid var(--line); text-align: center; }
+.rw:active { transform: translateY(3px); }
+.rw-e { font-size: 38px; line-height: 1.1; }
+.rw-n { font-size: 14px; font-weight: 600; line-height: 1.15; }
+.rw-s { font-size: 13px; font-weight: 600; color: var(--muted); }
+.rw.buy .rw-s { color: #a36a00; }
+.rw.has { border-color: var(--ok); }
+.rw.has .rw-s { color: var(--ok); }
+.rw.lock { opacity: .55; }
+.rw.lock .rw-e { filter: grayscale(1); }
+.next-rw { margin-top: 4px; }
+.lumi-box { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 22px; padding: 12px 16px; box-shadow: var(--sh); margin-top: 12px; }
+/* Lumi mit Verkleidung */
+.lumi { position: relative; display: inline-block; line-height: 1; }
+.lumi i { position: absolute; font-style: normal; line-height: 1; pointer-events: none; }
+.lumi .l-hat { font-size: .62em; left: 50%; top: -.42em; transform: translateX(-50%); }
+.lumi .l-face { font-size: .42em; left: 50%; top: .2em; transform: translateX(-50%); }
+.lumi .l-neck { font-size: .36em; left: 50%; top: .62em; transform: translateX(-50%); }
+.lumi .l-hand { font-size: .45em; right: -.32em; top: .45em; }
+.lumi-big { font-size: 64px; padding-top: 16px; }
+.lumi.big { font-size: 1em; }
+.unlock { animation: pop .6s .3s backwards; border: 3px solid var(--sun); }
+/* Mini-Spiele */
+.game { position: fixed; inset: 0; z-index: 30; background: linear-gradient(#cdeeff, #fff7e8); display: flex; flex-direction: column; }
+.g-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); font-size: 18px; }
+.g-body { flex: 1; position: relative; overflow: hidden; padding: 8px 12px 16px; display: flex; flex-direction: column; }
+.g-over { position: absolute; inset: 0; background: rgba(35, 50, 74, .45); display: grid; place-items: center; padding: 20px; z-index: 5; }
+.mem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; width: 100%; margin: auto; }
+.mem-c { aspect-ratio: 1; border-radius: 18px; background: var(--sky); color: #fff; font-size: 40px; box-shadow: 0 5px 0 #1c6fc7; }
+.mem-c.open { background: #fff; box-shadow: 0 5px 0 var(--line); }
+.mem-c.done { background: var(--okbg); box-shadow: 0 5px 0 var(--ok); }
+.bal-q { text-align: center; font-size: 34px; font-weight: 700; background: #fff; border-radius: 18px; padding: 8px; box-shadow: var(--sh); z-index: 2; }
+.bal-sky { position: relative; flex: 1; overflow: hidden; }
+.bal { position: absolute; bottom: -120px; width: 74px; height: 90px; border-radius: 50% 50% 46% 46%; color: #fff; font-size: 26px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.35); animation: rise linear forwards; touch-action: manipulation; }
+.bal:after { content: ""; position: absolute; left: 50%; bottom: -26px; height: 26px; border-left: 2px solid #8a98a8; }
+.bal.pop { animation: popb .2s forwards; }
+.bal.no { filter: grayscale(.6); }
+@keyframes rise { to { transform: translateY(calc(-100vh - 140px)); } }
+@keyframes popb { to { transform: scale(1.6); opacity: 0; } }
+.pz { display: grid; gap: 3px; max-width: 420px; width: 100%; margin: 0 auto; background: var(--ink); padding: 3px; border-radius: 12px; }
+.pz-t { aspect-ratio: 3 / 4; background-repeat: no-repeat; border-radius: 4px; }
+.pz-t.sel { outline: 4px solid var(--org); outline-offset: -4px; }
+.pz-prev { height: 54px; vertical-align: middle; border-radius: 6px; margin-left: 6px; box-shadow: var(--sh); background: #fff; }
+.st-cv { flex: 1; width: 100%; touch-action: none; display: block; }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -1514,7 +1560,13 @@ for (let n = 1; n <= 10; n++) {
 }
 /* ABC: großer und kleiner Buchstabe */
 for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") TPLS.push({ id: "abc" + ch, k: "abc", n: ch + " " + ch.toLowerCase(), e: ch, s: [["g", ch + ch.toLowerCase(), 150, 200, 240], starP(40, 45, 18, 7), starP(262, 50, 16, 6), starP(45, 360, 14, 6), starP(258, 355, 18, 7)] });
-const TPL_CATS = [["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"]];
+/* Fantasie-Paket: wird mit Punkten freigeschaltet (lock = Belohnung) */
+TPLS.push(
+  { id: "einhorn", k: "fantasie", lock: "tp_fantasie", n: "Einhorn", e: "🦄", s: [["d", "M248 250 Q292 262 280 312 Q270 342 292 362"], ["r", 95, 290, 18, 80], ["r", 125, 295, 18, 75], ["r", 190, 295, 18, 75], ["r", 220, 290, 18, 80], ["e", 160, 262, 92, 55], ["p", "92,140 140,132 178,240 122,255"], ["e", 100, 125, 48, 30], ["p", "122,100 132,72 142,102"], ["p", "112,98 138,30 150,104"], ["d", "M150 105 Q178 135 160 165 Q188 188 166 222 Q192 240 172 262"], ["c", 98, 116, 5], ["c", 62, 132, 3], ["l", "95,372 95,380"], ["c", 40, 60, 3], starP(260, 60, 18, 7), starP(40, 340, 14, 6)] },
+  { id: "drache", k: "fantasie", lock: "tp_fantasie", n: "Drache", e: "🐉", s: [["d", "M80 285 Q20 300 40 340 L22 356 L58 352 Q48 320 96 300 Z"], ["p", "128,215 88,105 122,140 146,112 162,150 180,132 178,215"], ["e", 110, 322, 24, 16], ["e", 190, 322, 24, 16], ["e", 150, 262, 82, 60], ["e", 138, 278, 46, 38], ["p", "188,232 212,138 246,148 224,248"], ["p", "232,108 242,80 252,110"], ["p", "214,112 218,86 232,112"], ["e", 242, 132, 42, 26], ["c", 250, 124, 5], ["c", 276, 136, 3], ["d", "M284 140 Q302 128 298 148 Q314 150 292 162 Z"], ["p", "120,205 128,190 136,205"], ["p", "146,201 154,186 162,201"], ["p", "172,206 180,191 188,206"]] },
+  { id: "weltall", k: "fantasie", lock: "tp_fantasie", n: "Weltall", e: "🪐", s: [["e", 150, 205, 125, 24], ["c", 150, 200, 70], ["d", "M25 205 Q150 252 275 205"], ["d", "M110 160 Q150 145 190 165"], ["c", 55, 62, 26], ["c", 48, 55, 6], ["c", 63, 70, 4], ["c", 250, 335, 28], ["c", 242, 328, 6], ["c", 258, 344, 5], ["p", "60,330 75,300 90,330"], ["r", 66, 330, 18, 30], ["p", "70,360 80,360 75,378"], starP(240, 60, 18, 7), starP(270, 120, 12, 5), starP(30, 260, 14, 6), starP(160, 345, 12, 5), starP(115, 60, 10, 4)] }
+);
+const TPL_CATS = [["fantasie", "🦄 Fantasie"], ["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"]];
 
 /* Schrift-Umriss: Buchstaben/Zahlen aus glyphs.js als hohle Buchstaben (["g", Text, Mitte x, Mitte y, Höhe]) */
 function tplGlyphs(f) {
@@ -1556,8 +1608,11 @@ function tplDraw(c, t) {
 /* ======================= MALEN =======================
    Blatt mit festem Seitenverhältnis (PDOC.aspect = Höhe/Breite, passend zum Handy), Koordinaten 0…1.
    Ebenen: base (Striche + Füllungen) → Ausmalbild-Linien → Stempel → Auswahl-Rahmen. */
-const PAINT_COLORS = ["#23324a", "#9aa5b1", "#f2554f", "#ff9532", "#ffbf1f", "#fff176", "#5ec94d", "#1fbf9f", "#3a9cff", "#9a78ff", "#ff64ab", "#f5c9a0", "#8b5a2b", "#ffffff"];
-const STAMPS = ["⭐", "❤️", "🌸", "🐞", "☀️", "🌈", "🦋", "🐟"];
+const PAINT_BASE_COLORS = ["#23324a", "#9aa5b1", "#f2554f", "#ff9532", "#ffbf1f", "#fff176", "#5ec94d", "#1fbf9f", "#3a9cff", "#9a78ff", "#ff64ab", "#f5c9a0", "#8b5a2b", "#ffffff"];
+const BASE_STAMPS = ["⭐", "❤️", "🌸", "🐞", "☀️", "🌈", "🦋", "🐟"];
+/* freigeschaltete Extras aus den Belohnungen (1.14) */
+const paintColors = () => [...PAINT_BASE_COLORS, ...ownedOf("color").flatMap(r => r.list)];
+const paintStamps = () => [...BASE_STAMPS, ...ownedOf("stamps").flatMap(r => r.list)];
 let PNT = { mode: "pen", c: "#3a9cff", w: 10, stamp: null }; // mode: pen | fill | erase | stamp
 let PDOC = null;        // die Zeichnung: { shapes, tpl, aspect }
 let PAINT = null;       // die Malfläche auf dem Bildschirm
@@ -1586,10 +1641,11 @@ const paintDirty = () => PDOC && (PDOC.shapes.length !== (PDOC.savedLen || 0));
 
 function renderPaint() {
   if (!PDOC) newDrawing();
-  const colors = PAINT_COLORS.map(c => `<button class="sw" data-color="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("");
+  const colors = paintColors().map(c => `<button class="sw" data-color="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("");
   const sizes = [[5, 8], [10, 14], [22, 22], [36, 30]].map(([w, px]) => `<button class="tool" data-width="${w}" aria-label="Größe"><i style="width:${px}px;height:${px}px"></i></button>`).join("");
-  const modes = `<button class="tool wide" data-mode="pen">🖌️ Pinsel</button><button class="tool wide" data-mode="fill">🪣 Füllen</button><button class="tool wide" data-mode="erase">🧽 Schwamm</button>`;
-  const stamps = STAMPS.map(s => `<button class="tool" data-stamp="${s}">${s}</button>`).join("");
+  const brushes = ownedOf("brush").map(r => `<button class="tool wide" data-brush="${r.id}">${r.e} ${r.id === "b_glitter" ? "Glitzer" : "Regenbogen"}</button>`).join("");
+  const modes = `<button class="tool wide" data-mode="pen">🖌️ Pinsel</button>${brushes}<button class="tool wide" data-mode="fill">🪣 Füllen</button><button class="tool wide" data-mode="erase">🧽 Schwamm</button>`;
+  const stamps = paintStamps().map(s => `<button class="tool" data-stamp="${s}">${s}</button>`).join("");
   if (PAINT_FULL) {
     app().innerHTML = `<div class="pf">
       <div class="pf-bar">
@@ -1628,7 +1684,8 @@ function renderPaint() {
 function paintSync() {
   const m = PNT.mode;
   document.querySelectorAll("[data-color]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "fill") && b.dataset.color === PNT.c));
-  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m && !(m === "pen" && PNT.brush)));
+  document.querySelectorAll("[data-brush]").forEach(b => b.setAttribute("aria-pressed", m === "pen" && PNT.brush === b.dataset.brush));
   document.querySelectorAll("[data-width]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "erase") && Number(b.dataset.width) === PNT.w));
   document.querySelectorAll("[data-stamp]").forEach(b => b.setAttribute("aria-pressed", m === "stamp" && b.dataset.stamp === PNT.stamp));
   const h = $("#paintHint");
@@ -1707,8 +1764,22 @@ function initPaint() {
     }
   }
   function strokeOn(c, s, sc) { // Strich auf eine Fläche malen (sc = Pixel pro CSS-Pixel)
-    c.strokeStyle = c.fillStyle = s.c; c.lineWidth = s.w * sc; c.lineCap = c.lineJoin = "round";
-    polyline(c, s.pts.map(([x, y]) => [x * pw * sc, y * ph * sc]), 0, s.w * sc);
+    c.lineWidth = s.w * sc; c.lineCap = c.lineJoin = "round";
+    const pts = s.pts.map(([x, y]) => [x * pw * sc, y * ph * sc]);
+    if (s.br === "b_rainbow" && pts.length > 1) { // Regenbogen: Farbe wechselt entlang des Strichs
+      for (let i = 1; i < pts.length; i++) { c.strokeStyle = `hsl(${(i * 6) % 360} 90% 55%)`; c.beginPath(); c.moveTo(pts[i - 1][0], pts[i - 1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
+      return;
+    }
+    c.strokeStyle = c.fillStyle = s.c;
+    polyline(c, pts, 0, s.w * sc);
+    if (s.br === "b_glitter") { // Glitzer: helle Funken (immer gleich, damit Rückgängig dasselbe Bild ergibt)
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      for (let i = 0; i < pts.length; i += 2) {
+        const r = s.w * sc * 0.7, x = pts[i][0] + (rnd() - 0.5) * r * 2, y = pts[i][1] + (rnd() - 0.5) * r * 2;
+        c.fillStyle = rnd() < 0.5 ? "#ffffff" : "#fff59d"; c.beginPath(); c.arc(x, y, Math.max(1, s.w * sc * 0.12 * (0.5 + rnd())), 0, Math.PI * 2); c.fill();
+      }
+    }
   }
   function rebuild() { // base neu aufbauen: Striche und Füllungen der Reihe nach
     bctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1782,7 +1853,7 @@ function initPaint() {
       const img = bctx.getImageData(0, 0, bw, bh); floodFill(img.data, p, PNT.c); bctx.putImageData(img, 0, 0);
       tone([660], "sine", 0, 0.12, 0.05); draw(); return;
     }
-    V.cur = PNT.mode === "erase" ? { c: "#ffffff", w: Math.round(PNT.w * 2.5), pts: [p] } : { c: PNT.c, w: PNT.w, pts: [p] };
+    V.cur = PNT.mode === "erase" ? { c: "#ffffff", w: Math.round(PNT.w * 2.5), pts: [p] } : { c: PNT.c, w: PNT.w, pts: [p], br: PNT.brush || undefined };
     doc.shapes.push(V.cur); draw();
   });
   cv.addEventListener("pointermove", e => {
@@ -1816,7 +1887,7 @@ function pickTemplate() {
   d.innerHTML = `<div class="modal-box tpl-box"><div class="row"><b style="font-size:22px" class="sp">🖍️ Ausmalbilder</b><button class="icon-btn" data-tpl-close aria-label="Schließen">✖</button></div>
     <div class="chips" style="margin:8px 0 0;flex-wrap:wrap;overflow:visible">${TPL_CATS.map(([k, n]) => `<button class="chip" data-tcat="${k}" aria-pressed="${k === TPL_CAT}">${n}</button>`).join("")}</div>
     <div class="tpl-grid" id="tplGrid"></div></div>`;
-  const fill = () => { d.querySelector("#tplGrid").innerHTML = `<button data-tpl=""><span class="blank">📄</span><small>Leeres Blatt</small></button>` + TPLS.filter(t => t.k === TPL_CAT).map(t => `<button data-tpl="${t.id}">${tplSvg(t)}<small>${t.n}</small></button>`).join(""); d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); };
+  const fill = () => { const lk = TPLS.find(t => t.k === TPL_CAT && t.lock && !owns(t.lock)); if (lk) { d.querySelector("#tplGrid").innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:20px">🔒 Diese Bilder werden bei <b>${RW[lk.lock].xp} Punkten</b> freigeschaltet. Du hast ${D().xp} Punkte – weiter üben!</div>`; d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); return; } d.querySelector("#tplGrid").innerHTML = `<button data-tpl=""><span class="blank">📄</span><small>Leeres Blatt</small></button>` + TPLS.filter(t => t.k === TPL_CAT).map(t => `<button data-tpl="${t.id}">${tplSvg(t)}<small>${t.n}</small></button>`).join(""); d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); };
   d.addEventListener("click", e => {
     const cb = e.target.closest("[data-tcat]");
     if (cb) { e.stopPropagation(); TPL_CAT = cb.dataset.tcat; fill(); d.querySelector("#tplGrid").scrollTop = 0; return; }
@@ -1923,7 +1994,8 @@ function openPic(i) {
 /* Klicks im Malbereich (aus dem allgemeinen Klick-Verteiler) – true = erledigt */
 function paintClick(ds, el, act) {
   if (ds.color) { PNT.c = ds.color; if (PNT.mode !== "fill") PNT.mode = "pen"; paintSync(); return true; }
-  if (ds.mode) { PNT.mode = ds.mode; paintSync(); return true; }
+  if (ds.mode) { PNT.mode = ds.mode; if (ds.mode === "pen") PNT.brush = null; paintSync(); return true; }
+  if (ds.brush) { PNT.mode = "pen"; PNT.brush = ds.brush; paintSync(); return true; }
   if (ds.width) { PNT.w = Number(ds.width); if (PNT.mode === "stamp" || PNT.mode === "fill") PNT.mode = "pen"; paintSync(); return true; }
   if (ds.stamp) { PNT.stamp = ds.stamp; PNT.mode = "stamp"; paintSync(); return true; }
   if (ds.delpic !== undefined) { ask("Dieses Bild löschen?", "Löschen", "Nein", "🗑️").then(ok => { if (!ok) return; const p = loadPics(), gone = p.splice(Number(ds.delpic), 1)[0]; storePics(p); if (gone && PDOC && PDOC.picId === gone.id) PDOC.picId = null; renderPaint(); }); return true; }
@@ -1943,10 +2015,330 @@ function paintClick(ds, el, act) {
   return false;
 }
 
+/* ======================= BELOHNUNGEN, SHOP, LUMI (1.14) =======================
+   Punkte (D().xp) gehen nie weg: alle 100 Punkte wird automatisch etwas freigeschaltet (`xp`).
+   Taler 🪙 (D().coins): 1 Taler je 10 Punkte – damit kauft man im Shop (`cost`) und spielt Mini-Spiele (GAME_COST). */
+const GAME_COST = 3;
+const REWARDS = [
+  // --- freigeschaltet alle 100 Punkte ---
+  { id: "g_memory", t: "game", e: "🃏", n: "Memory", xp: 100 },
+  { id: "st_tiere", t: "stamps", e: "🐶", n: "Stempel: Tiere", xp: 200, list: ["🐶", "🐱", "🐰", "🦄", "🐼", "🐸"] },
+  { id: "l_zylinder", t: "lumi", slot: "hat", e: "🎩", n: "Zylinder für Lumi", xp: 300 },
+  { id: "a_dino", t: "avatar", e: "🦖", n: "Dino", xp: 400 },
+  { id: "g_balloons", t: "game", e: "🎈", n: "Ballon-Rechnen", xp: 500 },
+  { id: "b_glitter", t: "brush", e: "✨", n: "Glitzer-Pinsel", xp: 600 },
+  { id: "tp_fantasie", t: "tpl", e: "🦄", n: "Fantasie-Ausmalbilder", xp: 700 },
+  { id: "l_krone", t: "lumi", slot: "hat", e: "👑", n: "Krone für Lumi", xp: 800 },
+  { id: "g_puzzle", t: "game", e: "🧩", n: "Bilder-Puzzle", xp: 900 },
+  { id: "b_rainbow", t: "brush", e: "🌈", n: "Regenbogen-Pinsel", xp: 1000 },
+  { id: "a_drache", t: "avatar", e: "🐉", n: "Drache", xp: 1100 },
+  { id: "g_stars", t: "game", e: "⭐", n: "Sterne fangen", xp: 1200 },
+  { id: "l_sonnenbrille", t: "lumi", slot: "face", e: "🕶️", n: "Sonnenbrille für Lumi", xp: 1300 },
+  { id: "st_spass", t: "stamps", e: "🚀", n: "Stempel: Spaß", xp: 1400, list: ["🚀", "🚗", "⚽", "🎈", "🏰", "🍦"] },
+  { id: "a_roboter", t: "avatar", e: "🤖", n: "Roboter", xp: 1500 },
+  // --- im Shop für Taler ---
+  { id: "l_kappe", t: "lumi", slot: "hat", e: "🧢", n: "Kappe", cost: 10 },
+  { id: "l_sonnenhut", t: "lumi", slot: "hat", e: "👒", n: "Sonnenhut", cost: 10 },
+  { id: "l_doktorhut", t: "lumi", slot: "hat", e: "🎓", n: "Doktorhut", cost: 15 },
+  { id: "l_brille", t: "lumi", slot: "face", e: "👓", n: "Brille", cost: 8 },
+  { id: "l_taucher", t: "lumi", slot: "face", e: "🥽", n: "Taucherbrille", cost: 12 },
+  { id: "l_schleife", t: "lumi", slot: "neck", e: "🎀", n: "Schleife", cost: 8 },
+  { id: "l_schal", t: "lumi", slot: "neck", e: "🧣", n: "Schal", cost: 10 },
+  { id: "l_zauberstab", t: "lumi", slot: "hand", e: "🪄", n: "Zauberstab", cost: 15 },
+  { id: "l_ballon", t: "lumi", slot: "hand", e: "🎈", n: "Luftballon", cost: 6 },
+  { id: "l_ball", t: "lumi", slot: "hand", e: "⚽", n: "Fußball", cost: 6 },
+  { id: "l_blume", t: "lumi", slot: "hand", e: "🌻", n: "Blume", cost: 6 },
+  { id: "a_delfin", t: "avatar", e: "🐬", n: "Delfin", cost: 12 },
+  { id: "a_flamingo", t: "avatar", e: "🦩", n: "Flamingo", cost: 12 },
+  { id: "a_wal", t: "avatar", e: "🐳", n: "Wal", cost: 12 },
+  { id: "a_papagei", t: "avatar", e: "🦜", n: "Papagei", cost: 12 },
+  { id: "a_biene", t: "avatar", e: "🐝", n: "Biene", cost: 10 },
+  { id: "a_alien", t: "avatar", e: "👽", n: "Außerirdischer", cost: 15 },
+  { id: "st_suess", t: "stamps", e: "🍭", n: "Stempel: Süßes", cost: 10, list: ["🍭", "🧁", "🍩", "🍓", "🍪"] },
+  { id: "st_weltall", t: "stamps", e: "🪐", n: "Stempel: Weltall", cost: 12, list: ["🌙", "🪐", "☄️", "👽", "🛸"] },
+  { id: "c_gold", t: "color", e: "🥇", n: "Gold und Silber", cost: 10, list: ["#d4a017", "#b8bec6"] },
+  { id: "c_neon", t: "color", e: "💡", n: "Neonfarben", cost: 10, list: ["#39ff14", "#ff1493", "#00e5ff"] }
+];
+const RW = Object.fromEntries(REWARDS.map(r => [r.id, r]));
+const coinsOf = () => (D() ? D().coins : 0);
+function owns(id) {
+  const r = RW[id], d = D();
+  if (!r || !d) return false;
+  return r.xp ? d.xp >= r.xp : d.owned.includes(id);
+}
+const ownedOf = t => REWARDS.filter(r => r.t === t && owns(r.id));
+const LADDER = REWARDS.filter(r => r.xp).sort((a, b) => a.xp - b.xp);
+/* Nach dem Üben: neue Punkte → Taler, und was ist neu freigeschaltet? */
+function gainPoints(oldXp, newXp) {
+  const d = D();
+  d.coins += Math.max(1, Math.round((newXp - oldXp) / 10));
+  const fresh = LADDER.filter(r => r.xp > oldXp && r.xp <= newXp);
+  // nach der letzten Stufe: alle 100 Punkte 5 Bonus-Taler
+  const last = LADDER[LADDER.length - 1].xp;
+  let bonus = 0;
+  for (let k = Math.max(last + 100, Math.floor(oldXp / 100) * 100 + 100); k <= newXp; k += 100) bonus += 5;
+  d.coins += bonus;
+  return { fresh, bonus };
+}
+function nextReward() {
+  const d = D(), r = LADDER.find(x => x.xp > d.xp);
+  if (r) return { r, need: r.xp - d.xp, p: 1 - (r.xp - d.xp) / 100 };
+  const nx = Math.floor(d.xp / 100) * 100 + 100;
+  return { r: { e: "🎁", n: "Überraschung: 5 Bonus-Taler" }, need: nx - d.xp, p: (d.xp % 100) / 100 };
+}
+
+/* ---------- Lumi mit Verkleidung ---------- */
+function lumi(cls = "") {
+  const d = G.cur && D();
+  const L = (d && d.lumi) || {};
+  const it = slot => { const r = RW[L[slot]]; return r && owns(r.id) ? `<i class="l-${slot}">${r.e}</i>` : ""; };
+  return `<span class="lumi ${cls}">🦉${it("hat")}${it("face")}${it("neck")}${it("hand")}</span>`;
+}
+
+/* ---------- Bildschirm „Belohnungen“ ---------- */
+function rewardCard(r) {
+  const has = owns(r.id), d = D();
+  const L = d.lumi || {};
+  let state = "", act = "";
+  if (has) {
+    if (r.t === "lumi") { const on = L[r.slot] === r.id; state = on ? "✅ an" : "anziehen"; act = `data-rwequip="${r.id}"`; }
+    else if (r.t === "avatar") { const on = P().av === r.e; state = on ? "✅ dein Tier" : "auswählen"; act = `data-rwequip="${r.id}"`; }
+    else if (r.t === "game") { state = `▶️ ${GAME_COST} 🪙`; act = `data-game="${r.id}"`; }
+    else state = "✅ hast du";
+  } else if (r.xp) state = `🔒 ab ${r.xp} Punkten`;
+  else { state = `🪙 ${r.cost}`; act = `data-rwbuy="${r.id}"`; }
+  return `<button class="rw ${has ? "has" : r.xp ? "lock" : "buy"}" ${act}><span class="rw-e">${r.e}</span><span class="rw-n">${esc(r.n)}</span><span class="rw-s">${state}</span></button>`;
+}
+function renderShop() {
+  const d = D(), nx = nextReward();
+  const sec = (title, list) => `<div class="sec"><h3>${title}</h3></div><div class="rw-grid">${list.map(rewardCard).join("")}</div>`;
+  app().innerHTML = `<div class="wrap">
+    <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">🎁 Belohnungen</div></div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><b>🏅 ${d.xp}</b><span>Punkte gesammelt</span></div>
+      <div class="stat"><b>🪙 ${d.coins}</b><span>Taler zum Ausgeben</span></div>
+    </div>
+    <div class="card next-rw"><div class="row"><span class="rw-e" style="font-size:44px">${nx.r.e}</span><div class="sp"><div class="muted">Nächste Belohnung – noch ${nx.need} Punkte</div><b style="font-size:19px">${esc(nx.r.n)}</b><div class="bar" style="margin-top:6px;--c:var(--sun)"><i style="width:${Math.round(nx.p * 100)}%"></i></div></div></div></div>
+    <div class="muted" style="margin:10px 2px">Alle <b>100 Punkte</b> wird etwas Neues frei. Für je <b>10 Punkte</b> bekommst du <b>1 Taler 🪙</b>. Mit Talern kaufst du Sachen im Shop – und ein Mini-Spiel kostet <b>${GAME_COST} Taler</b>.</div>
+    <div class="lumi-box"><div class="lumi-big">${lumi("big")}</div><div><b>Lumi verkleiden</b><div class="muted">Tippe auf ein Teil zum An- oder Ausziehen.</div></div></div>
+    ${sec("🎮 Mini-Spiele", REWARDS.filter(r => r.t === "game"))}
+    ${sec("🦉 Sachen für Lumi", REWARDS.filter(r => r.t === "lumi"))}
+    ${sec("🐾 Tiere fürs Profil", REWARDS.filter(r => r.t === "avatar"))}
+    ${sec("🎨 Malsachen", REWARDS.filter(r => ["stamps", "brush", "color", "tpl"].includes(r.t)))}
+  </div>`;
+}
+function rewardClick(ds) {
+  const d = D();
+  if (ds.rwbuy) {
+    const r = RW[ds.rwbuy];
+    if (d.coins < r.cost) { toast(`Dafür brauchst du ${r.cost} Taler 🪙. Du hast ${d.coins}. Mach noch eine Übung!`); return true; }
+    ask(`<span style="font-size:44px">${r.e}</span><br>${esc(r.n)} für <b>${r.cost} 🪙</b> kaufen?`, "Ja, kaufen!", "Nein", "🛒").then(ok => {
+      if (!ok) return;
+      d.coins -= r.cost; d.owned.push(r.id);
+      if (r.t === "lumi") { d.lumi = d.lumi || {}; d.lumi[r.slot] = r.id; }
+      if (r.t === "avatar") P().av = r.e;
+      save(); confetti(16); tone([523, 659, 784, 1047]); renderShop();
+      toast(`🎉 ${r.n} gehört jetzt dir!`);
+    });
+    return true;
+  }
+  if (ds.rwequip) {
+    const r = RW[ds.rwequip];
+    if (r.t === "lumi") { d.lumi = d.lumi || {}; d.lumi[r.slot] = d.lumi[r.slot] === r.id ? null : r.id; }
+    if (r.t === "avatar") P().av = r.e;
+    save(); tone([880], "sine", 0, 0.1, 0.05); renderShop();
+    return true;
+  }
+  if (ds.game) { startGame(ds.game); return true; }
+  return false;
+}
+
+/* ======================= MINI-SPIELE (1.14) =======================
+   Freigeschaltet über Punkte (REWARDS t:"game"), jede Runde kostet GAME_COST Taler. */
+let GAME = null; // { id, el, stop }
+const GAME_INFO = { g_memory: "Memory", g_balloons: "Ballon-Rechnen", g_puzzle: "Bilder-Puzzle", g_stars: "Sterne fangen" };
+function startGame(id, again) {
+  const d = D();
+  if (!owns(id)) return toast("Dieses Spiel ist noch nicht freigeschaltet.");
+  if (d.coins < GAME_COST) return toast(`Ein Spiel kostet ${GAME_COST} Taler 🪙 – du hast ${d.coins}. Mach eine Übung, dann bekommst du neue Taler!`);
+  d.coins -= GAME_COST; save();
+  if (GAME && GAME.stop) GAME.stop();
+  let el = $("#game");
+  if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
+  document.body.classList.add("noscroll");
+  if (!again) pushLayer(() => closeGame());
+  GAME = { id, el, stop: null };
+  el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RW[id].e} ${GAME_INFO[id]}</b><span class="pill" id="gInfo"></span><span class="pill">🪙 ${d.coins}</span></div><div class="g-body" id="gBody"></div>`;
+  ({ g_memory: gMemory, g_balloons: gBalloons, g_puzzle: gPuzzle, g_stars: gStars })[id]($("#gBody"));
+}
+function closeGame() {
+  if (GAME && GAME.stop) GAME.stop();
+  const el = $("#game"); if (el) el.remove();
+  GAME = null; document.body.classList.remove("noscroll");
+  render();
+}
+function gameOver(text, score) {
+  if (GAME && GAME.stop) GAME.stop();
+  const d = D(); d.gbest = d.gbest || {};
+  const best = score != null && score > (d.gbest[GAME.id] || 0);
+  if (score != null && best) d.gbest[GAME.id] = score;
+  save();
+  const box = document.createElement("div");
+  box.className = "g-over";
+  box.innerHTML = `<div class="modal-box"><div style="font-size:60px">${lumi("big")}</div><div class="modal-msg">${text}</div>${best ? `<div class="muted">🏆 Neuer Rekord!</div>` : score != null && d.gbest[GAME.id] ? `<div class="muted">Dein Rekord: ${d.gbest[GAME.id]}</div>` : ""}
+    <div class="padbar"><button class="btn orange" data-act="game-again">🔄 Nochmal (${GAME_COST} 🪙)</button><button class="btn green" data-act="game-close">Fertig</button></div></div>`;
+  GAME.el.appendChild(box);
+  confetti(24); fanfare(); say(text);
+}
+function gameClick(ds, el) {
+  if (ds.act === "game-close") { back(); return true; }
+  if (ds.act === "game-again") { startGame(GAME.id, true); return true; }
+  if (ds.mem !== undefined && GAME && GAME.mem) { GAME.mem(Number(ds.mem)); return true; }
+  if (ds.tile !== undefined && GAME && GAME.tile) { GAME.tile(Number(ds.tile)); return true; }
+  return false;
+}
+const gInfo = t => { const i = $("#gInfo"); if (i) i.textContent = t; };
+
+/* ---------- Memory: 6 Paare finden ---------- */
+function gMemory(body) {
+  const pool = shuffle(["🐶", "🐱", "🦊", "🐼", "🐸", "🦁", "🐵", "🐰", "🐻", "🐨", "🦄", "🐙", "🐧", "🐢"]).slice(0, 6);
+  const cards = shuffle([...pool, ...pool]).map(e => ({ e, open: false, done: false }));
+  let first = null, lock = false, moves = 0, found = 0;
+  const draw = () => {
+    body.innerHTML = `<div class="mem">${cards.map((c, i) => `<button class="mem-c ${c.open || c.done ? "open" : ""} ${c.done ? "done" : ""}" data-mem="${i}">${c.open || c.done ? c.e : "❓"}</button>`).join("")}</div>`;
+    gInfo(`Züge: ${moves}`);
+  };
+  GAME.mem = i => {
+    const c = cards[i];
+    if (lock || c.open || c.done) return;
+    c.open = true; tone([700], "sine", 0, 0.08, 0.05);
+    if (!first) { first = c; draw(); return; }
+    moves++;
+    if (first.e === c.e) {
+      first.done = c.done = true; first.open = c.open = false; found++; first = null; tone([660, 990]);
+      draw();
+      if (found === 6) setTimeout(() => gameOver(`Super! Alle Paare gefunden in ${moves} Zügen!`, Math.max(1, 30 - moves)), 400);
+    } else {
+      const a = first; first = null; lock = true; draw();
+      setTimeout(() => { a.open = c.open = false; lock = false; draw(); }, 850);
+    }
+  };
+  draw();
+  say("Finde die Paare! Tippe zwei Karten an.");
+}
+
+/* ---------- Ballon-Rechnen: den richtigen Ballon platzen lassen ---------- */
+function balloonQuestion() {
+  const cls = P() ? P().cls : 1;
+  if (cls === 1) { const n = R(1, 20); return { q: `Finde die ${n}`, say: `Finde die ${n}`, a: n }; }
+  if (cls === 2) { if (Math.random() < 0.5) { const a = R(2, 15), b = R(1, 20 - a); return { q: `${a} + ${b}`, say: `${a} plus ${b}`, a: a + b }; } const r = pick([2, 5, 10]), b = R(1, 10); return { q: `${r} · ${b}`, say: `${r} mal ${b}`, a: r * b }; }
+  const a = R(2, 10), b = R(2, 10);
+  if (cls >= 5 && Math.random() < 0.4) return { q: `${a * b} : ${a}`, say: `${a * b} geteilt durch ${a}`, a: b };
+  return { q: `${a} · ${b}`, say: `${a} mal ${b}`, a: a * b };
+}
+function gBalloons(body) {
+  body.innerHTML = `<div class="bal-q" id="balQ"></div><div class="bal-sky" id="balSky"></div>`;
+  const sky = $("#balSky"), colors = ["#f2554f", "#3a9cff", "#5ec94d", "#ffbf1f", "#9a78ff", "#ff64ab", "#ff9532"];
+  let q = balloonQuestion(), score = 0, time = 60, n = 0, alive = true;
+  const showQ = () => { $("#balQ").textContent = q.q; if (G.set.auto) say(q.say); };
+  const spawn = () => {
+    if (!alive) return;
+    n++;
+    const hasAnswer = [...sky.children].some(b => Number(b.dataset.v) === q.a);
+    const v = !hasAnswer && n % 2 === 0 ? q.a : Math.max(0, q.a + pick([-3, -2, -1, 1, 2, 3, 4, 5, -5, 10, -10]));
+    const b = document.createElement("button");
+    b.className = "bal"; b.dataset.v = v; b.textContent = v;
+    b.style.left = R(4, 78) + "%"; b.style.background = pick(colors); b.style.animationDuration = R(55, 80) / 10 + "s";
+    b.addEventListener("animationend", () => b.remove());
+    b.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      if (Number(b.dataset.v) === q.a) {
+        score++; b.classList.add("pop"); tone([880, 1320], "square", 0.05, 0.12, 0.06); setTimeout(() => b.remove(), 200);
+        q = balloonQuestion(); showQ(); gInfo(`⏱ ${time} · ⭐ ${score}`);
+      } else { b.classList.add("no"); tone([220], "triangle", 0, 0.15, 0.08); setTimeout(() => b.classList.remove("no"), 300); }
+    });
+    sky.appendChild(b);
+  };
+  showQ(); spawn();
+  const sp = setInterval(spawn, 900), tm = setInterval(() => { time--; gInfo(`⏱ ${time} · ⭐ ${score}`); if (time <= 0) gameOver(`Zeit um! Du hast ${score} Ballons richtig platzen lassen!`, score); }, 1000);
+  gInfo(`⏱ ${time} · ⭐ ${score}`);
+  GAME.stop = () => { alive = false; clearInterval(sp); clearInterval(tm); };
+}
+
+/* ---------- Bilder-Puzzle: Teile tauschen, bis das Bild stimmt ---------- */
+function puzzlePic() { // buntes Bild, wenn (noch) kein eigenes gemaltes Bild da ist
+  const c = document.createElement("canvas"); c.width = 300; c.height = 400;
+  const x = c.getContext("2d"), cols = shuffle(["#ffd34d", "#ff9f43", "#3a9cff", "#5ec94d", "#ff64ab", "#9a78ff", "#1fbf9f"]);
+  const g = x.createLinearGradient(0, 0, 300, 400); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); x.fillStyle = g; x.fillRect(0, 0, 300, 400);
+  x.fillStyle = "rgba(255,255,255,.35)"; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(R(0, 300), R(0, 400), R(20, 70), 0, 7); x.fill(); }
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = "170px sans-serif"; x.fillText(pick(["🦁", "🐼", "🦊", "🐸", "🦄", "🐢", "🐙", "🦉", "🐬", "🦒"]), 150, 210);
+  x.font = "48px sans-serif"; [[50, 50], [250, 60], [55, 350], [245, 345]].forEach(([a, b]) => x.fillText(pick(["⭐", "🌈", "🌸", "🎈", "☀️", "💖"]), a, b));
+  return c.toDataURL("image/png");
+}
+function gPuzzle(body) {
+  const pics = typeof loadPics === "function" ? loadPics() : [];
+  const src = pics.length && Math.random() < 0.6 ? pick(pics).img : puzzlePic();
+  const nC = P() && P().cls <= 2 ? 3 : 4, N = nC * nC;
+  let perm; do { perm = shuffle([...Array(N).keys()]); } while (perm.every((v, i) => v === i));
+  let sel = null, moves = 0;
+  const draw = () => {
+    body.innerHTML = `<div class="muted" style="text-align:center;margin-bottom:6px">Tippe zwei Teile an, um sie zu tauschen. <img src="${src}" class="pz-prev" alt="Vorlage"></div>
+      <div class="pz" style="grid-template-columns:repeat(${nC},1fr)">${perm.map((v, i) => `<button class="pz-t ${sel === i ? "sel" : ""}" data-tile="${i}" style="background-image:url('${src}');background-size:${nC * 100}% ${nC * 100}%;background-position:${(v % nC) / (nC - 1) * 100}% ${Math.floor(v / nC) / (nC - 1) * 100}%"></button>`).join("")}</div>`;
+    gInfo(`Züge: ${moves}`);
+  };
+  GAME.tile = i => {
+    if (sel === null) { sel = i; tone([700], "sine", 0, 0.06, 0.04); draw(); return; }
+    if (sel !== i) { [perm[sel], perm[i]] = [perm[i], perm[sel]]; moves++; tone([520, 780], "sine", 0.05, 0.1, 0.05); }
+    sel = null; draw();
+    if (perm.every((v, k) => v === k)) setTimeout(() => gameOver(`Geschafft! Das Puzzle ist fertig – in ${moves} Zügen!`, Math.max(1, 40 - moves)), 300);
+  };
+  draw();
+  say("Tausche die Teile, bis das Bild wieder stimmt!");
+}
+
+/* ---------- Sterne fangen: Korb mit dem Finger bewegen ---------- */
+function gStars(body) {
+  body.innerHTML = `<canvas id="stCv" class="st-cv"></canvas>`;
+  const cv = $("#stCv"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1, bx = 0.5, items = [], score = 0, t0 = performance.now(), last = t0, spawnT = 0, alive = true;
+  const DUR = 45;
+  const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size();
+  const move = e => { const r = cv.getBoundingClientRect(); bx = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width)); };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); move(e); });
+  cv.addEventListener("pointermove", move);
+  const loop = now => {
+    if (!alive) return;
+    const dt = Math.min(0.05, (now - last) / 1000), el = (now - t0) / 1000; last = now;
+    const left = Math.max(0, DUR - Math.floor(el));
+    spawnT -= dt;
+    if (spawnT <= 0) { spawnT = Math.max(0.35, 0.9 - el * 0.012); items.push({ x: Math.random() * 0.9 + 0.05, y: -0.05, v: 0.22 + Math.random() * 0.15 + el * 0.006, gold: Math.random() < 0.15 }); }
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const bs = Math.min(W, H) * 0.14, by = H - bs * 0.8;
+    for (const it of items) {
+      it.y += it.v * dt;
+      const px = it.x * W, py = it.y * H;
+      ctx.font = `${Math.round(bs * (it.gold ? 0.75 : 0.6))}px sans-serif`;
+      ctx.fillText(it.gold ? "🌟" : "⭐", px, py);
+      if (!it.hit && Math.abs(py - by) < bs * 0.45 && Math.abs(px - bx * W) < bs * 0.7) { it.hit = true; score += it.gold ? 3 : 1; tone(it.gold ? [988, 1319] : [880], "sine", 0.05, 0.1, 0.05); }
+    }
+    items = items.filter(it => !it.hit && it.y < 1.1);
+    ctx.font = `${Math.round(bs)}px sans-serif`; ctx.fillText("🧺", bx * W, by);
+    gInfo(`⏱ ${left} · ⭐ ${score}`);
+    if (el >= DUR) { gameOver(`Zeit um! Du hast ${score} Sterne gefangen!`, score); return; }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  GAME.stop = () => { alive = false; };
+  say("Fang die Sterne mit dem Korb! Bewege den Finger.");
+}
+
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.13.2";
+const APP_VER = "1.14.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -1974,6 +2366,8 @@ function D() {
   if (!p) return null;
   const d = (G.data[p.id] = G.data[p.id] || {});
   d.xp = d.xp || 0; d.stars = d.stars || {}; d.plays = d.plays || {}; d.rev = d.rev || {}; d.hist = d.hist || {}; d.stk = d.stk || []; d.ok = d.ok || 0; d.all = d.all || 0;
+  if (d.coins == null) d.coins = Math.floor(d.xp / 10); // Taler (1.14): wer schon Punkte hatte, bekommt die Taler dafür
+  d.owned = d.owned || []; d.lumi = d.lumi || {}; d.gbest = d.gbest || {};
   return d;
 }
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -2228,6 +2622,7 @@ function render() {
   if (VIEW.v === "paint") return renderPaint();
   if (VIEW.v === "rev") return renderRev();
   if (VIEW.v === "set") return renderSet();
+  if (VIEW.v === "shop") return renderShop();
   renderHome();
 }
 
@@ -2248,7 +2643,7 @@ function renderEdit(id) {
     <div class="card form">
       <label>Name<input type="text" id="fName" maxlength="14" value="${esc(FORM.name)}" placeholder="z. B. Mia" autocomplete="off"></label>
       <label>Klasse<div class="seg" id="fCls">${[1, 2, 3, 4, 5, 6].map(k => `<button data-cls="${k}" aria-pressed="${FORM.cls === k}">${k}</button>`).join("")}</div></label>
-      <label>Mein Tier<div class="seg avas" id="fAv">${AVATARS.map(a => `<button data-av="${a}" aria-pressed="${FORM.av === a}">${a}</button>`).join("")}</div></label>
+      <label>Mein Tier<div class="seg avas" id="fAv">${[...AVATARS, ...(id && G.data[id] ? REWARDS.filter(r => r.t === "avatar" && (r.xp ? (G.data[id].xp || 0) >= r.xp : (G.data[id].owned || []).includes(r.id))).map(r => r.e) : [])].map(a => `<button data-av="${a}" aria-pressed="${FORM.av === a}">${a}</button>`).join("")}</div></label>
       <button class="btn green wide" data-act="save-prof">${p ? "Speichern" : "Los geht's! 🚀"}</button>
       ${p ? `<button class="btn ghost small" data-act="del-prof">🗑️ Profil löschen</button>` : ""}
     </div></div>`;
@@ -2280,7 +2675,7 @@ function renderHome() {
     <div class="top"><button class="ava" data-act="who" aria-label="Kind wechseln">${p.av}</button>
       <div class="hello sp"><b>${esc(p.name)}</b><span class="pill">🎒 Klasse ${p.cls}</span> <span class="pill">🏅 Level ${lv.n}</span></div>
       <button class="icon-btn" data-go="set" aria-label="Einstellungen">⚙️</button></div>
-    <div class="mascot"><div class="owl">🦉</div><div class="bubble">${pick(msgs)}</div></div>
+    <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${pick(msgs)}</div></div>
     <div class="stats">
       <div class="stat"><b>⭐ ${Object.values(d.stars).reduce((a, b) => a + b, 0)}</b><span>Sterne</span></div>
       <div class="stat"><b>🔥 ${streak()}</b><span>Tage in Folge</span></div>
@@ -2289,6 +2684,7 @@ function renderHome() {
     ${sug ? `<button class="today" ${sug.kind === "rev" ? 'data-act="rev-start"' : `data-unit="${sug.u.id}"`}><span class="ic">${sug.kind === "rev" ? "🔁" : sug.u.icon}</span><span><small>${sug.kind === "rev" ? "Heute dran" : sug.again ? "Nochmal üben" : "Heute dran"}</small><b>${sug.kind === "rev" ? sug.t : esc(sug.u.name)}</b><small>${sug.kind === "rev" ? sug.s : AREA[sug.u.area].name}</small></span></button>` : ""}
     <div class="tiles">${areaTiles}
       <button class="tile c-pink" data-go="rev"><span class="ic">🔁</span><span><b>Wiederholen</b><small>Fehler und alte Aufgaben</small></span>${due ? `<span class="badge">${due}</span>` : ""}</button>
+      <button class="tile c-sun" data-go="shop" style="--c:#ffb020"><span class="ic">🎁</span><span><b>Belohnungen</b><small>🪙 ${d.coins} Taler · Spiele & Shop</small></span>${nextReward().need <= 30 ? `<span class="badge" style="color:var(--org)">!</span>` : ""}</button>
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
@@ -2319,7 +2715,7 @@ function renderRev() {
   const dueUnits = UNITS.filter(u => d.plays[u.id] && unitDue(u.id));
   app().innerHTML = `<div class="wrap">
     <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">🔁 Wiederholen</div></div>
-    <div class="mascot"><div class="owl">🦉</div><div class="bubble">${due.length ? `Hier sind Aufgaben, die du üben solltest. ${wrong ? `Bei <b>${wrong}</b> davon hattest du noch einen Fehler.` : ""}` : "Super! Gerade wartet keine Aufgabe auf dich. 🎉"}</div></div>
+    <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${due.length ? `Hier sind Aufgaben, die du üben solltest. ${wrong ? `Bei <b>${wrong}</b> davon hattest du noch einen Fehler.` : ""}` : "Super! Gerade wartet keine Aufgabe auf dich. 🎉"}</div></div>
     ${due.length ? `<button class="btn green wide" data-act="rev-start">Jetzt wiederholen (${Math.min(12, due.length)} Aufgaben)</button>` : ""}
     ${dueUnits.length ? `<div class="sec"><h3>Schon länger nicht geübt</h3></div><div class="units">${dueUnits.slice(0, 8).map(u => `<button class="unit" data-unit="${u.id}" style="--c:var(--${AREA[u.area].c})"><span class="ic">${u.icon}</span><span class="sp"><span class="n">${esc(u.name)}</span><span class="muted">${AREA[u.area].name} · Klasse ${u.cls} · vor ${t - d.plays[u.id].last} Tagen</span></span>${starsHtml(d.stars[u.id] || 0)}</button>`).join("")}</div>` : ""}
     <div class="sec"><h3>So funktioniert's</h3></div>
@@ -2527,7 +2923,7 @@ function wrong(msg) {
   SES.tries++;
   if (SES.tries >= maxTries(t)) return finish(false);
   sfx(false);
-  showFb("try", `<div class="msg"><span class="owl">🦉</span>${msg || "Fast! Versuch es nochmal."}</div>`, false);
+  showFb("try", `<div class="msg"><span class="owl">${lumi()}</span>${msg || "Fast! Versuch es nochmal."}</div>`, false);
   setTimeout(() => { if (SES && !SES.answered) hideFb(); }, 1800);
 }
 function answerText(t) {
@@ -2567,12 +2963,12 @@ function finish(ok, extra = "") {
   if (ok) {
     const st = streakPraise(SES.streak), p = st ? st.t : pick(PRAISE);
     if (st) { SES.xp += st.bonus; if (st.big) confetti(st.big); setTimeout(() => wowSound(st.lvl), 250); }
-    showFb("ok", `<div class="msg"><span class="owl">${st ? st.e : "🦉"}</span>${p}</div>${st ? `<div class="sub streak-sub">🔥 ${SES.streak} richtig hintereinander · +${st.bonus} Bonus-Punkte</div>` : ""}${extra}${t.type === "choice" && t.hint && SES.tries ? `<div class="sub">${esc(t.hint)}</div>` : ""}`);
+    showFb("ok", `<div class="msg"><span class="owl">${st ? st.e : lumi()}</span>${p}</div>${st ? `<div class="sub streak-sub">🔥 ${SES.streak} richtig hintereinander · +${st.bonus} Bonus-Punkte</div>` : ""}${extra}${t.type === "choice" && t.hint && SES.tries ? `<div class="sub">${esc(t.hint)}</div>` : ""}`);
     if (G.set.auto) say(st ? st.say : p);
   } else {
     if (t.type === "choice") document.querySelectorAll(".opt").forEach((b, i) => { if (SES.opts[i] === t.a) b.classList.add("ok"); b.disabled = true; });
     if (t.type === "trace" || t.type === "write") PADS && PADS.showSolution();
-    showFb("bad", `<div class="msg"><span class="owl">🦉</span>Schau mal, so ist es richtig:</div><div class="sub sol">${answerText(t)}</div>${extra}${t.hint ? `<div class="sub">💡 ${esc(t.hint)}</div>` : ""}`);
+    showFb("bad", `<div class="msg"><span class="owl">${lumi()}</span>Schau mal, so ist es richtig:</div><div class="sub sol">${answerText(t)}</div>${extra}${t.hint ? `<div class="sub">💡 ${esc(t.hint)}</div>` : ""}`);
     say(solutionSpeech(t));
   }
 }
@@ -2713,7 +3109,9 @@ function showResult() {
   const d = D(), r = SES.n ? SES.ok / SES.n : 0, st = r >= 0.9 ? 3 : r >= 0.7 ? 2 : 1;
   d.bestStreak = Math.max(d.bestStreak || 0, SES.best);
   stopSay(); hideFb();
+  const oldXp = d.xp;
   d.xp += SES.xp;
+  const gain = gainPoints(oldXp, d.xp), coinsWon = Math.max(1, Math.round(SES.xp / 10)) + gain.bonus;
   let sticker = null;
   if (SES.uid !== "rev") {
     d.stars[SES.uid] = Math.max(d.stars[SES.uid] || 0, st);
@@ -2725,15 +3123,18 @@ function showResult() {
   $("#sesTrack").innerHTML = `<i style="width:100%"></i><span style="left:94%">🦉</span>`;
   const msg = st === 3 ? "Fantastisch! Du bist ein Star!" : st === 2 ? "Sehr gut gemacht!" : "Gut geübt! Beim nächsten Mal klappt es noch besser.";
   $("#sesBody").innerHTML = `<div class="result">
-    <div class="v-emo">🦉</div><h1>${msg}</h1>
+    <div class="v-emo">${lumi("big")}</div><h1>${msg}</h1>
     <div class="big-stars">${[1, 2, 3].map(i => `<span style="${st >= i ? "" : "filter:grayscale(1);opacity:.25"}">⭐</span>`).join("")}</div>
     <p style="font-size:20px">${SES.ok} von ${SES.n} gleich beim ersten Mal richtig<br><b>+${SES.xp} Punkte</b>${SES.best >= 3 ? `<br>🔥 Längste Serie: <b>${SES.best}</b> hintereinander richtig` : ""}</p>
+    <p style="font-size:19px;margin-top:-6px">🪙 <b>+${coinsWon} Taler</b> (du hast jetzt ${d.coins})</p>
+    ${gain.fresh.map(r => `<div class="card unlock" style="margin:12px 0"><div class="muted">🎁 Neu freigeschaltet!</div><div class="sticker-new">${r.e}</div><b style="font-size:20px">${esc(r.n)}</b><div class="muted">Schau bei 🎁 Belohnungen!</div></div>`).join("")}
+    ${!gain.fresh.length ? (() => { const nx = nextReward(); return `<div class="muted">Noch ${nx.need} Punkte bis: ${nx.r.e} ${esc(nx.r.n)}</div>`; })() : ""}
     ${sticker ? `<div class="card" style="margin:16px 0"><div class="muted">Neuer Sticker für dein Album!</div><div class="sticker-new">${sticker}</div></div>` : ""}
     <div class="padbar" style="flex-direction:column;align-items:stretch">
       ${SES.uid !== "rev" ? `<button class="btn orange wide" data-act="again">🔄 Nochmal üben</button>` : ""}
       <button class="btn green wide" data-act="ses-done">Fertig ✓</button></div></div>`;
   if (st >= 2) { confetti(); fanfare(); } else tone([523, 659]);
-  if (G.set.auto) say(msg);
+  if (G.set.auto) say(gain.fresh.length ? `${msg} Und du hast etwas Neues freigeschaltet: ${gain.fresh.map(r => r.n).join(", ")}!` : msg);
 }
 function showFb(kind, html, withNext = true) {
   const f = $("#fb");
@@ -2841,6 +3242,8 @@ document.addEventListener("click", e => {
   const ds = el.dataset;
   if (ds.opt !== undefined && SES) return choose(Number(ds.opt), el);
   if (ds.k !== undefined && SES) return numKey(ds.k);
+  if (GAME && gameClick(ds, el)) return;
+  if (VIEW.v === "shop" && !SES && rewardClick(ds)) return;
   if (VIEW.v === "paint" && !SES && paintClick(ds, el, ds.act)) return;
   if (ds.unit) return startUnit(ds.unit);
   if (ds.area) return go({ v: "area", a: ds.area });

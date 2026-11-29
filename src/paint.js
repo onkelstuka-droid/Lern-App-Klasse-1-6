@@ -1,8 +1,11 @@
 /* ======================= MALEN =======================
    Blatt mit festem Seitenverhältnis (PDOC.aspect = Höhe/Breite, passend zum Handy), Koordinaten 0…1.
    Ebenen: base (Striche + Füllungen) → Ausmalbild-Linien → Stempel → Auswahl-Rahmen. */
-const PAINT_COLORS = ["#23324a", "#9aa5b1", "#f2554f", "#ff9532", "#ffbf1f", "#fff176", "#5ec94d", "#1fbf9f", "#3a9cff", "#9a78ff", "#ff64ab", "#f5c9a0", "#8b5a2b", "#ffffff"];
-const STAMPS = ["⭐", "❤️", "🌸", "🐞", "☀️", "🌈", "🦋", "🐟"];
+const PAINT_BASE_COLORS = ["#23324a", "#9aa5b1", "#f2554f", "#ff9532", "#ffbf1f", "#fff176", "#5ec94d", "#1fbf9f", "#3a9cff", "#9a78ff", "#ff64ab", "#f5c9a0", "#8b5a2b", "#ffffff"];
+const BASE_STAMPS = ["⭐", "❤️", "🌸", "🐞", "☀️", "🌈", "🦋", "🐟"];
+/* freigeschaltete Extras aus den Belohnungen (1.14) */
+const paintColors = () => [...PAINT_BASE_COLORS, ...ownedOf("color").flatMap(r => r.list)];
+const paintStamps = () => [...BASE_STAMPS, ...ownedOf("stamps").flatMap(r => r.list)];
 let PNT = { mode: "pen", c: "#3a9cff", w: 10, stamp: null }; // mode: pen | fill | erase | stamp
 let PDOC = null;        // die Zeichnung: { shapes, tpl, aspect }
 let PAINT = null;       // die Malfläche auf dem Bildschirm
@@ -31,10 +34,11 @@ const paintDirty = () => PDOC && (PDOC.shapes.length !== (PDOC.savedLen || 0));
 
 function renderPaint() {
   if (!PDOC) newDrawing();
-  const colors = PAINT_COLORS.map(c => `<button class="sw" data-color="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("");
+  const colors = paintColors().map(c => `<button class="sw" data-color="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("");
   const sizes = [[5, 8], [10, 14], [22, 22], [36, 30]].map(([w, px]) => `<button class="tool" data-width="${w}" aria-label="Größe"><i style="width:${px}px;height:${px}px"></i></button>`).join("");
-  const modes = `<button class="tool wide" data-mode="pen">🖌️ Pinsel</button><button class="tool wide" data-mode="fill">🪣 Füllen</button><button class="tool wide" data-mode="erase">🧽 Schwamm</button>`;
-  const stamps = STAMPS.map(s => `<button class="tool" data-stamp="${s}">${s}</button>`).join("");
+  const brushes = ownedOf("brush").map(r => `<button class="tool wide" data-brush="${r.id}">${r.e} ${r.id === "b_glitter" ? "Glitzer" : "Regenbogen"}</button>`).join("");
+  const modes = `<button class="tool wide" data-mode="pen">🖌️ Pinsel</button>${brushes}<button class="tool wide" data-mode="fill">🪣 Füllen</button><button class="tool wide" data-mode="erase">🧽 Schwamm</button>`;
+  const stamps = paintStamps().map(s => `<button class="tool" data-stamp="${s}">${s}</button>`).join("");
   if (PAINT_FULL) {
     app().innerHTML = `<div class="pf">
       <div class="pf-bar">
@@ -73,7 +77,8 @@ function renderPaint() {
 function paintSync() {
   const m = PNT.mode;
   document.querySelectorAll("[data-color]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "fill") && b.dataset.color === PNT.c));
-  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m && !(m === "pen" && PNT.brush)));
+  document.querySelectorAll("[data-brush]").forEach(b => b.setAttribute("aria-pressed", m === "pen" && PNT.brush === b.dataset.brush));
   document.querySelectorAll("[data-width]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "erase") && Number(b.dataset.width) === PNT.w));
   document.querySelectorAll("[data-stamp]").forEach(b => b.setAttribute("aria-pressed", m === "stamp" && b.dataset.stamp === PNT.stamp));
   const h = $("#paintHint");
@@ -152,8 +157,22 @@ function initPaint() {
     }
   }
   function strokeOn(c, s, sc) { // Strich auf eine Fläche malen (sc = Pixel pro CSS-Pixel)
-    c.strokeStyle = c.fillStyle = s.c; c.lineWidth = s.w * sc; c.lineCap = c.lineJoin = "round";
-    polyline(c, s.pts.map(([x, y]) => [x * pw * sc, y * ph * sc]), 0, s.w * sc);
+    c.lineWidth = s.w * sc; c.lineCap = c.lineJoin = "round";
+    const pts = s.pts.map(([x, y]) => [x * pw * sc, y * ph * sc]);
+    if (s.br === "b_rainbow" && pts.length > 1) { // Regenbogen: Farbe wechselt entlang des Strichs
+      for (let i = 1; i < pts.length; i++) { c.strokeStyle = `hsl(${(i * 6) % 360} 90% 55%)`; c.beginPath(); c.moveTo(pts[i - 1][0], pts[i - 1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
+      return;
+    }
+    c.strokeStyle = c.fillStyle = s.c;
+    polyline(c, pts, 0, s.w * sc);
+    if (s.br === "b_glitter") { // Glitzer: helle Funken (immer gleich, damit Rückgängig dasselbe Bild ergibt)
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      for (let i = 0; i < pts.length; i += 2) {
+        const r = s.w * sc * 0.7, x = pts[i][0] + (rnd() - 0.5) * r * 2, y = pts[i][1] + (rnd() - 0.5) * r * 2;
+        c.fillStyle = rnd() < 0.5 ? "#ffffff" : "#fff59d"; c.beginPath(); c.arc(x, y, Math.max(1, s.w * sc * 0.12 * (0.5 + rnd())), 0, Math.PI * 2); c.fill();
+      }
+    }
   }
   function rebuild() { // base neu aufbauen: Striche und Füllungen der Reihe nach
     bctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -227,7 +246,7 @@ function initPaint() {
       const img = bctx.getImageData(0, 0, bw, bh); floodFill(img.data, p, PNT.c); bctx.putImageData(img, 0, 0);
       tone([660], "sine", 0, 0.12, 0.05); draw(); return;
     }
-    V.cur = PNT.mode === "erase" ? { c: "#ffffff", w: Math.round(PNT.w * 2.5), pts: [p] } : { c: PNT.c, w: PNT.w, pts: [p] };
+    V.cur = PNT.mode === "erase" ? { c: "#ffffff", w: Math.round(PNT.w * 2.5), pts: [p] } : { c: PNT.c, w: PNT.w, pts: [p], br: PNT.brush || undefined };
     doc.shapes.push(V.cur); draw();
   });
   cv.addEventListener("pointermove", e => {
@@ -261,7 +280,7 @@ function pickTemplate() {
   d.innerHTML = `<div class="modal-box tpl-box"><div class="row"><b style="font-size:22px" class="sp">🖍️ Ausmalbilder</b><button class="icon-btn" data-tpl-close aria-label="Schließen">✖</button></div>
     <div class="chips" style="margin:8px 0 0;flex-wrap:wrap;overflow:visible">${TPL_CATS.map(([k, n]) => `<button class="chip" data-tcat="${k}" aria-pressed="${k === TPL_CAT}">${n}</button>`).join("")}</div>
     <div class="tpl-grid" id="tplGrid"></div></div>`;
-  const fill = () => { d.querySelector("#tplGrid").innerHTML = `<button data-tpl=""><span class="blank">📄</span><small>Leeres Blatt</small></button>` + TPLS.filter(t => t.k === TPL_CAT).map(t => `<button data-tpl="${t.id}">${tplSvg(t)}<small>${t.n}</small></button>`).join(""); d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); };
+  const fill = () => { const lk = TPLS.find(t => t.k === TPL_CAT && t.lock && !owns(t.lock)); if (lk) { d.querySelector("#tplGrid").innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:20px">🔒 Diese Bilder werden bei <b>${RW[lk.lock].xp} Punkten</b> freigeschaltet. Du hast ${D().xp} Punkte – weiter üben!</div>`; d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); return; } d.querySelector("#tplGrid").innerHTML = `<button data-tpl=""><span class="blank">📄</span><small>Leeres Blatt</small></button>` + TPLS.filter(t => t.k === TPL_CAT).map(t => `<button data-tpl="${t.id}">${tplSvg(t)}<small>${t.n}</small></button>`).join(""); d.querySelectorAll("[data-tcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tcat === TPL_CAT)); };
   d.addEventListener("click", e => {
     const cb = e.target.closest("[data-tcat]");
     if (cb) { e.stopPropagation(); TPL_CAT = cb.dataset.tcat; fill(); d.querySelector("#tplGrid").scrollTop = 0; return; }
@@ -368,7 +387,8 @@ function openPic(i) {
 /* Klicks im Malbereich (aus dem allgemeinen Klick-Verteiler) – true = erledigt */
 function paintClick(ds, el, act) {
   if (ds.color) { PNT.c = ds.color; if (PNT.mode !== "fill") PNT.mode = "pen"; paintSync(); return true; }
-  if (ds.mode) { PNT.mode = ds.mode; paintSync(); return true; }
+  if (ds.mode) { PNT.mode = ds.mode; if (ds.mode === "pen") PNT.brush = null; paintSync(); return true; }
+  if (ds.brush) { PNT.mode = "pen"; PNT.brush = ds.brush; paintSync(); return true; }
   if (ds.width) { PNT.w = Number(ds.width); if (PNT.mode === "stamp" || PNT.mode === "fill") PNT.mode = "pen"; paintSync(); return true; }
   if (ds.stamp) { PNT.stamp = ds.stamp; PNT.mode = "stamp"; paintSync(); return true; }
   if (ds.delpic !== undefined) { ask("Dieses Bild löschen?", "Löschen", "Nein", "🗑️").then(ok => { if (!ok) return; const p = loadPics(), gone = p.splice(Number(ds.delpic), 1)[0]; storePics(p); if (gone && PDOC && PDOC.picId === gone.id) PDOC.picId = null; renderPaint(); }); return true; }

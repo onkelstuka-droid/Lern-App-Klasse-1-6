@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.13.2";
+const APP_VER = "1.14.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -29,6 +29,8 @@ function D() {
   if (!p) return null;
   const d = (G.data[p.id] = G.data[p.id] || {});
   d.xp = d.xp || 0; d.stars = d.stars || {}; d.plays = d.plays || {}; d.rev = d.rev || {}; d.hist = d.hist || {}; d.stk = d.stk || []; d.ok = d.ok || 0; d.all = d.all || 0;
+  if (d.coins == null) d.coins = Math.floor(d.xp / 10); // Taler (1.14): wer schon Punkte hatte, bekommt die Taler dafür
+  d.owned = d.owned || []; d.lumi = d.lumi || {}; d.gbest = d.gbest || {};
   return d;
 }
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -283,6 +285,7 @@ function render() {
   if (VIEW.v === "paint") return renderPaint();
   if (VIEW.v === "rev") return renderRev();
   if (VIEW.v === "set") return renderSet();
+  if (VIEW.v === "shop") return renderShop();
   renderHome();
 }
 
@@ -303,7 +306,7 @@ function renderEdit(id) {
     <div class="card form">
       <label>Name<input type="text" id="fName" maxlength="14" value="${esc(FORM.name)}" placeholder="z. B. Mia" autocomplete="off"></label>
       <label>Klasse<div class="seg" id="fCls">${[1, 2, 3, 4, 5, 6].map(k => `<button data-cls="${k}" aria-pressed="${FORM.cls === k}">${k}</button>`).join("")}</div></label>
-      <label>Mein Tier<div class="seg avas" id="fAv">${AVATARS.map(a => `<button data-av="${a}" aria-pressed="${FORM.av === a}">${a}</button>`).join("")}</div></label>
+      <label>Mein Tier<div class="seg avas" id="fAv">${[...AVATARS, ...(id && G.data[id] ? REWARDS.filter(r => r.t === "avatar" && (r.xp ? (G.data[id].xp || 0) >= r.xp : (G.data[id].owned || []).includes(r.id))).map(r => r.e) : [])].map(a => `<button data-av="${a}" aria-pressed="${FORM.av === a}">${a}</button>`).join("")}</div></label>
       <button class="btn green wide" data-act="save-prof">${p ? "Speichern" : "Los geht's! 🚀"}</button>
       ${p ? `<button class="btn ghost small" data-act="del-prof">🗑️ Profil löschen</button>` : ""}
     </div></div>`;
@@ -335,7 +338,7 @@ function renderHome() {
     <div class="top"><button class="ava" data-act="who" aria-label="Kind wechseln">${p.av}</button>
       <div class="hello sp"><b>${esc(p.name)}</b><span class="pill">🎒 Klasse ${p.cls}</span> <span class="pill">🏅 Level ${lv.n}</span></div>
       <button class="icon-btn" data-go="set" aria-label="Einstellungen">⚙️</button></div>
-    <div class="mascot"><div class="owl">🦉</div><div class="bubble">${pick(msgs)}</div></div>
+    <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${pick(msgs)}</div></div>
     <div class="stats">
       <div class="stat"><b>⭐ ${Object.values(d.stars).reduce((a, b) => a + b, 0)}</b><span>Sterne</span></div>
       <div class="stat"><b>🔥 ${streak()}</b><span>Tage in Folge</span></div>
@@ -344,6 +347,7 @@ function renderHome() {
     ${sug ? `<button class="today" ${sug.kind === "rev" ? 'data-act="rev-start"' : `data-unit="${sug.u.id}"`}><span class="ic">${sug.kind === "rev" ? "🔁" : sug.u.icon}</span><span><small>${sug.kind === "rev" ? "Heute dran" : sug.again ? "Nochmal üben" : "Heute dran"}</small><b>${sug.kind === "rev" ? sug.t : esc(sug.u.name)}</b><small>${sug.kind === "rev" ? sug.s : AREA[sug.u.area].name}</small></span></button>` : ""}
     <div class="tiles">${areaTiles}
       <button class="tile c-pink" data-go="rev"><span class="ic">🔁</span><span><b>Wiederholen</b><small>Fehler und alte Aufgaben</small></span>${due ? `<span class="badge">${due}</span>` : ""}</button>
+      <button class="tile c-sun" data-go="shop" style="--c:#ffb020"><span class="ic">🎁</span><span><b>Belohnungen</b><small>🪙 ${d.coins} Taler · Spiele & Shop</small></span>${nextReward().need <= 30 ? `<span class="badge" style="color:var(--org)">!</span>` : ""}</button>
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
@@ -374,7 +378,7 @@ function renderRev() {
   const dueUnits = UNITS.filter(u => d.plays[u.id] && unitDue(u.id));
   app().innerHTML = `<div class="wrap">
     <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">🔁 Wiederholen</div></div>
-    <div class="mascot"><div class="owl">🦉</div><div class="bubble">${due.length ? `Hier sind Aufgaben, die du üben solltest. ${wrong ? `Bei <b>${wrong}</b> davon hattest du noch einen Fehler.` : ""}` : "Super! Gerade wartet keine Aufgabe auf dich. 🎉"}</div></div>
+    <div class="mascot"><div class="owl">${lumi()}</div><div class="bubble">${due.length ? `Hier sind Aufgaben, die du üben solltest. ${wrong ? `Bei <b>${wrong}</b> davon hattest du noch einen Fehler.` : ""}` : "Super! Gerade wartet keine Aufgabe auf dich. 🎉"}</div></div>
     ${due.length ? `<button class="btn green wide" data-act="rev-start">Jetzt wiederholen (${Math.min(12, due.length)} Aufgaben)</button>` : ""}
     ${dueUnits.length ? `<div class="sec"><h3>Schon länger nicht geübt</h3></div><div class="units">${dueUnits.slice(0, 8).map(u => `<button class="unit" data-unit="${u.id}" style="--c:var(--${AREA[u.area].c})"><span class="ic">${u.icon}</span><span class="sp"><span class="n">${esc(u.name)}</span><span class="muted">${AREA[u.area].name} · Klasse ${u.cls} · vor ${t - d.plays[u.id].last} Tagen</span></span>${starsHtml(d.stars[u.id] || 0)}</button>`).join("")}</div>` : ""}
     <div class="sec"><h3>So funktioniert's</h3></div>
@@ -582,7 +586,7 @@ function wrong(msg) {
   SES.tries++;
   if (SES.tries >= maxTries(t)) return finish(false);
   sfx(false);
-  showFb("try", `<div class="msg"><span class="owl">🦉</span>${msg || "Fast! Versuch es nochmal."}</div>`, false);
+  showFb("try", `<div class="msg"><span class="owl">${lumi()}</span>${msg || "Fast! Versuch es nochmal."}</div>`, false);
   setTimeout(() => { if (SES && !SES.answered) hideFb(); }, 1800);
 }
 function answerText(t) {
@@ -622,12 +626,12 @@ function finish(ok, extra = "") {
   if (ok) {
     const st = streakPraise(SES.streak), p = st ? st.t : pick(PRAISE);
     if (st) { SES.xp += st.bonus; if (st.big) confetti(st.big); setTimeout(() => wowSound(st.lvl), 250); }
-    showFb("ok", `<div class="msg"><span class="owl">${st ? st.e : "🦉"}</span>${p}</div>${st ? `<div class="sub streak-sub">🔥 ${SES.streak} richtig hintereinander · +${st.bonus} Bonus-Punkte</div>` : ""}${extra}${t.type === "choice" && t.hint && SES.tries ? `<div class="sub">${esc(t.hint)}</div>` : ""}`);
+    showFb("ok", `<div class="msg"><span class="owl">${st ? st.e : lumi()}</span>${p}</div>${st ? `<div class="sub streak-sub">🔥 ${SES.streak} richtig hintereinander · +${st.bonus} Bonus-Punkte</div>` : ""}${extra}${t.type === "choice" && t.hint && SES.tries ? `<div class="sub">${esc(t.hint)}</div>` : ""}`);
     if (G.set.auto) say(st ? st.say : p);
   } else {
     if (t.type === "choice") document.querySelectorAll(".opt").forEach((b, i) => { if (SES.opts[i] === t.a) b.classList.add("ok"); b.disabled = true; });
     if (t.type === "trace" || t.type === "write") PADS && PADS.showSolution();
-    showFb("bad", `<div class="msg"><span class="owl">🦉</span>Schau mal, so ist es richtig:</div><div class="sub sol">${answerText(t)}</div>${extra}${t.hint ? `<div class="sub">💡 ${esc(t.hint)}</div>` : ""}`);
+    showFb("bad", `<div class="msg"><span class="owl">${lumi()}</span>Schau mal, so ist es richtig:</div><div class="sub sol">${answerText(t)}</div>${extra}${t.hint ? `<div class="sub">💡 ${esc(t.hint)}</div>` : ""}`);
     say(solutionSpeech(t));
   }
 }
@@ -768,7 +772,9 @@ function showResult() {
   const d = D(), r = SES.n ? SES.ok / SES.n : 0, st = r >= 0.9 ? 3 : r >= 0.7 ? 2 : 1;
   d.bestStreak = Math.max(d.bestStreak || 0, SES.best);
   stopSay(); hideFb();
+  const oldXp = d.xp;
   d.xp += SES.xp;
+  const gain = gainPoints(oldXp, d.xp), coinsWon = Math.max(1, Math.round(SES.xp / 10)) + gain.bonus;
   let sticker = null;
   if (SES.uid !== "rev") {
     d.stars[SES.uid] = Math.max(d.stars[SES.uid] || 0, st);
@@ -780,15 +786,18 @@ function showResult() {
   $("#sesTrack").innerHTML = `<i style="width:100%"></i><span style="left:94%">🦉</span>`;
   const msg = st === 3 ? "Fantastisch! Du bist ein Star!" : st === 2 ? "Sehr gut gemacht!" : "Gut geübt! Beim nächsten Mal klappt es noch besser.";
   $("#sesBody").innerHTML = `<div class="result">
-    <div class="v-emo">🦉</div><h1>${msg}</h1>
+    <div class="v-emo">${lumi("big")}</div><h1>${msg}</h1>
     <div class="big-stars">${[1, 2, 3].map(i => `<span style="${st >= i ? "" : "filter:grayscale(1);opacity:.25"}">⭐</span>`).join("")}</div>
     <p style="font-size:20px">${SES.ok} von ${SES.n} gleich beim ersten Mal richtig<br><b>+${SES.xp} Punkte</b>${SES.best >= 3 ? `<br>🔥 Längste Serie: <b>${SES.best}</b> hintereinander richtig` : ""}</p>
+    <p style="font-size:19px;margin-top:-6px">🪙 <b>+${coinsWon} Taler</b> (du hast jetzt ${d.coins})</p>
+    ${gain.fresh.map(r => `<div class="card unlock" style="margin:12px 0"><div class="muted">🎁 Neu freigeschaltet!</div><div class="sticker-new">${r.e}</div><b style="font-size:20px">${esc(r.n)}</b><div class="muted">Schau bei 🎁 Belohnungen!</div></div>`).join("")}
+    ${!gain.fresh.length ? (() => { const nx = nextReward(); return `<div class="muted">Noch ${nx.need} Punkte bis: ${nx.r.e} ${esc(nx.r.n)}</div>`; })() : ""}
     ${sticker ? `<div class="card" style="margin:16px 0"><div class="muted">Neuer Sticker für dein Album!</div><div class="sticker-new">${sticker}</div></div>` : ""}
     <div class="padbar" style="flex-direction:column;align-items:stretch">
       ${SES.uid !== "rev" ? `<button class="btn orange wide" data-act="again">🔄 Nochmal üben</button>` : ""}
       <button class="btn green wide" data-act="ses-done">Fertig ✓</button></div></div>`;
   if (st >= 2) { confetti(); fanfare(); } else tone([523, 659]);
-  if (G.set.auto) say(msg);
+  if (G.set.auto) say(gain.fresh.length ? `${msg} Und du hast etwas Neues freigeschaltet: ${gain.fresh.map(r => r.n).join(", ")}!` : msg);
 }
 function showFb(kind, html, withNext = true) {
   const f = $("#fb");
@@ -896,6 +905,8 @@ document.addEventListener("click", e => {
   const ds = el.dataset;
   if (ds.opt !== undefined && SES) return choose(Number(ds.opt), el);
   if (ds.k !== undefined && SES) return numKey(ds.k);
+  if (GAME && gameClick(ds, el)) return;
+  if (VIEW.v === "shop" && !SES && rewardClick(ds)) return;
   if (VIEW.v === "paint" && !SES && paintClick(ds, el, ds.act)) return;
   if (ds.unit) return startUnit(ds.unit);
   if (ds.area) return go({ v: "area", a: ds.area });
