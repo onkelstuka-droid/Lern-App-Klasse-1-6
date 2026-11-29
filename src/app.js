@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.16.0";
+const APP_VER = "1.17.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -309,6 +309,7 @@ function render() {
   if (VIEW.v === "rev") return renderRev();
   if (VIEW.v === "set") return renderSet();
   if (VIEW.v === "shop") return renderShop();
+  if (VIEW.v === "house") return renderHouse();
   renderHome();
 }
 
@@ -371,6 +372,7 @@ function renderHome() {
     <div class="tiles">${areaTiles}
       <button class="tile c-pink" data-go="rev"><span class="ic">🔁</span><span><b>Wiederholen</b><small>Fehler und alte Aufgaben</small></span>${due ? `<span class="badge">${due}</span>` : ""}</button>
       <button class="tile c-sun" data-go="shop" style="--c:#ffb020"><span class="ic">🎁</span><span><b>Belohnungen</b><small>🪙 ${d.coins} Taler · Spiele & Shop</small></span>${nextReward().need <= 30 ? `<span class="badge" style="color:var(--org)">!</span>` : ""}</button>
+      <button class="tile c-sun" data-go="house" style="--c:#e0782f"><span class="ic">🏠</span><span><b>Lumis Haus</b><small>Möbel kaufen und einrichten</small></span></button>
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
@@ -521,7 +523,8 @@ function ask(msg, ok = "Ja", cancel = "Nein", icon = "🦉") {
 }
 /* App-Link weitergeben (jedes Handy hat dann seine eigene App mit eigenem Fortschritt) */
 async function shareApp() {
-  const url = location.href.split(/[?#]/)[0].replace(/index\.html$/, "");
+  // In der Android-App den Download-Link der App weitergeben, sonst den Link zur Web-App
+  const url = NATIVE ? APK_URL : location.href.split(/[?#]/)[0].replace(/index\.html$/, "");
   try { if (navigator.share) { await navigator.share({ title: "Lern-App Klasse 1–6", text: "Kostenlose Lern-App für Kinder (Klasse 1–6):", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); toast("Link kopiert – jetzt z. B. in WhatsApp einfügen."); } catch (e) { toast(url); }
 }
@@ -935,6 +938,7 @@ document.addEventListener("click", e => {
   if (ds.k !== undefined && SES) return numKey(ds.k);
   if (GAME && gameClick(ds, el)) return;
   if (VIEW.v === "shop" && !SES && rewardClick(ds)) return;
+  if (VIEW.v === "house" && !SES && houseClick(ds)) return;
   if (VIEW.v === "paint" && !SES && paintClick(ds, el, ds.act)) return;
   if (ds.unit) return startUnit(ds.unit);
   if (ds.area) return go({ v: "area", a: ds.area });
@@ -998,7 +1002,37 @@ document.addEventListener("click", e => {
 let RZ = 0;
 addEventListener("resize", () => { clearTimeout(RZ); RZ = setTimeout(() => { if (PADS && SES) PADS.resize(); if (PAINT && VIEW.v === "paint" && !SES && document.contains(PAINT.cv)) PAINT.resize(); }, 150); });
 
+/* Android-App: gibt es eine neuere App-Hülle (APK)? Dann einmal am Tag fragen, ob sie geladen werden soll.
+   Lern-Inhalte kommen sowieso immer live – das betrifft nur Änderungen an der App selbst. */
+const APK_URL = "https://github.com/onkelstuka-droid/Lern-App-Klasse-1-6/releases/latest/download/Lern-App.apk";
+function checkAppUpdate() {
+  if (!NATIVE || !navigator.onLine) return;
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem("lernapp_upd") || "{}"); } catch (e) {}
+  if (st.day === dayStr()) return;
+  fetch("https://api.github.com/repos/onkelstuka-droid/Lern-App-Klasse-1-6/releases/latest", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null).then(rel => {
+      const m = rel && /^app-[\d.]+-(\d+)$/.exec(rel.tag_name || "");
+      if (!m) return;
+      const mine = typeof NATIVE.appBuild === "function" ? NATIVE.appBuild() : 0;
+      if (+m[1] <= mine) return;
+      const go = () => {
+        if (SES || document.querySelector(".modal")) return setTimeout(go, 20000); // nicht mitten in einer Übung
+        try { localStorage.setItem("lernapp_upd", JSON.stringify({ day: dayStr() })); } catch (e) {}
+        const first = mine === 0; // allererste App-Version: einmalig anders signiert
+        ask(first ? "Es gibt eine neue Version der Lern-App! 🎉<br><br><b>Nur dieses eine Mal:</b> zuerst ⚙️ Einstellungen → „💾 Sicherung speichern“, dann die alte App löschen und die neue installieren. Ab dann geht es ohne Löschen."
+                  : "Es gibt eine neue Version der Lern-App! 🎉<br>Jetzt herunterladen und installieren? Dein Fortschritt bleibt erhalten.",
+            "📥 Herunterladen", "Später", "🎁").then(ok => {
+          if (!ok) return;
+          if (typeof NATIVE.openUrl === "function") NATIVE.openUrl(APK_URL); else location.href = APK_URL;
+        });
+      };
+      go();
+    }).catch(() => {});
+}
+
 /* ======================= START ======================= */
 initDict();
 if (G.cur && !P()) G.cur = null;
 render();
+setTimeout(checkAppUpdate, 3000);

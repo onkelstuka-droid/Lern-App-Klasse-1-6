@@ -99,6 +99,7 @@ const coinsOf = () => (D() ? D().coins : 0);
 function owns(id) {
   const r = RW[id], d = D();
   if (!r || !d) return false;
+  if (r.free) return true;
   return r.xp ? d.xp >= r.xp : d.owned.includes(id);
 }
 const ownedOf = t => REWARDS.filter(r => r.t === t && owns(r.id));
@@ -158,6 +159,7 @@ function renderShop() {
     <div class="card next-rw"><div class="row"><span class="rw-e" style="font-size:44px">${nx.r.e}</span><div class="sp"><div class="muted">Nächste Belohnung – noch ${nx.need} Punkte</div><b style="font-size:19px">${esc(nx.r.n)}</b><div class="bar" style="margin-top:6px;--c:var(--sun)"><i style="width:${Math.round(nx.p * 100)}%"></i></div></div></div></div>
     <div class="muted" style="margin:10px 2px">Alle <b>100 Punkte</b> wird etwas Neues frei (bis 5000). Für je <b>10 Punkte</b> bekommst du <b>1 Taler 🪙</b>. Ein Mini-Spiel kostet <b>${GAME_COST} Taler</b> – wer gut spielt, gewinnt Taler zurück: 🥉 2, 🥈 4, 🥇 6 Taler. Lernspiele (📚) geben auch Punkte!</div>
     <div class="lumi-box"><div class="lumi-big">${lumi("big")}</div><div><b>Lumi verkleiden</b><div class="muted">Tippe auf ein Teil zum An- oder Ausziehen.</div></div></div>
+    <button class="tile c-sun" data-go="house" style="--c:#e0782f;margin-top:12px;width:100%"><span class="ic">🏠</span><span><b>Lumis Haus</b><small>Möbel kaufen und einrichten</small></span></button>
     ${sec("🎮 Mini-Spiele", REWARDS.filter(r => r.t === "game"))}
     ${sec("🦉 Sachen und Freunde für Lumi", REWARDS.filter(r => r.t === "lumi"))}
     ${sec("🐾 Tiere fürs Profil", REWARDS.filter(r => r.t === "avatar"))}

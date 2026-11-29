@@ -31,27 +31,33 @@ jobs:
           V=$(grep -o 'const APP_VER = "[0-9.]*"' index.html | grep -o '[0-9][0-9.]*')
           echo "name=$V" >> "$GITHUB_OUTPUT"
       - name: Signier-Schlüssel bereitstellen
-        # Gibt es das Geheimnis LERNAPP_KEYSTORE (Base64) + LERNAPP_KEYSTORE_PASS, wird es benutzt (dann lassen sich
-        # neue Versionen einfach drüber installieren). Sonst wird für diesen Bau ein neuer Schlüssel erzeugt.
+        # Der Schlüssel wird aus dem Geheimnis LERNAPP_SCHLUESSEL (ein geheimes Wort, nur in GitHub gespeichert) berechnet –
+        # immer derselbe, deshalb lassen sich neue Versionen einfach drüber installieren und die Daten bleiben.
+        # Ohne Geheimnis: Probe-Bau mit Wegwerf-Schlüssel, aber KEINE Veröffentlichung (sonst müsste jeder neu installieren).
+        id: key
         env:
-          KS_B64: ${{ secrets.LERNAPP_KEYSTORE }}
-          KS_PASS: ${{ secrets.LERNAPP_KEYSTORE_PASS }}
+          LERNAPP_SCHLUESSEL: ${{ secrets.LERNAPP_SCHLUESSEL }}
         run: |
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          P=$(openssl rand -hex 16)
+          echo "::add-mask::$P"
+          echo "KEYSTORE_PASS=$P" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          if [ -n "$LERNAPP_SCHLUESSEL" ]; then
+            python3 -m venv "$RUNNER_TEMP/venv"
+            "$RUNNER_TEMP/venv/bin/pip" install --quiet "cryptography>=44"
+            KEYSTORE_PASS="$P" "$RUNNER_TEMP/venv/bin/python" android/signkey.py "$RUNNER_TEMP/release.p12"
+            echo "release=yes" >> "$GITHUB_OUTPUT"
           else
-            P=$(openssl rand -hex 16)
-            echo "::add-mask::$P"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/release.keystore" -alias lernapp -keyalg RSA -keysize 2048 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=Lern-App, C=DE"
-            echo "KEYSTORE_PASS=$P" >> "$GITHUB_ENV"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 -alias lernapp -keyalg EC -groupname secp256r1 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=Lern-App, C=DE"
+            echo "::warning::Geheimnis LERNAPP_SCHLUESSEL fehlt – nur Probe-Bau, keine neue App-Version veröffentlicht."
+            echo "release=no" >> "$GITHUB_OUTPUT"
           fi
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
       - name: APK bauen
         run: gradle -p android assembleRelease -PversionCode=${{ github.run_number }} -PversionName=${{ steps.ver.outputs.name }}
       - name: APK umbenennen
         run: cp android/app/build/outputs/apk/release/app-release.apk Lern-App.apk
       - name: Als Release veröffentlichen
+        if: steps.key.outputs.release == 'yes'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-${{ steps.ver.outputs.name }}-${{ github.run_number }}
@@ -59,5 +65,6 @@ jobs:
           body: |
             Android-App der Lern-App Klasse 1–6, Version ${{ steps.ver.outputs.name }}.
             Auf dem Handy herunterladen und öffnen: Lern-App.apk
+            Neue Versionen lassen sich einfach drüber installieren – der Fortschritt bleibt.
           files: Lern-App.apk
           make_latest: true

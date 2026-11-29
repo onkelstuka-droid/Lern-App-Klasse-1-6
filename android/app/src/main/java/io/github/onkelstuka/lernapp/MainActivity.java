@@ -235,6 +235,14 @@ public class MainActivity extends Activity {
     /** Was die Web-App aufrufen kann (window.LernAppNative) */
     class Bridge {
         @JavascriptInterface public boolean isApp() { return true; }
+        /** Bau-Nummer der App-Hülle (versionCode) – die Web-App vergleicht sie mit dem neuesten Release */
+        @JavascriptInterface public int appBuild() {
+            try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); } catch (Exception e) { return 0; }
+        }
+        /** Link im Browser öffnen (z. B. neue App-Version herunterladen) */
+        @JavascriptInterface public void openUrl(String url) {
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { toast("Konnte den Link nicht öffnen."); } });
+        }
         @JavascriptInterface public boolean ttsReady() { return ttsReady; }
         @JavascriptInterface public void speak(String text, float rate, float pitch) {
             if (!ttsReady) return;

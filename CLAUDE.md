@@ -40,6 +40,17 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 - Bau: GitHub Actions bei Push auf main (nur `android/**` oder Workflow) oder von Hand (workflow_dispatch) → `gradle -p android assembleRelease`, versionCode = Lauf-Nummer, versionName = APP_VER → Release mit `Lern-App.apk`. Fester Link: https://github.com/onkelstuka-droid/Lern-App-Klasse-1-6/releases/latest/download/Lern-App.apk
 - Signier-Schlüssel: NIE ins Projekt (Sicherheit, einmal vom Prüfer blockiert). Workflow nimmt die Repository-Geheimnisse `LERNAPP_KEYSTORE` (Base64) + `LERNAPP_KEYSTORE_PASS`, falls vorhanden; sonst wird je Bau ein neuer Schlüssel erzeugt → eine neue APK-Version muss dann erst deinstalliert werden (vorher Sicherung!). Da die Inhalte live kommen, ist ein neuer APK-Bau nur bei Änderungen in `android/` nötig.
 - Daten der App sind getrennt von Chrome: Umzug über Einstellungen → Sicherung speichern (Chrome) → Sicherung laden (App).
+- 1.17 (Nutzer sah noch das Opera-Symbol = alte Browser-Verknüpfung; Wunsch: Änderungen sollen automatisch bei allen ankommen):
+  - Eigenes adaptives App-Symbol (`mipmap-anydpi-v26/ic_launcher.xml`, Vordergrund `ic_launcher_foreground.png`, Hintergrund `#3A9CFF`, auch monochrom).
+  - Fester Signier-Schlüssel OHNE Datei: `android/signkey.py` berechnet Schlüssel + Zertifikat (EC P-256, deterministisch, scrypt) aus dem GitHub-Geheimnis `LERNAPP_SCHLUESSEL` (geheimes Wort des Nutzers, nie im Projekt/Chat). Gleiches Wort → gleiches Zertifikat → Updates drüber installierbar. Ohne Geheimnis: nur Probe-Bau, KEIN Release.
+  - Update-Hinweis: Brücke `appBuild()` (versionCode = Lauf-Nummer) + `openUrl()`. `checkAppUpdate()` (app.js) fragt einmal am Tag die GitHub-API nach dem neuesten Release `app-<ver>-<lauf>`; ist die Lauf-Nummer größer → Frage „📥 Herunterladen“ (öffnet APK-Link im Browser). Alte Hülle ohne `appBuild` → Hinweis „einmalig Sicherung, alte App löschen“. `lernapp_upd` = Tag der letzten Frage.
+  - SW speichert nur noch eigene Dateien + Google-Fonts (sonst wäre die GitHub-API-Antwort für immer zwischengespeichert worden).
+  - „App weitergeben“ in der Android-App teilt den APK-Link.
+
+## Lumis Haus (1.17, `src/house.js`)
+- Wunsch: Haus für die Eule, Möbel kaufen und reinstellen. Kachel „🏠 Lumis Haus“ auf der Startseite und im Shop, `VIEW.v = "house"`.
+- `HOUSE_ITEMS` (49, `t: "furn"`, Gruppen `k` m/d/s/e, `w:1` = Wand-Teil), `HOUSE_WALLS` (8 Tapeten), `HOUSE_FLOORS` (6 Böden) – werden in `REWARDS`/`RW` eingehängt, gekauft mit Talern (4–15) → `D().owned`; `free: true` (Bett, Fenster, Pflanze, Creme, Holz) → `owns()` immer wahr.
+- `D().house = {items:[{id,x,y,s,f}], lumi:{…}, wall, floor}`: x/y in % (Fußpunkt, Tiefe z-index nach y), s = Größe in `cqw`, f = gespiegelt. Ziehen mit dem Finger (Pointer-Events, nur Teile haben `touch-action:none`), Leiste ➖ ➕ ↔️ 📦 Weg. Lumi steht mit Verkleidung im Haus.
 
 ## Schreiben mit dem Finger (glyphs.js)
 - `GLY`: Druckschrift A–Z, Ä Ö Ü, a–z, ä ö ü ß, 0–9 als SVG-Striche in Schreibreihenfolge. Lineatur: Oberlinie 10, Mittellinie 40, Grundlinie 70, Unterlinie 92.
