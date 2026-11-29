@@ -46,6 +46,7 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
   - Update-Hinweis: Brücke `appBuild()` (versionCode = Lauf-Nummer) + `openUrl()`. `checkAppUpdate()` (app.js) fragt einmal am Tag die GitHub-API nach dem neuesten Release `app-<ver>-<lauf>`; ist die Lauf-Nummer größer → Frage „📥 Herunterladen“ (öffnet APK-Link im Browser). Alte Hülle ohne `appBuild` → Hinweis „einmalig Sicherung, alte App löschen“. `lernapp_upd` = Tag der letzten Frage.
   - SW speichert nur noch eigene Dateien + Google-Fonts (sonst wäre die GitHub-API-Antwort für immer zwischengespeichert worden).
   - „App weitergeben“ in der Android-App teilt den APK-Link.
+- 1.20 (Wunsch: App per WhatsApp an andere schicken, darunter der Browser-Link, falls Installieren nicht geht – Nutzer selbst hat ein Arbeitsprofil, das APKs blockiert): `shareMsg()` = Nachricht mit APK-Link + Hinweis „Aus dieser Quelle zulassen“ und darunter `WEB_URL` + Hinweis „Chrome ⋮ → App installieren“. „💬 Per WhatsApp schicken“ (`share-wa` → `https://wa.me/?text=…`, in der App über `openUrl`/Link) auf der Startseite (gestrichelter Knopf) und in den Einstellungen („📲 App an andere schicken“, beide Links sichtbar); „📤 Anders teilen“ = Brücke `shareText` (Android-Teilen-Menü, neu in 1.20) bzw. `navigator.share`, sonst Zwischenablage.
 
 ## Lumis Haus (1.17, `src/house.js`; 1.18 räumlich)
 - Wunsch: Haus für die Eule, Möbel kaufen und reinstellen. Kachel „🏠 Lumis Haus“ auf der Startseite und im Shop, `VIEW.v = "house"`.
@@ -93,6 +94,8 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 
 - 1.19 (Wunsch: nach rechts raus in einen Garten mit Tannen- und Obstbaum; im Shop Weihnachtsbeleuchtung, Teich mit Enten, Katze, Hund mit Hundehütte; Teile drehen; mehr Fenster): `HSCENE` "in"|"out", Knopf `.hz-go` (`data-hgo`) rechts im Haus / links im Garten. Garten = gleicher 3D-Kasten mit Klasse `.out` (Himmel mit Sonne, Hügel + weißer Zaun hinten, links Hauswand mit Tür, rechts Hecke per Maske, Rasen mit Mäh-Streifen, keine Decke). Daten `house.gitems` + `house.glumi` (Lumi geht mit). Jedes Teil steht höchstens einmal irgendwo; Karte „im Haus – holen“ holt es in den anderen Ort. Gruppen `HOUSE_CATS` (Möbel, Fenster, Deko, Spielsachen, Leckeres, Tiere) und `GARDEN_CATS` (Bäume und Pflanzen, Tiere, Weihnachten, Garten-Sachen), zusammen 115 Teile. Gebaute Teile mit `art` (HTML in em, wächst mit): CSS-Fenster `.win` (rund, Bogen, breit, Vorhang, Blumenkasten, Nacht, Buntglas), Obst-/Kirschbaum `.cmp`, Lichterkette `.lk` und Lichter-Tanne (blinkende Punkte, erzeugt am Ende von house.js), Teich `.pond` mit schwimmenden Enten, Hundehütte `.dh`, Zaun, Sandkasten, Schaukel (schwingt), Trampolin, Blumenbeet. `anim` = live (wackeln) / fly / twk / glow. `ds` = Startgröße. Drehen ↺ ↻ in 15°-Schritten (`it.r`, `hzTf`).
 - 1.18 Schlüssel: Nutzer hat `LERNAPP_SCHLUESSEL` angelegt; erster Release mit festem Schlüssel `app-1.18.0-3`.
+
+- 1.20 (Nutzer: Drehen bringt nichts): Drehen ↺ ↻ und Umdrehen ↔️ im Haus wieder entfernt; `hzTf` liefert nichts, alte Werte `f`/`r` werden ignoriert. Leiste nur noch ➖ ➕ 📦.
 
 ## Pferderennen – mehrere Spieler (1.18, `src/games3.js`)
 - Wunsch: Spiele für mehrere Personen mit Namen (Spieler 1–4), einstellbares Zeitlimit pro Aufgabe; Pferderennen: richtig → Tier läuft vor, je schneller desto weiter, zu langsam/falsch → kein Schritt.

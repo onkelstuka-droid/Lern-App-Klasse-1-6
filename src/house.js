@@ -167,7 +167,7 @@ const hPart = (h, k) => (k === "lumi" ? (HSCENE === "out" ? h.glumi : h.lumi) : 
 const HZ_BACK = 74, HZ_EYE = 35;
 const hzScale = y => (y >= HZ_BACK ? (y - HZ_EYE) / (100 - HZ_EYE) : (HZ_BACK - HZ_EYE) / (100 - HZ_EYE));
 const hzSize = it => (it.s * hzScale(it.y)).toFixed(2) + "cqw";
-const hzTf = it => [it.r ? `rotate(${it.r}deg)` : "", it.f ? "scaleX(-1)" : ""].join(" ").trim();
+const hzTf = () => ""; // Drehen/Umdrehen auf Wunsch wieder entfernt (1.20) – alte Werte f/r werden ignoriert
 function hItemHtml(h, k) {
   const it = hPart(h, k), lu = k === "lumi";
   if (!it) return "";
@@ -180,9 +180,6 @@ function hBar(h) {
   return `<div class="hz-sel"><b>${esc(name)}</b>
     <button class="btn ghost" data-hz="small" aria-label="kleiner">➖</button>
     <button class="btn ghost" data-hz="big" aria-label="größer">➕</button>
-    <button class="btn ghost" data-hz="flip" aria-label="umdrehen">↔️</button>
-    <button class="btn ghost" data-hz="rotl" aria-label="nach links drehen">↺</button>
-    <button class="btn ghost" data-hz="rotr" aria-label="nach rechts drehen">↻</button>
     ${HSEL === "lumi" ? "" : `<button class="btn ghost" data-hz="away">📦 Weg</button>`}</div>`;
 }
 function hWhere(h, id) { return h.items.some(it => it.id === id) ? "in" : h.gitems.some(it => it.id === id) ? "out" : null; }
@@ -209,7 +206,7 @@ function renderHouse() {
         ${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}
         ${out ? `<button class="hz-go l" data-hgo="in">⬅️ 🏠<small>Ins Haus</small></button>` : `<button class="hz-go r" data-hgo="out">🌳 ➡️<small>In den Garten</small></button>`}</div></div>
     <div id="hzBar">${hBar(h)}</div>
-    <div class="muted" style="margin:6px 2px">${out ? "Das ist Lumis Garten! Kaufe Bäume, Tiere und Weihnachts-Schmuck." : "Kaufe Möbel mit deinen Talern 🪙 und richte Lumis Haus ein. Rechts geht es raus in den Garten 🌳."} Tippe ein Teil an: ➖ ➕ kleiner oder größer, ↔️ umdrehen, ↺ ↻ drehen, 📦 wegräumen.</div>
+    <div class="muted" style="margin:6px 2px">${out ? "Das ist Lumis Garten! Kaufe Bäume, Tiere und Weihnachts-Schmuck." : "Kaufe Möbel mit deinen Talern 🪙 und richte Lumis Haus ein. Rechts geht es raus in den Garten 🌳."} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>
     ${(out ? GARDEN_CATS : HOUSE_CATS).map(([k, t]) => sec(t, HOUSE_ITEMS.filter(r => r.k === k))).join("")}
     ${out ? "" : sec("🎨 Tapeten", HOUSE_WALLS) + sec("🟫 Fußböden", HOUSE_FLOORS)}
   </div>`;
@@ -255,8 +252,6 @@ function houseClick(ds) {
     if (!it) return true;
     if (ds.hz === "small") it.s = Math.max(6, Math.round(it.s / 1.2));
     if (ds.hz === "big") it.s = Math.min(60, Math.round(it.s * 1.2));
-    if (ds.hz === "flip") it.f = !it.f;
-    if (ds.hz === "rotl" || ds.hz === "rotr") { it.r = ((it.r || 0) + (ds.hz === "rotl" ? -15 : 15) + 540) % 360 - 180; if (!it.r) delete it.r; }
     if (ds.hz === "away") { hList(h).splice(HSEL, 1); HSEL = null; save(); tone([523, 392], "sine", 0.08, 0.15, 0.08); renderHouse(); return true; }
     save(); tone([880], "sine", 0, 0.08, 0.05);
     const el = document.querySelector(`.hz-it[data-hk="${HSEL}"]`);

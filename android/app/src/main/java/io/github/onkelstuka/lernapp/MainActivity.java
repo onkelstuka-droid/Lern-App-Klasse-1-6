@@ -239,6 +239,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public int appBuild() {
             try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); } catch (Exception e) { return 0; }
         }
+        /** Text über das Teilen-Menü von Android verschicken (z. B. WhatsApp) */
+        @JavascriptInterface public void shareText(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, "Lern-App schicken")); } catch (Exception e) { toast("Teilen geht hier leider nicht."); }
+            });
+        }
         /** Link im Browser öffnen (z. B. neue App-Version herunterladen) */
         @JavascriptInterface public void openUrl(String url) {
             runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { toast("Konnte den Link nicht öffnen."); } });

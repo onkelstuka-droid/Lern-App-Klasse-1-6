@@ -563,3 +563,9 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 @keyframes swing { from { rotate: -14deg; } to { rotate: 14deg; } }
 .tramp { display: inline-block; position: relative; width: 1.6em; height: .62em; vertical-align: bottom; background: linear-gradient(#555, #555) 18% 100%/.06em 55% no-repeat, linear-gradient(#555, #555) 82% 100%/.06em 55% no-repeat; }
 .tramp::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .36em; border-radius: 50%; background: radial-gradient(#3b3b3b, #1f1f1f); box-shadow: 0 0 0 .06em #3a9cff; }
+
+/* ---------- 1.20: App weitergeben ---------- */
+.share-links { display: grid; gap: 2px; margin: 10px 0 4px; font-size: 14px; }
+.share-links b { margin-top: 6px; }
+.share-links span { word-break: break-all; color: var(--sky); user-select: all; -webkit-user-select: all; }
+.share-home { display: block; width: 100%; margin-top: 14px; padding: 12px; border-radius: 18px; background: #fff; border: 2px dashed #25d366; color: #128c4a; font-weight: 700; font-size: 17px; box-shadow: var(--sh); }

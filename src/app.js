@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.19.0";
+const APP_VER = "1.20.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -377,6 +377,7 @@ function renderHome() {
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
+    <button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button>
     <div class="sec"><h3>Andere Klassen</h3></div>
     <div class="muted">Du kannst auch Sachen aus anderen Klassen üben: Tippe auf ein Fach und dann oben auf die Klasse.</div>
     ${AREAS.some(a => !unitsFor(a.id, p.cls).length) ? `<div class="chips" style="margin-top:10px">${AREAS.filter(a => !unitsFor(a.id, p.cls).length).map(a => `<button class="chip" data-area="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>` : ""}
@@ -472,10 +473,11 @@ function renderSet() {
       <div class="padbar" style="justify-content:flex-start"><button class="btn small" data-act="backup">💾 Sicherung speichern</button><button class="btn small ghost" data-act="restore">📂 Sicherung laden</button></div>
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
     </div>
-    <div class="sec"><h3>App weitergeben</h3></div>
+    <div class="sec"><h3>📲 App an andere schicken</h3></div>
     <div class="card">
-      <div class="muted">Die App ist kostenlos und braucht keine Anmeldung. Jedes Handy, das den Link öffnet, hat seine eigene App mit eigenem Fortschritt – nichts wird geteilt.</div>
-      <div class="padbar" style="justify-content:flex-start"><button class="btn small" data-act="share-app">📤 Link teilen</button></div>
+      <div class="muted">Schick die App z. B. per WhatsApp an Familie und Freunde. Sie ist kostenlos und braucht keine Anmeldung. Jedes Handy hat seine eigene App mit eigenem Fortschritt.</div>
+      <div class="share-links"><b>📱 Android-App zum Installieren:</b><span>${APK_URL}</span><b>🌐 Falls das nicht geht – im Browser:</b><span>${WEB_URL}</span></div>
+      <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
     </div>
     <p class="muted" style="text-align:center;margin-top:22px">Lern-App Klasse 1–6 · Version ${APP_VER}${NATIVE ? " · Android-App" : ""}</p>
   </div>`;
@@ -522,12 +524,28 @@ function ask(msg, ok = "Ja", cancel = "Nein", icon = "🦉") {
     document.body.appendChild(d);
   });
 }
-/* App-Link weitergeben (jedes Handy hat dann seine eigene App mit eigenem Fortschritt) */
+/* App weitergeben (1.20): Nachricht mit beiden Links – erst die Android-App (APK), darunter der Browser-Link,
+   falls das Installieren nicht geht (z. B. Diensthandy mit Arbeitsprofil). */
+const WEB_URL = "https://onkelstuka-droid.github.io/Lern-App-Klasse-1-6/";
+const shareMsg = () => `Hallo! 👋 Hier ist eine kostenlose Lern-App für Kinder (Klasse 1–6): Buchstaben, Zahlen, Rechnen, Schreiben und Spiele.
+
+📱 Als Android-App installieren:
+${APK_URL}
+(Datei öffnen → „Installieren“. Falls das Handy fragt: „Aus dieser Quelle zulassen“.)
+
+🌐 Falls das nicht geht, einfach im Browser öffnen:
+${WEB_URL}
+(In Chrome oben auf ⋮ → „App installieren“, dann ist sie wie eine App auf dem Startbildschirm.)`;
+function shareWhatsApp() {
+  const url = "https://wa.me/?text=" + encodeURIComponent(shareMsg());
+  if (NATIVE) { if (typeof NATIVE.openUrl === "function") NATIVE.openUrl(url); else location.href = url; return; }
+  if (!window.open(url, "_blank")) location.href = url;
+}
 async function shareApp() {
-  // In der Android-App den Download-Link der App weitergeben, sonst den Link zur Web-App
-  const url = NATIVE ? APK_URL : location.href.split(/[?#]/)[0].replace(/index\.html$/, "");
-  try { if (navigator.share) { await navigator.share({ title: "Lern-App Klasse 1–6", text: "Kostenlose Lern-App für Kinder (Klasse 1–6):", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(url); toast("Link kopiert – jetzt z. B. in WhatsApp einfügen."); } catch (e) { toast(url); }
+  const text = shareMsg();
+  if (NATIVE && typeof NATIVE.shareText === "function") { NATIVE.shareText(text); return; }
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Nachricht kopiert – jetzt z. B. in WhatsApp einfügen."); } catch (e) { toast("Bitte die Links oben abschreiben oder lange drücken zum Kopieren."); }
 }
 
 /* ======================= ÜBEN ======================= */
@@ -982,6 +1000,7 @@ document.addEventListener("click", e => {
     case "backup": return backup();
     case "restore": return $("#restoreFile").click();
     case "share-app": return shareApp();
+    case "share-wa": return shareWhatsApp();
   }
   if (!SES) return;
   const t = curT();
