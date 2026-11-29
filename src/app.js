@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.20.0";
+const APP_VER = "1.21.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -69,7 +69,12 @@ const unitsFor = (area, cls) => UNITS.filter(u => u.area === area && u.cls === c
 
 /* ======================= SPRACHE: Vorlesen ======================= */
 let VOICES = [];
-function loadVoices() { try { VOICES = (speechSynthesis.getVoices() || []).filter(v => /^de/i.test(v.lang)); } catch (e) { VOICES = []; } }
+let VOICES_EN = [];
+function loadVoices() { try { const all = speechSynthesis.getVoices() || []; VOICES = all.filter(v => /^de/i.test(v.lang)); VOICES_EN = all.filter(v => /^en/i.test(v.lang)); } catch (e) { VOICES = []; VOICES_EN = []; } }
+function pickVoiceEn() { // englische Stimme für Englisch-Aufgaben (1.21)
+  const nice = v => /google|natural|enhanced|premium|neural/i.test(v.name), pref = VOICES_EN.filter(v => /en[-_](US|GB)/i.test(v.lang));
+  return pref.find(nice) || pref[0] || VOICES_EN.find(nice) || VOICES_EN[0] || null;
+}
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", loadVoices); }
 function pickVoice() {
   const own = G.set.voice && VOICES.find(v => v.name === G.set.voice);
@@ -85,7 +90,7 @@ function speechText(s) {
     .replace(/\bABC\b/g, "A B C")
     .replace(/[A-ZÄÖÜ]{3,}/g, w => (/^(SOS|USA|DNA|DNS|LKW|WC)$/.test(w) ? w : w.toLowerCase().replace(/^gross$/, "groß").replace(/^süss$/, "süß")))
     .replace(/(^|[\s(])-(\d)/g, "$1minus $2") // GROSSBUCHSTABEN-Wörter nicht buchstabieren
-    .replace(/\((−?\d+)\)/g, "$1").replace(/\(([^()]*\d[^()]*)\)/g, " Klammer auf $1 Klammer zu ").replace(/ \+ /g, " plus ").replace(/\s*=\s*\?\s*$/g, " ist wie viel?").replace(/ = /g, " ist gleich ")
+    .replace(/\((−?\d+)\)/g, "$1").replace(/\(([^()]*\d[^()]*)\)/g, " Klammer auf $1 Klammer zu ").replace(/\(([^()\d]*)\)/g, ", $1, ").replace(/ \+ /g, " plus ").replace(/\s*=\s*\?\s*$/g, " ist wie viel?").replace(/ = /g, " ist gleich ")
     .replace(/(\d+)\/(\d+)/g, (m, n, d) => (d === "2" && n === "1" ? "ein halb" : DEN[d] ? `${n === "1" ? "ein" : n} ${DEN[d]}` : `${n} durch ${d}`))
     .replace(/(\d) (\d)/g, "$1$2")
     .replace(/·/g, " mal ").replace(/(\d|\)) : (\d|\()/g, "$1 geteilt durch $2").replace(/−\s?(\d)/g, "minus $1").replace(/ − /g, " minus ")
@@ -94,18 +99,36 @@ function speechText(s) {
 }
 /* Android-App (1.16): Vorlesen, Spracherkennung und Speichern über Android (window.LernAppNative) */
 const NATIVE = window.LernAppNative || null;
+/* Vorlesetext in Stücke: [en:…] wird englisch gesprochen, alles andere deutsch (1.21) */
+function sayParts(text) {
+  const parts = [], re = /\[en:([^\]]*)\]/g;
+  let i = 0, m;
+  while ((m = re.exec(text))) { if (m.index > i) parts.push({ t: text.slice(i, m.index), en: false }); parts.push({ t: m[1], en: true }); i = re.lastIndex; }
+  if (i < text.length) parts.push({ t: text.slice(i), en: false });
+  return parts.map(p => ({ en: p.en, t: p.en ? plain(p.t).replace(/___/g, "…").trim() : speechText(p.t).replace(/^[\s?.!,;:…]+/, "").trim() })).filter(p => /[\p{L}\p{N}]/u.test(p.t));
+}
 function say(text, rate = 1) {
   if (!text) return;
-  if (NATIVE) { try { NATIVE.speak(speechText(text), 0.95 * G.set.rate * rate, 1.05); } catch (e) {} return; }
+  const parts = sayParts(String(text));
+  if (!parts.length) return;
+  if (NATIVE) {
+    try {
+      if (typeof NATIVE.speakLang === "function") parts.forEach((p, k) => NATIVE.speakLang(p.t, 0.95 * G.set.rate * rate * (p.en ? 0.92 : 1), 1.05, p.en ? "en-US" : "de-DE", k > 0));
+      else NATIVE.speak(parts.map(p => p.t).join(" "), 0.95 * G.set.rate * rate, 1.05);
+    } catch (e) {}
+    return;
+  }
   if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(speechText(text)), v = pickVoice();
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : "de-DE";
-    u.pitch = 1.05;
-    u.rate = 0.9 * G.set.rate * rate;
-    speechSynthesis.speak(u);
+    for (const p of parts) {
+      const u = new SpeechSynthesisUtterance(p.t), v = p.en ? pickVoiceEn() : pickVoice();
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : p.en ? "en-US" : "de-DE";
+      u.pitch = 1.05;
+      u.rate = 0.9 * G.set.rate * rate * (p.en ? 0.92 : 1);
+      speechSynthesis.speak(u);
+    }
   } catch (e) {}
 }
 const stopSay = () => { try { if (NATIVE) NATIVE.stopSpeak(); else speechSynthesis.cancel(); } catch (e) {} };
@@ -196,14 +219,14 @@ function initDict() {
     MIC = null;
   });
 }
-async function listen(btn, onText) {
+async function listen(btn, onText, lang = "de-DE") {
   if (!DICT) { toast("Spracherkennung gibt es in diesem Browser nicht. Am besten Chrome benutzen."); return; }
   if (MIC) { DICT.stop(); return; }
   stopSay();
   MIC = { btn, onText };
   btn.classList.add("on");
   const h = $("#heard"); if (h) h.textContent = "Ich höre zu …";
-  try { await DICT.start({ lang: "de-DE" }); }
+  try { await DICT.start({ lang }); }
   catch (e) {
     btn.classList.remove("on"); MIC = null;
     toast(e && e.code === "not_granted" ? "Bitte erlaube das Mikrofon für diese Seite (Schloss-Symbol in der Adresszeile)." : "Die Spracherkennung klappt gerade nicht. Ist das Internet an?");
@@ -213,7 +236,7 @@ function stopListen() { if (MIC && DICT) DICT.stop(); MIC = null; }
 
 /* gesprochene Antworten prüfen */
 const normDe = s => String(s).toLowerCase().replace(/[.,!?;:"„“”'’…()]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
-const FILL = new Set("der die das den dem ein eine einen ist es sind zwei viele ich glaube äh ähm hm ja ok und".split(" "));
+const FILL = new Set("der die das den dem ein eine einen ist es sind zwei viele ich glaube äh ähm hm ja ok und the a an it is s this that".split(" "));
 function speechMatch(heard, answers) {
   const h = normDe(heard), toks = h.split(" ").filter(w => !FILL.has(w));
   for (const a of answers) {
@@ -622,7 +645,7 @@ function introSpeech(t) {
   // Klasse 1–2: Antwort-Wörter mit vorlesen, weil viele Kinder noch nicht gut lesen
   const p = P();
   if (t.type === "choice" && (t.ot || "word") === "word" && p && p.cls <= 2 && SES && SES.opts) {
-    const o = SES.opts.map(x => speechText(x).trim()).filter(Boolean);
+    const o = SES.opts.map(x => (t.alang === "en" ? `[en:${x}]` : speechText(x).trim())).filter(Boolean);
     const same = new Set(o.map(x => x.toLowerCase())).size < o.length;
     if (!same && o.length > 1 && o.join(" ").length < 120) txt += " … " + o.slice(0, -1).join(", ") + " oder " + o[o.length - 1] + "?";
   }
@@ -742,10 +765,12 @@ function showStreak() {
 }
 /* richtige Lösung zum Vorlesen (nie „undefined“: Schreib-Aufgaben haben ihre Lösung in t.g) */
 function solutionSpeech(t) {
-  if (t.type === "speak") return t.word || "";
-  if (t.type === "trace" || t.type === "write") return t.g || "";
-  if (t.ot === "emoji") return (t.labels && t.labels[t.a]) || "";
-  return t.a == null ? "" : plain(t.a);
+  let s;
+  if (t.type === "speak") s = t.word || "";
+  else if (t.type === "trace" || t.type === "write") s = t.g || "";
+  else if (t.ot === "emoji") s = (t.labels && t.labels[t.a]) || "";
+  else s = t.a == null ? "" : plain(t.a);
+  return s && t.alang === "en" ? `[en:${s}]` : s;
 }
 function markLabels(t) { document.querySelectorAll(".opt").forEach((b, i) => { const l = t.labels[SES.opts[i]]; if (l && !b.querySelector(".lab")) b.insertAdjacentHTML("beforeend", `<span class="lab">${esc(l)}</span>`); }); }
 function choose(i, el) {
@@ -789,7 +814,7 @@ function micSpeak(btn) {
     const ok = [text, ...(alts || [])].some(x => speechMatch(x, t.a));
     if (ok) finish(true, `<div class="sub">Du hast gesagt: „${esc(text)}“</div>`);
     else wrong(`Hmm, ich habe „${esc(text)}“ verstanden. Versuch es nochmal!`);
-  });
+  }, t.lang === "en" ? "en-US" : "de-DE");
 }
 function tapInstead() {
   const t = curT();

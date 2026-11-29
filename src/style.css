@@ -1,7 +1,7 @@
 :root {
   --bg: #e6f5ff; --bg2: #fff7e8; --ink: #23324a; --muted: #6a7a91; --card: #ffffff; --line: #d8e6f3;
   --ok: #22b46b; --okbg: #dcf8e8; --bad: #f2554f; --badbg: #ffe3e1;
-  --coral: #ff7a6b; --sun: #ffbf1f; --mint: #1fbf9f; --lav: #9a78ff; --sky: #3a9cff; --org: #ff9532; --pink: #ff64ab; --grn: #5ec94d;
+  --coral: #ff7a6b; --sun: #ffbf1f; --mint: #1fbf9f; --lav: #9a78ff; --sky: #3a9cff; --org: #ff9532; --pink: #ff64ab; --grn: #5ec94d; --teal: #13b0c4; --berry: #c2549a; --leaf: #4fae5a; --indigo: #5b6ff0;
   --r: 22px; --sh: 0 5px 0 rgba(35, 50, 74, .12);
   color-scheme: light;
 }
@@ -68,7 +68,7 @@ h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 .tile small { font-size: 14px; opacity: .95; display: block; }
 .tile .badge { position: absolute; top: 10px; right: 10px; background: #fff; color: var(--bad); font-weight: 700; border-radius: 99px; min-width: 28px; height: 28px; display: grid; place-items: center; font-size: 15px; padding: 0 6px; }
 .tile.faded { opacity: .55; }
-.c-coral { --c: var(--coral); } .c-sun { --c: var(--sun); } .c-mint { --c: var(--mint); } .c-lav { --c: var(--lav); } .c-sky { --c: var(--sky); } .c-org { --c: var(--org); } .c-pink { --c: var(--pink); } .c-grn { --c: var(--grn); }
+.c-coral { --c: var(--coral); } .c-sun { --c: var(--sun); } .c-mint { --c: var(--mint); } .c-lav { --c: var(--lav); } .c-sky { --c: var(--sky); } .c-org { --c: var(--org); } .c-pink { --c: var(--pink); } .c-grn { --c: var(--grn); } .c-teal { --c: var(--teal); } .c-berry { --c: var(--berry); } .c-leaf { --c: var(--leaf); } .c-indigo { --c: var(--indigo); }
 .c-sun b, .c-sun small { color: #5a3d00; text-shadow: none; }
 .sec { margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
 
@@ -569,3 +569,47 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 .share-links b { margin-top: 6px; }
 .share-links span { word-break: break-all; color: var(--sky); user-select: all; -webkit-user-select: all; }
 .share-home { display: block; width: 100%; margin-top: 14px; padding: 12px; border-radius: 18px; background: #fff; border: 2px dashed #25d366; color: #128c4a; font-weight: 700; font-size: 17px; box-shadow: var(--sh); }
+
+/* ---------- 1.21: neue Fächer ---------- */
+.v-text { background: #fffdf5; border: 2px solid #f1e3b8; border-radius: 16px; padding: 12px 14px; font-family: "Andika", "Fredoka", sans-serif; font-size: 20px; line-height: 1.5; text-align: left; margin: 6px 0; }
+.qcard .qtext + .v-text { margin-top: 10px; }
+.v-flag { font-size: 96px; line-height: 1.1; }
+.v-shape, .v-solid { width: 170px; height: 142px; display: block; margin: 4px auto; }
+.v-shape > * { fill: var(--sc); stroke: rgba(0, 0, 0, .25); stroke-width: 2; }
+.v-solid .f1 { fill: var(--sc); stroke: #23324a; stroke-width: 2; stroke-linejoin: round; }
+.v-solid .f2 { fill: color-mix(in srgb, var(--sc) 60%, #fff); stroke: #23324a; stroke-width: 2; stroke-linejoin: round; }
+.v-solid .f3 { fill: color-mix(in srgb, var(--sc) 72%, #000); stroke: #23324a; stroke-width: 2; stroke-linejoin: round; }
+.v-solid .ln { fill: none; stroke: #23324a; stroke-width: 1.6; }
+.v-solid .dash { stroke-dasharray: 4 3; opacity: .7; }
+.v-solid .hl { fill: rgba(255, 255, 255, .55); }
+.v-compass { width: 150px; height: 150px; display: block; margin: 4px auto; }
+.v-compass circle { fill: #fff; stroke: #23324a; stroke-width: 2; }
+.v-compass text { font: 700 16px Fredoka, sans-serif; text-anchor: middle; fill: #23324a; }
+.v-compass .nd { fill: var(--coral); stroke: #b34236; stroke-width: 1.5; }
+.v-compass .pin { fill: #23324a; }
+.v-grid { width: 200px; display: block; margin: 4px auto; }
+.v-grid rect { fill: #fff; stroke: #c9d6e6; stroke-width: 1; }
+.v-grid rect.on { fill: var(--mint); stroke: #138a73; }
+.v-grid .axis { stroke: var(--coral); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.v-angle { width: 200px; display: block; margin: 4px auto; }
+.v-angle line { stroke: #23324a; stroke-width: 3.5; stroke-linecap: round; }
+.v-angle .arc { fill: none; stroke: var(--coral); stroke-width: 3; }
+.v-angle circle { fill: #23324a; }
+.v-coord { width: 210px; display: block; margin: 4px auto; }
+.v-coord .gl { stroke: #d6e1ee; stroke-width: 1; }
+.v-coord .ax { stroke: #23324a; stroke-width: 2; }
+.v-coord text { font: 600 9px Fredoka, sans-serif; text-anchor: middle; fill: #556; }
+.v-coord .pt { fill: var(--coral); stroke: #fff; stroke-width: 2; }
+.v-pat { letter-spacing: 2px; font-size: 30px; }
+.v-money { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 6px 0; }
+.v-money .coin { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font: 700 15px Fredoka, sans-serif; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18), 0 2px 4px rgba(0, 0, 0, .2); }
+.v-money .c1 { background: radial-gradient(#e7a06a, #b8673a); color: #4a240c; width: 50px; height: 50px; }
+.v-money .c2 { background: radial-gradient(#ffe48a, #d6a72b); color: #5a4200; }
+.v-money .c3 { background: radial-gradient(#ffe48a 0 48%, #c9ced6 50%); color: #333; width: 64px; height: 64px; }
+.v-money .bill { width: 96px; height: 52px; border-radius: 6px; display: grid; place-items: center; font: 700 18px Fredoka, sans-serif; color: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .25); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.v-money .b5 { background: linear-gradient(135deg, #9aa3ad, #6e7780); }
+.v-money .b10 { background: linear-gradient(135deg, #e8706b, #b8443f); }
+.v-money .b20 { background: linear-gradient(135deg, #5a8fe0, #2f62b5); }
+.v-money .b50 { background: linear-gradient(135deg, #f5a24a, #c8701f); }
+.v-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.v-chips span { background: #fff3c4; border: 2px solid #f1d27a; border-radius: 12px; padding: 4px 10px; font: 600 20px "Andika", "Fredoka", sans-serif; }

@@ -255,9 +255,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean ttsReady() { return ttsReady; }
         @JavascriptInterface public void speak(String text, float rate, float pitch) {
             if (!ttsReady) return;
+            tts.setLanguage(Locale.GERMANY);
             tts.setSpeechRate(rate);
             tts.setPitch(pitch);
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lernapp");
+        }
+        /** Vorlesen in einer Sprache (de-DE / en-US); add = hinten anhängen statt abbrechen (für Deutsch + Englisch gemischt) */
+        @JavascriptInterface public void speakLang(String text, float rate, float pitch, String lang, boolean add) {
+            if (!ttsReady) return;
+            tts.setLanguage(lang != null && lang.startsWith("en") ? Locale.US : Locale.GERMANY);
+            tts.setSpeechRate(rate);
+            tts.setPitch(pitch);
+            tts.speak(text, add ? TextToSpeech.QUEUE_ADD : TextToSpeech.QUEUE_FLUSH, null, "lernapp" + System.nanoTime());
         }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
         @JavascriptInterface public boolean canListen() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }

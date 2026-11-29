@@ -12,7 +12,7 @@
 :root {
   --bg: #e6f5ff; --bg2: #fff7e8; --ink: #23324a; --muted: #6a7a91; --card: #ffffff; --line: #d8e6f3;
   --ok: #22b46b; --okbg: #dcf8e8; --bad: #f2554f; --badbg: #ffe3e1;
-  --coral: #ff7a6b; --sun: #ffbf1f; --mint: #1fbf9f; --lav: #9a78ff; --sky: #3a9cff; --org: #ff9532; --pink: #ff64ab; --grn: #5ec94d;
+  --coral: #ff7a6b; --sun: #ffbf1f; --mint: #1fbf9f; --lav: #9a78ff; --sky: #3a9cff; --org: #ff9532; --pink: #ff64ab; --grn: #5ec94d; --teal: #13b0c4; --berry: #c2549a; --leaf: #4fae5a; --indigo: #5b6ff0;
   --r: 22px; --sh: 0 5px 0 rgba(35, 50, 74, .12);
   color-scheme: light;
 }
@@ -79,7 +79,7 @@ h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 .tile small { font-size: 14px; opacity: .95; display: block; }
 .tile .badge { position: absolute; top: 10px; right: 10px; background: #fff; color: var(--bad); font-weight: 700; border-radius: 99px; min-width: 28px; height: 28px; display: grid; place-items: center; font-size: 15px; padding: 0 6px; }
 .tile.faded { opacity: .55; }
-.c-coral { --c: var(--coral); } .c-sun { --c: var(--sun); } .c-mint { --c: var(--mint); } .c-lav { --c: var(--lav); } .c-sky { --c: var(--sky); } .c-org { --c: var(--org); } .c-pink { --c: var(--pink); } .c-grn { --c: var(--grn); }
+.c-coral { --c: var(--coral); } .c-sun { --c: var(--sun); } .c-mint { --c: var(--mint); } .c-lav { --c: var(--lav); } .c-sky { --c: var(--sky); } .c-org { --c: var(--org); } .c-pink { --c: var(--pink); } .c-grn { --c: var(--grn); } .c-teal { --c: var(--teal); } .c-berry { --c: var(--berry); } .c-leaf { --c: var(--leaf); } .c-indigo { --c: var(--indigo); }
 .c-sun b, .c-sun small { color: #5a3d00; text-shadow: none; }
 .sec { margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
 
@@ -580,6 +580,50 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 .share-links b { margin-top: 6px; }
 .share-links span { word-break: break-all; color: var(--sky); user-select: all; -webkit-user-select: all; }
 .share-home { display: block; width: 100%; margin-top: 14px; padding: 12px; border-radius: 18px; background: #fff; border: 2px dashed #25d366; color: #128c4a; font-weight: 700; font-size: 17px; box-shadow: var(--sh); }
+
+/* ---------- 1.21: neue Fächer ---------- */
+.v-text { background: #fffdf5; border: 2px solid #f1e3b8; border-radius: 16px; padding: 12px 14px; font-family: "Andika", "Fredoka", sans-serif; font-size: 20px; line-height: 1.5; text-align: left; margin: 6px 0; }
+.qcard .qtext + .v-text { margin-top: 10px; }
+.v-flag { font-size: 96px; line-height: 1.1; }
+.v-shape, .v-solid { width: 170px; height: 142px; display: block; margin: 4px auto; }
+.v-shape > * { fill: var(--sc); stroke: rgba(0, 0, 0, .25); stroke-width: 2; }
+.v-solid .f1 { fill: var(--sc); stroke: #23324a; stroke-width: 2; stroke-linejoin: round; }
+.v-solid .f2 { fill: color-mix(in srgb, var(--sc) 60%, #fff); stroke: #23324a; stroke-width: 2; stroke-linejoin: round; }
+.v-solid .f3 { fill: color-mix(in srgb, var(--sc) 72%, #000); stroke: #23324a; stroke-width: 2; stroke-linejoin: round; }
+.v-solid .ln { fill: none; stroke: #23324a; stroke-width: 1.6; }
+.v-solid .dash { stroke-dasharray: 4 3; opacity: .7; }
+.v-solid .hl { fill: rgba(255, 255, 255, .55); }
+.v-compass { width: 150px; height: 150px; display: block; margin: 4px auto; }
+.v-compass circle { fill: #fff; stroke: #23324a; stroke-width: 2; }
+.v-compass text { font: 700 16px Fredoka, sans-serif; text-anchor: middle; fill: #23324a; }
+.v-compass .nd { fill: var(--coral); stroke: #b34236; stroke-width: 1.5; }
+.v-compass .pin { fill: #23324a; }
+.v-grid { width: 200px; display: block; margin: 4px auto; }
+.v-grid rect { fill: #fff; stroke: #c9d6e6; stroke-width: 1; }
+.v-grid rect.on { fill: var(--mint); stroke: #138a73; }
+.v-grid .axis { stroke: var(--coral); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.v-angle { width: 200px; display: block; margin: 4px auto; }
+.v-angle line { stroke: #23324a; stroke-width: 3.5; stroke-linecap: round; }
+.v-angle .arc { fill: none; stroke: var(--coral); stroke-width: 3; }
+.v-angle circle { fill: #23324a; }
+.v-coord { width: 210px; display: block; margin: 4px auto; }
+.v-coord .gl { stroke: #d6e1ee; stroke-width: 1; }
+.v-coord .ax { stroke: #23324a; stroke-width: 2; }
+.v-coord text { font: 600 9px Fredoka, sans-serif; text-anchor: middle; fill: #556; }
+.v-coord .pt { fill: var(--coral); stroke: #fff; stroke-width: 2; }
+.v-pat { letter-spacing: 2px; font-size: 30px; }
+.v-money { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 6px 0; }
+.v-money .coin { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font: 700 15px Fredoka, sans-serif; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18), 0 2px 4px rgba(0, 0, 0, .2); }
+.v-money .c1 { background: radial-gradient(#e7a06a, #b8673a); color: #4a240c; width: 50px; height: 50px; }
+.v-money .c2 { background: radial-gradient(#ffe48a, #d6a72b); color: #5a4200; }
+.v-money .c3 { background: radial-gradient(#ffe48a 0 48%, #c9ced6 50%); color: #333; width: 64px; height: 64px; }
+.v-money .bill { width: 96px; height: 52px; border-radius: 6px; display: grid; place-items: center; font: 700 18px Fredoka, sans-serif; color: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .25); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.v-money .b5 { background: linear-gradient(135deg, #9aa3ad, #6e7780); }
+.v-money .b10 { background: linear-gradient(135deg, #e8706b, #b8443f); }
+.v-money .b20 { background: linear-gradient(135deg, #5a8fe0, #2f62b5); }
+.v-money .b50 { background: linear-gradient(135deg, #f5a24a, #c8701f); }
+.v-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.v-chips span { background: #fff3c4; border: 2px solid #f1d27a; border-radius: 12px; padding: 4px 10px; font: 600 20px "Andika", "Fredoka", sans-serif; }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -1621,6 +1665,813 @@ U("d_fremd", "deut", 6, "🌍", "Fremdwörter verstehen", () => qTasks(Q.fremd))
 
 const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
+
+/* ======================= INHALTE 2 (1.21): Englisch, Lesen, Sachunterricht/Erdkunde, Formen, Geld/Zeit =======================
+   Fragen-Zeilen wie in data.js: Frage|richtige Antwort|falsch;falsch;falsch|Tipp (Tipp darf fehlen). */
+
+/* ---------- Englisch: Bild|englisch|deutsch|Kategorie|weitere richtige englische Antworten (beim Sprechen) ---------- */
+const EN_WORDS = `
+🔴|red|rot|farb;🔵|blue|blau|farb;🟢|green|grün|farb;🟡|yellow|gelb|farb;🟠|orange|orange|farb;🟣|purple|lila|farb|violet;⚫|black|schwarz|farb;⚪|white|weiß|farb;🟤|brown|braun|farb;💗|pink|rosa|farb
+🐶|dog|Hund|tier|doggy,puppy;🐱|cat|Katze|tier|kitty,kitten;🐦|bird|Vogel|tier;🐟|fish|Fisch|tier;🐴|horse|Pferd|tier|pony;🐮|cow|Kuh|tier;🐷|pig|Schwein|tier;🐭|mouse|Maus|tier;🐰|rabbit|Hase|tier|bunny;🦆|duck|Ente|tier;🐑|sheep|Schaf|tier;🦁|lion|Löwe|tier;🐘|elephant|Elefant|tier;🐵|monkey|Affe|tier;🐸|frog|Frosch|tier;🐻|bear|Bär|tier|teddy bear;🐯|tiger|Tiger|tier;🐍|snake|Schlange|tier;🐔|chicken|Huhn|tier|hen;🦉|owl|Eule|tier
+🍎|apple|Apfel|essen;🍌|banana|Banane|essen;🍞|bread|Brot|essen;🥛|milk|Milch|essen;🧀|cheese|Käse|essen;🥚|egg|Ei|essen;🍕|pizza|Pizza|essen;🎂|cake|Kuchen|essen|birthday cake;🍦|ice cream|Eis|essen;💧|water|Wasser|essen;🧃|juice|Saft|essen;🥕|carrot|Karotte|essen;🍅|tomato|Tomate|essen;🍓|strawberry|Erdbeere|essen;🍇|grapes|Trauben|essen;🍫|chocolate|Schokolade|essen;🥪|sandwich|Sandwich|essen;🍲|soup|Suppe|essen;🥔|potato|Kartoffel|essen;🍪|cookie|Keks|essen|biscuit
+👁️|eye|Auge|koerper;👂|ear|Ohr|koerper;👃|nose|Nase|koerper;👄|mouth|Mund|koerper|lips;✋|hand|Hand|koerper;🦶|foot|Fuß|koerper;🦵|leg|Bein|koerper;💪|arm|Arm|koerper;🦷|tooth|Zahn|koerper;👅|tongue|Zunge|koerper
+👩|mother|Mutter|familie|mum,mom,mummy,mommy;👨|father|Vater|familie|dad,daddy;👧|sister|Schwester|familie|girl;👦|brother|Bruder|familie|boy;👶|baby|Baby|familie;👵|grandma|Oma|familie|grandmother,granny;👴|grandpa|Opa|familie|grandfather,granddad
+📕|book|Buch|schule;🖊️|pen|Kuli|schule;✏️|pencil|Bleistift|schule;🎒|schoolbag|Schultasche|schule|bag,backpack,school bag;📏|ruler|Lineal|schule;✂️|scissors|Schere|schule;🧑‍🏫|teacher|Lehrer|schule;🏫|school|Schule|schule;💻|computer|Computer|schule|laptop;🖍️|crayon|Wachsmalstift|schule|crayons
+👕|T-shirt|T-Shirt|kleid|shirt,tshirt,t shirt;👖|trousers|Hose|kleid|jeans,pants;👗|dress|Kleid|kleid;👟|shoes|Schuhe|kleid|shoe,trainers,sneakers;👒|hat|Hut|kleid;🧢|cap|Kappe|kleid;🧦|socks|Socken|kleid|sock;🧥|jacket|Jacke|kleid|coat;🧤|gloves|Handschuhe|kleid|glove;🧣|scarf|Schal|kleid
+🏠|house|Haus|haus|home;🚪|door|Tür|haus;🪟|window|Fenster|haus;🛏️|bed|Bett|haus;🪑|chair|Stuhl|haus;💡|lamp|Lampe|haus|light;🛁|bath|Badewanne|haus|bathtub;🛋️|sofa|Sofa|haus|couch;📺|TV|Fernseher|haus|television,tv;🔑|key|Schlüssel|haus
+☀️|sun|Sonne|wetter|sunny;🌧️|rain|Regen|wetter|rainy;❄️|snow|Schnee|wetter|snowy;💨|wind|Wind|wetter|windy;☁️|cloud|Wolke|wetter|cloudy;🌳|tree|Baum|wetter;🌸|flower|Blume|wetter;🌙|moon|Mond|wetter;⭐|star|Stern|wetter;🌈|rainbow|Regenbogen|wetter
+🚗|car|Auto|verkehr;🚌|bus|Bus|verkehr;🚲|bike|Fahrrad|verkehr|bicycle;🚂|train|Zug|verkehr;✈️|plane|Flugzeug|verkehr|airplane,aeroplane;⛵|boat|Boot|verkehr|sailing boat;🚢|ship|Schiff|verkehr;🚕|taxi|Taxi|verkehr|cab;🚁|helicopter|Hubschrauber|verkehr;🚜|tractor|Traktor|verkehr
+🏃|run|rennen|verb|running;🏊|swim|schwimmen|verb|swimming;🍽️|eat|essen|verb|eating;🥤|drink|trinken|verb|drinking;😴|sleep|schlafen|verb|sleeping;📖|read|lesen|verb|reading;✍️|write|schreiben|verb|writing;🎤|sing|singen|verb|singing;💃|dance|tanzen|verb|dancing;⚽|play|spielen|verb|playing;🧗|climb|klettern|verb|climbing;😂|laugh|lachen|verb|laughing
+😊|happy|glücklich|gefuehl;😢|sad|traurig|gefuehl;😠|angry|wütend|gefuehl;🥱|tired|müde|gefuehl;🤤|hungry|hungrig|gefuehl;🐘|big|groß|gefuehl|large;🐜|small|klein|gefuehl|little;🔥|hot|heiß|gefuehl;🥶|cold|kalt|gefuehl;🐆|fast|schnell|gefuehl;🐢|slow|langsam|gefuehl;😨|scared|ängstlich|gefuehl|afraid`;
+const EN_CATS = { farb: ["Farben", 1, "🎨"], tier: ["Tiere", 1, "🐶"], essen: ["Essen und Trinken", 2, "🍎"], koerper: ["Mein Körper", 2, "👃"], familie: ["Familie", 2, "👨‍👩‍👧"], kleid: ["Kleidung", 2, "👕"], schule: ["In der Schule", 3, "🎒"], haus: ["Zu Hause", 3, "🏠"], wetter: ["Wetter und Natur", 3, "🌦️"], verkehr: ["Fahrzeuge", 3, "🚗"], verb: ["Was tust du? (Verben)", 4, "🏃"], gefuehl: ["Wie ist es? (Adjektive)", 4, "😊"] };
+const EN_NUM = "zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen,twenty";
+const EN_TENS = "twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety";
+const EN_DAYS = "Monday|Montag,Tuesday|Dienstag,Wednesday|Mittwoch,Thursday|Donnerstag,Friday|Freitag,Saturday|Samstag,Sunday|Sonntag";
+const EN_MONTHS = "January|Januar,February|Februar,March|März,April|April,May|Mai,June|Juni,July|Juli,August|August,September|September,October|Oktober,November|November,December|Dezember";
+/* Sätze und Grammatik: englische Frage|richtig|falsch;falsch;falsch|Tipp */
+const EN_Q = {
+  hello: `Hello!|Hallo!|Tschüss!;Danke!;Bitte!
+Goodbye!|Tschüss!|Hallo!;Gute Nacht!;Danke!
+Good morning!|Guten Morgen!|Gute Nacht!;Guten Abend!;Hallo!
+Good night!|Gute Nacht!|Guten Morgen!;Tschüss!;Danke!
+Thank you!|Danke!|Bitte!;Hallo!;Entschuldigung!
+Please.|Bitte.|Danke.;Ja.;Nein.
+Yes.|Ja.|Nein.;Bitte.;Danke.
+No.|Nein.|Ja.;Bitte.;Hallo.
+Sorry!|Entschuldigung!|Danke!;Hallo!;Bitte!
+How are you?|Wie geht es dir?|Wie heißt du?;Wie alt bist du?;Wo wohnst du?
+I'm fine.|Mir geht es gut.|Ich bin müde.;Ich heiße Tom.;Ich bin sieben.
+What's your name?|Wie heißt du?|Wie geht es dir?;Wo wohnst du?;Wie alt bist du?
+My name is Tom.|Ich heiße Tom.|Ich bin Tom sein Freund.;Tom ist mein Bruder.;Ich mag Tom.
+How old are you?|Wie alt bist du?|Wie heißt du?;Wie geht es dir?;Wo bist du?
+I'm seven.|Ich bin sieben.|Ich habe sieben.;Ich heiße Sieben.;Es ist sieben Uhr.
+See you!|Bis bald!|Ich sehe dich nicht.;Hallo!;Schau mal!`,
+  fragen: `___ is your name? – My name is Lisa.|What|Where;Who;How
+___ are you? – I'm fine, thank you.|How|What;Where;When
+___ old are you? – I'm nine.|How|What;Who;Where
+___ do you live? – I live in Berlin.|Where|What;Who;When
+___ is your birthday? – In May.|When|Where;Who;How
+___ is that? – That's my sister.|Who|What;Where;How
+___ colour is the sky? – It's blue.|What|Who;Where;How
+Was heißt „where“?|wo|was;wer;wann
+Was heißt „who“?|wer|wo;wie;was
+Was heißt „when“?|wann|wer;wo;was
+Was heißt „what“?|was|wer;wo;wie
+Was heißt „how“?|wie|wo;wann;wer
+Was heißt „why“?|warum|wann;was;wo
+___ are you sad? – Because my cat is ill.|Why|What;Where;Who`,
+  plural: `one dog – two …|dogs|doges;dog;doggs
+one cat – three …|cats|cates;cat;catts
+one bus – two …|buses|buss;bus;busis
+one box – two …|boxes|boxs;box;boxies
+one baby – two …|babies|babys;baby;babyes
+one child – three …|children|childs;childes;child
+one man – two …|men|mans;manes;man
+one woman – two …|women|womans;womanes;woman
+one mouse – two …|mice|mouses;mousies;mouse
+one foot – two …|feet|foots;footes;feet's
+one tooth – many …|teeth|tooths;toothes;tooth
+one sheep – ten …|sheep|sheeps;sheepes;shoop
+one fish – five …|fish|fishs;fishies;fishen
+one apple – six …|apples|apple;appless;applen`,
+  be: `I ___ ten years old.|am|is;are|I → am
+She ___ my friend.|is|am;are|he, she, it → is
+We ___ in the garden.|are|is;am|we, you, they → are
+They ___ happy.|are|is;am|we, you, they → are
+My dog ___ very big.|is|are;am|my dog = it → is
+You ___ a good singer.|are|is;am|you → are
+Tom and Lisa ___ at school.|are|is;am|zwei Personen = they → are
+It ___ cold today.|is|are;am|it → is
+I ___ hungry.|am|is;are|I → am
+The cats ___ in the box.|are|is;am|mehrere Katzen = they → are
+He ___ my brother.|is|are;am|he → is
+We ___ not tired.|are|is;am|we → are`,
+  have: `I ___ a red bike.|have|has;haves|I, you, we, they → have
+She ___ a little sister.|has|have;haves|he, she, it → has
+We ___ a big garden.|have|has;is|we → have
+My dad ___ a new car.|has|have;are|my dad = he → has
+They ___ two dogs.|have|has;is|they → have
+Tom ___ blue eyes.|has|have;is|Tom = he → has
+You ___ a nice bag.|have|has;are|you → have
+The cat ___ a long tail.|has|have;is|the cat = it → has
+I ___ got a pet.|have|has;am|I → have got
+He ___ got a brother.|has|have;is|he → has got`,
+  simple: `He ___ football every day. (play)|plays|play;playing;played|he, she, it: -s anhängen!
+I ___ milk in the morning. (drink)|drink|drinks;drinking;drank|I: kein -s
+She ___ to school. (go)|goes|go;gos;going|go → goes
+My mum ___ a car. (drive)|drives|drive;driving;drived|she/my mum → -s
+We ___ TV in the evening. (watch)|watch|watches;watchs;watching|we: kein -s
+Lisa ___ her teeth. (brush)|brushes|brush;brushs;brushing|nach sh: -es
+The baby ___ a lot. (cry)|cries|crys;cry;cryes|y → ies
+They ___ in a big house. (live)|live|lives;living;lived|they: kein -s
+Tom ___ his homework. (do)|does|do;dos;doing|do → does
+It ___ a lot in April. (rain)|rains|rain;raining;rainy|it → -s
+You ___ very well. (sing)|sing|sings;singing;sang|you: kein -s
+My cat ___ all day. (sleep)|sleeps|sleep;sleeping;slept|my cat = it → -s
+He ___ not like fish.|does|do;is;has|Verneinung bei he/she/it: does not
+I ___ not like spiders.|do|does;am;have|Verneinung bei I/you/we/they: do not`,
+  prep: `auf|on|in;under;next to
+in|in|on;under;behind
+unter|under|on;in;over
+neben|next to|behind;under;in front of
+hinter|behind|in front of;next to;on
+vor (Ort)|in front of|behind;under;on
+zwischen|between|behind;under;next to
+The ball is ___ the box. (unter)|under|on;in;behind
+The cat is ___ the bed. (auf)|on|under;in;behind
+The milk is ___ the fridge. (in)|in|on;under;next to
+The dog is ___ the tree. (hinter)|behind|in front of;on;in
+The bike is ___ the car. (neben)|next to|under;in;on`,
+  past: `Yesterday I ___ to school. (go)|went|goed;go;gone|go → went (unregelmäßig)
+Last week we ___ football. (play)|played|plaied;play;plays|regelmäßig: -ed
+She ___ a cake yesterday. (make)|made|maked;make;makes|make → made
+I ___ a dog in the park. (see)|saw|seed;see;seen|see → saw
+They ___ to music. (listen)|listened|listenned;listen;listens|regelmäßig: -ed
+He ___ an apple. (eat)|ate|eated;eat;eaten|eat → ate
+We ___ in a hotel. (stay)|stayed|staied;stay;stays|regelmäßig: -ed
+My dad ___ me a book. (buy)|bought|buyed;buy;buys|buy → bought
+I ___ very happy. (be)|was|were;am;is|I/he/she/it → was
+They ___ at home. (be)|were|was;are;is|we/you/they → were
+She ___ a letter. (write)|wrote|writed;write;written|write → wrote
+We ___ a lot of fun. (have)|had|haved;have;has|have → had
+The dog ___ away. (run)|ran|runned;run;runs|run → ran
+I ___ my homework. (do)|did|doed;do;done|do → did
+He ___ the window. (open)|opened|openned;open;opens|regelmäßig: -ed
+She ___ to the shop. (come)|came|comed;come;comes|come → came`,
+  prog: `Look! The dog ___ . (run)|is running|runs;run;are running|be + -ing
+I ___ a book at the moment. (read)|am reading|reading;read;is reading|I → am + -ing
+They ___ football now. (play)|are playing|is playing;plays;playing|they → are + -ing
+Listen! She ___ . (sing)|is singing|are singing;sings;singing|she → is + -ing
+We ___ dinner right now. (eat)|are eating|is eating;eats;eating|we → are + -ing
+He ___ in the pool. (swim)|is swimming|is swiming;swims;are swimming|swim → swimming (Doppel-m)
+Be quiet! The baby ___ . (sleep)|is sleeping|sleeps;are sleeping;sleeping|the baby = it → is + -ing
+It ___ outside. (rain)|is raining|rains;are raining;raining|it → is + -ing
+You ___ a nice picture. (paint)|are painting|is painting;paints;painting|you → are + -ing
+Mum ___ a cake now. (make)|is making|is makeing;makes;are making|make → making (e fällt weg)`,
+  comp: `big – bigger – …|biggest|bigest;more big;most big
+small – smaller – …|smallest|smalest;most small;more small
+fast – … – fastest|faster|more fast;fastter;fastest
+happy – happier – …|happiest|happyest;most happy;happier
+good – … – best|better|gooder;more good;goodest
+bad – worse – …|worst|baddest;worser;most bad
+beautiful – … – most beautiful|more beautiful|beautifuler;beautifullest;most beautiful
+An elephant is ___ than a mouse. (big)|bigger|biggest;more big;big
+A cheetah is the ___ animal. (fast)|fastest|faster;most fast;fast
+My bag is ___ than your bag. (heavy)|heavier|heavyer;more heavy;heaviest
+This is the ___ day of my life! (good)|best|better;goodest;most good
+Winter is ___ than summer. (cold)|colder|coldest;more cold;cold`,
+  will: `Tomorrow it ___ rain.|will|is;was;did|Zukunft: will + Verb
+I ___ be eleven next year.|will|am;was;did|will + Verb
+Look at the clouds! It ___ rain.|is going to|will be;goes;rains|Man sieht es schon kommen: going to
+We ___ visit grandma on Sunday. (Plan)|are going to|is going to;goes to;going
+She ___ to the cinema tomorrow. (Plan)|is going to go|go;goes;went
+Was heißt „I will help you.“?|Ich werde dir helfen.|Ich habe dir geholfen.;Ich helfe dir nicht.;Hilf mir!
+Was heißt „next week“?|nächste Woche|letzte Woche;diese Woche;jeden Tag
+Was heißt „tomorrow“?|morgen|gestern;heute;übermorgen
+Was heißt „yesterday“?|gestern|morgen;heute;vorgestern`,
+  dodoes: `___ you like pizza? – Yes, I do.|Do|Does;Are;Is|I/you/we/they → Do
+___ she play the piano? – Yes, she does.|Does|Do;Is;Has|he/she/it → Does
+___ they live in London?|Do|Does;Are;Is|they → Do
+___ your dog bark a lot?|Does|Do;Is;Are|your dog = it → Does
+___ he have a sister?|Does|Do;Has;Is|he → Does
+___ we have English today?|Do|Does;Are;Is|we → Do
+I ___ like carrots.|don't|doesn't;not;isn't|I → don't
+She ___ like spiders.|doesn't|don't;not;isn't|she → doesn't
+They ___ play tennis.|don't|doesn't;aren't;not|they → don't
+My brother ___ eat fish.|doesn't|don't;isn't;not|my brother = he → doesn't`,
+  saetze: `I like ice cream.|Ich mag Eis.|Ich habe Eis.;Ich bin ein Eis.;Ich esse kein Eis.
+I can swim.|Ich kann schwimmen.|Ich schwimme nicht.;Ich will schwimmen.;Du kannst schwimmen.
+I have got a dog.|Ich habe einen Hund.|Ich bin ein Hund.;Ich mag Hunde.;Mein Hund ist groß.
+It's sunny today.|Heute ist es sonnig.|Heute regnet es.;Morgen ist es sonnig.;Die Sonne ist gelb.
+Can I have an apple, please?|Kann ich bitte einen Apfel haben?|Ich habe einen Apfel.;Magst du Äpfel?;Wo ist der Apfel?
+Where is my bag?|Wo ist meine Tasche?|Was ist in der Tasche?;Das ist meine Tasche.;Wer hat die Tasche?
+Open the door, please.|Mach bitte die Tür auf.|Mach bitte die Tür zu.;Die Tür ist offen.;Wo ist die Tür?
+Close your books.|Schließt eure Bücher.|Öffnet eure Bücher.;Lest eure Bücher.;Wo sind die Bücher?
+Let's play!|Lass uns spielen!|Ich spiele nicht.;Spielst du?;Wir haben gespielt.
+I don't like spiders.|Ich mag keine Spinnen.|Ich mag Spinnen.;Ich habe eine Spinne.;Spinnen mögen mich.
+What time is it?|Wie spät ist es?|Was ist das?;Wie alt bist du?;Welcher Tag ist heute?
+It's three o'clock.|Es ist drei Uhr.|Es ist halb drei.;Es ist Viertel nach drei.;Ich bin drei.
+My favourite colour is green.|Meine Lieblingsfarbe ist Grün.|Ich mag kein Grün.;Grün ist hässlich.;Mein Pullover ist grün.
+Happy birthday!|Alles Gute zum Geburtstag!|Frohe Weihnachten!;Gute Besserung!;Viel Glück!`
+};
+
+/* ---------- Lesen und Verstehen ---------- */
+/* Klasse 1: Satz lesen → Bild (Satz|richtig|falsch,falsch,falsch) */
+const READ1 = `Der Hund spielt mit dem Ball.|🐶|🐱,🐟,🐦
+Die Katze trinkt Milch.|🐱|🐶,🐭,🐰
+Im Winter fällt Schnee.|❄️|☀️,🍂,🌷
+Mia isst eine Banane.|🍌|🍎,🍕,🥕
+Der Fisch schwimmt im Wasser.|🐟|🐦,🐌,🐝
+Das Auto ist rot.|🚗|🚲,🚂,✈️
+Der Vogel sitzt im Nest.|🐦|🐟,🐶,🐞
+Die Sonne scheint hell.|☀️|🌙,⭐,☁️
+Opa liest ein Buch.|📖|⚽,🎸,🍰
+Wir bauen einen Schneemann.|⛄|🏖️,🎃,🌳
+Das Flugzeug fliegt hoch.|✈️|🚗,🚢,🚂
+Der Hase frisst eine Möhre.|🥕|🍌,🍕,🍇
+Am Himmel ist ein Regenbogen.|🌈|⛄,🔥,🍄
+Ich putze meine Zähne.|🦷|👂,👃,🦶
+Der Zug fährt in den Bahnhof.|🚂|🚌,🚲,🚀
+Die Biene fliegt zur Blume.|🐝|🐜,🐌,🦋
+Im Herbst fallen die Blätter.|🍂|❄️,🌷,☀️
+Lena hat Geburtstag.|🎂|🎄,🎃,🥚
+Der Bär schläft in seiner Höhle.|🐻|🦊,🐰,🦉
+Ben zieht seine Jacke an.|🧥|👗,👟,🧢`;
+/* Klasse 1: stimmt das? (Satz|ja/nein) */
+const READ1TF = `Die Sonne ist gelb.|ja;Ein Hund kann fliegen.|nein;Fische leben im Wasser.|ja;Eine Banane ist blau.|nein;Im Winter ist es oft kalt.|ja;Kühe geben Milch.|ja;Ein Auto hat drei Räder.|nein;Schnee ist warm.|nein;Ein Vogel hat Federn.|ja;Nachts scheint der Mond.|ja;Katzen sagen Muh.|nein;Ein Apfel wächst am Baum.|ja;Eine Woche hat zehn Tage.|nein;Mit den Ohren hören wir.|ja;Ein Elefant ist klein wie eine Maus.|nein;Zitronen sind sauer.|ja;Im Sommer schneit es bei uns.|nein;Ein Baby ist älter als Oma.|nein;Mit dem Fahrrad kann man fahren.|ja;Gras ist grün.|ja`;
+/* Klasse 2–6: kleine Texte mit Fragen. Text \n Frage|richtig|falsch;falsch;falsch (mehrere Fragen je Text). Texte durch Leerzeile getrennt. */
+const READ = {
+  2: `Tim hat einen kleinen Hund. Er heißt Bello. Jeden Morgen gehen sie zusammen in den Park.
+Wie heißt der Hund?|Bello|Tim;Bruno;Max
+Wohin gehen Tim und Bello?|in den Park|in die Schule;zum Bäcker;ins Kino
+
+Lea hat heute Geburtstag. Sie wird acht Jahre alt. Ihre Freunde bringen Geschenke mit.
+Wie alt wird Lea?|acht|sieben;neun;sechs
+Was bringen die Freunde mit?|Geschenke|Blumen;Kuchen;Bücher
+
+Es regnet. Paul nimmt seinen roten Regenschirm. Er springt in jede Pfütze.
+Wie ist das Wetter?|Es regnet.|Die Sonne scheint.;Es schneit.;Es ist windig.
+Welche Farbe hat der Regenschirm?|rot|blau;gelb;grün
+
+Oma backt einen Kuchen. Mia hilft ihr. Sie rühren Mehl, Eier und Zucker zusammen.
+Was backt Oma?|einen Kuchen|Brot;Kekse;eine Pizza
+Wer hilft Oma?|Mia|Opa;Paul;Mama
+
+Die Katze Minka liegt auf dem Sofa. Sie schläft und schnurrt. Plötzlich hört sie eine Maus.
+Wo liegt Minka?|auf dem Sofa|im Bett;im Garten;unter dem Tisch
+Was hört Minka?|eine Maus|einen Hund;einen Vogel;die Klingel
+
+Im Zoo sehen die Kinder einen Elefanten. Er ist sehr groß und grau. Mit seinem Rüssel trinkt er Wasser.
+Welche Farbe hat der Elefant?|grau|braun;weiß;rot
+Womit trinkt der Elefant?|mit dem Rüssel|mit dem Maul;mit den Ohren;mit einem Becher
+
+Max fährt mit dem Fahrrad zur Schule. Er trägt einen Helm. So ist er sicher.
+Womit fährt Max zur Schule?|mit dem Fahrrad|mit dem Bus;mit dem Auto;mit dem Roller
+Warum trägt Max einen Helm?|damit er sicher ist|weil es regnet;weil er friert;weil er cool aussieht`,
+  3: `Am Samstag fährt Familie Berg an den See. Papa packt den Picknickkorb. Lena nimmt ihren Ball mit und Jonas seine Taucherbrille. Am See ist das Wasser ganz klar. Jonas sieht sogar kleine Fische.
+Wann fährt die Familie an den See?|am Samstag|am Sonntag;am Montag;am Freitag
+Wer packt den Picknickkorb?|Papa|Mama;Lena;Jonas
+Was sieht Jonas im Wasser?|kleine Fische|Steine;einen Frosch;eine Ente
+
+Frau Klein ist Bäckerin. Sie steht jeden Morgen um vier Uhr auf. Dann backt sie Brötchen, Brezeln und Brot. Um sieben Uhr kommen die ersten Kunden. Viele kaufen frische Brötchen zum Frühstück.
+Was ist Frau Klein von Beruf?|Bäckerin|Lehrerin;Ärztin;Köchin
+Wann steht sie auf?|um vier Uhr|um sieben Uhr;um sechs Uhr;um zwölf Uhr
+Warum kaufen viele Kunden Brötchen?|zum Frühstück|zum Mittagessen;für die Enten;zum Geburtstag
+
+Der Igel Stachel sucht Futter. Es ist schon Herbst und die Tage werden kalt. Stachel frisst viele Käfer und Schnecken. Er braucht ein dickes Fettpolster. Denn im Winter hält er Winterschlaf unter einem Laubhaufen.
+Welche Jahreszeit ist es?|Herbst|Frühling;Sommer;Winter
+Was frisst Stachel?|Käfer und Schnecken|Äpfel und Birnen;Mäuse;Gras
+Wo schläft der Igel im Winter?|unter einem Laubhaufen|im Haus;in einem Baum;im Wasser
+
+Heute ist Sportfest. Emma läuft beim Wettrennen mit. Sie ist sehr aufgeregt. Am Start fällt sie fast hin, aber dann rennt sie los. Sie wird Zweite und bekommt eine Silbermedaille.
+Wie fühlt sich Emma vor dem Rennen?|aufgeregt|müde;traurig;wütend
+Welchen Platz macht Emma?|den zweiten|den ersten;den dritten;den letzten
+Was bekommt Emma?|eine Silbermedaille|eine Goldmedaille;einen Pokal;nichts
+
+Ben möchte ein Haustier. Mama sagt: „Ein Hund macht viel Arbeit. Man muss jeden Tag mit ihm spazieren gehen.“ Ben verspricht, sich zu kümmern. Am Ende bekommen sie zwei Meerschweinchen aus dem Tierheim.
+Was wünscht sich Ben?|ein Haustier|ein Fahrrad;ein Buch;ein Spiel
+Warum zögert Mama beim Hund?|Ein Hund macht viel Arbeit.|Hunde sind zu teuer.;Ben hat Angst vor Hunden.;Hunde sind laut.
+Woher kommen die Meerschweinchen?|aus dem Tierheim|aus dem Zoo;vom Bauernhof;aus dem Wald`,
+  4: `Bienen sind sehr fleißige Tiere. In einem Bienenstock leben im Sommer bis zu 50 000 Bienen. Es gibt nur eine Königin. Sie legt die Eier. Die Arbeiterinnen sammeln Nektar und Pollen von Blüten. Aus dem Nektar machen sie Honig. Beim Sammeln bestäuben die Bienen die Blüten. Nur so können später Äpfel und Kirschen wachsen.
+Wie viele Königinnen gibt es in einem Bienenstock?|eine|zwei;zehn;viele
+Woraus machen Bienen Honig?|aus Nektar|aus Pollen;aus Wasser;aus Blättern
+Warum sind Bienen wichtig für Obst?|Sie bestäuben die Blüten.|Sie fressen Schädlinge.;Sie gießen die Bäume.;Sie machen Obst süß.
+
+Der Rhein ist einer der längsten Flüsse in Deutschland. Er entspringt in den Schweizer Alpen. Dann fließt er durch den Bodensee und weiter nach Norden. Große Städte wie Köln und Düsseldorf liegen am Rhein. In den Niederlanden mündet er in die Nordsee. Auf dem Rhein fahren viele Schiffe mit Waren.
+Wo entspringt der Rhein?|in den Schweizer Alpen|im Schwarzwald;an der Nordsee;in Köln
+In welches Meer mündet der Rhein?|in die Nordsee|in die Ostsee;ins Mittelmeer;ins Schwarze Meer
+Wofür wird der Rhein genutzt?|Schiffe transportieren Waren.|Man fährt dort Ski.;Dort wächst Getreide.;Man baut dort Häuser.
+
+Früher gab es kein elektrisches Licht. Die Menschen benutzten Kerzen und Öllampen. Im Jahr 1879 baute Thomas Edison eine Glühbirne, die lange leuchtete. Heute nutzen wir meist LED-Lampen. Sie brauchen viel weniger Strom als alte Glühbirnen.
+Was benutzten die Menschen früher für Licht?|Kerzen und Öllampen|Taschenlampen;LED-Lampen;Laternen mit Strom
+Wer baute 1879 eine lange leuchtende Glühbirne?|Thomas Edison|Albert Einstein;Isaac Newton;Carl Benz
+Was ist der Vorteil von LED-Lampen?|Sie brauchen weniger Strom.|Sie sind heißer.;Sie leuchten bunter.;Sie sind älter.
+
+Der Maulwurf lebt fast immer unter der Erde. Er gräbt lange Gänge mit seinen großen, schaufelartigen Vorderpfoten. Seine Augen sind sehr klein, denn im Dunkeln braucht er sie kaum. Dafür kann er sehr gut riechen und fühlen. Er frisst vor allem Regenwürmer und Insektenlarven. Die Erdhügel im Garten zeigen, wo ein Maulwurf wohnt.
+Womit gräbt der Maulwurf?|mit den Vorderpfoten|mit der Nase;mit den Zähnen;mit dem Schwanz
+Warum sind seine Augen so klein?|Er braucht sie im Dunkeln kaum.|Er ist noch jung.;Er schläft viel.;Er hat Angst vor Licht.
+Woran erkennt man, dass ein Maulwurf da ist?|an Erdhügeln|an Spuren im Schnee;an Federn;an abgefressenen Blättern`,
+  5: `Lisa wollte unbedingt beim Theaterstück der Schule die Hauptrolle spielen. Doch die Lehrerin gab die Rolle an Marie. Lisa bekam nur eine kleine Rolle als Baum. Zuerst war sie enttäuscht und wollte gar nicht mitmachen. Bei den Proben merkte sie aber, dass Marie vor Aufregung oft ihren Text vergaß. Lisa flüsterte ihr aus ihrem Baumkostüm die Sätze zu. Bei der Aufführung klappte alles und Marie bedankte sich am Ende ganz besonders bei Lisa.
+Warum war Lisa zuerst enttäuscht?|Sie bekam nicht die Hauptrolle.|Sie durfte gar nicht mitspielen.;Ihr Kostüm war kaputt.;Marie war gemein zu ihr.
+Wie half Lisa ihrer Mitschülerin?|Sie flüsterte ihr den Text zu.|Sie spielte ihre Rolle.;Sie übte zu Hause mit ihr.;Sie sagte die Aufführung ab.
+Welche Überschrift passt am besten?|Ein Baum hilft mit|Marie ist krank;Das Theater brennt;Lisa spielt die Hauptrolle
+
+Pinguine leben fast nur auf der Südhalbkugel der Erde. Sie können nicht fliegen, sind aber hervorragende Schwimmer. Ihre Flügel benutzen sie wie Flossen. Kaiserpinguine leben in der Antarktis, wo es oft minus 40 Grad kalt ist. Damit sie nicht erfrieren, stehen sie in großen Gruppen eng zusammen und wechseln sich am warmen Platz in der Mitte ab. Das Männchen brütet das Ei auf seinen Füßen aus, während das Weibchen im Meer Futter sucht.
+Wofür benutzen Pinguine ihre Flügel?|zum Schwimmen|zum Fliegen;zum Graben;zum Brüten
+Wie schützen sich Kaiserpinguine vor der Kälte?|Sie stehen eng in Gruppen zusammen.|Sie bauen Höhlen aus Eis.;Sie fliegen in den Süden.;Sie schlafen im Wasser.
+Wer brütet beim Kaiserpinguin das Ei aus?|das Männchen|das Weibchen;beide abwechselnd;niemand
+Was bedeutet „hervorragend“ im Text?|sehr gut|sehr schlecht;sehr schnell;sehr selten
+
+Jedes Jahr landen Millionen Tonnen Plastik im Meer. Viele Tiere halten Plastiktüten für Quallen und fressen sie. Kleine Plastikteile, das Mikroplastik, gelangen in Fische und damit auch auf unsere Teller. Jeder kann helfen: mit Stoffbeuteln einkaufen, Müll richtig trennen und am Strand nichts liegen lassen.
+Warum fressen manche Tiere Plastiktüten?|Sie halten sie für Quallen.|Plastik schmeckt süß.;Sie haben großen Hunger.;Sie spielen damit.
+Was ist Mikroplastik?|kleine Plastikteile|ein kleines Mikroskop;eine Fischart;eine Art Qualle
+Welcher Tipp steht im Text?|mit Stoffbeuteln einkaufen|weniger Fisch essen;nicht mehr ans Meer fahren;Plastik verbrennen`,
+  6: `Als Jonas die Tür zum Dachboden öffnete, schlug ihm der Geruch von altem Staub entgegen. Zwischen Kisten und vergilbten Zeitungen entdeckte er eine verschlossene Holztruhe. Sein Herz klopfte. Er erinnerte sich an die Geschichten seines Urgroßvaters, der angeblich einmal einen Schatz versteckt hatte. Mit zitternden Händen öffnete er die Truhe – und fand darin nur alte Briefe. Doch beim Lesen merkte er, dass diese Briefe viel wertvoller waren als Gold: Sie erzählten das Leben seines Urgroßvaters.
+Wie fühlte sich Jonas, als er die Truhe fand?|aufgeregt|gelangweilt;wütend;müde
+Was fand Jonas in der Truhe?|alte Briefe|Gold;Spielzeug;Fotos
+Warum waren die Briefe für Jonas wertvoll?|Sie erzählten vom Leben seines Urgroßvaters.|Man konnte sie teuer verkaufen.;Sie waren aus Gold.;Darin stand, wo der Schatz liegt.
+Was bedeutet „vergilbt“?|alt und gelblich geworden|frisch gedruckt;gelb angemalt;nass geworden
+
+Die Erde erwärmt sich. Der Hauptgrund ist, dass Menschen Kohle, Erdöl und Erdgas verbrennen. Dabei entsteht Kohlendioxid, ein Gas, das die Wärme in der Lufthülle festhält – ähnlich wie das Glas eines Gewächshauses. Man spricht deshalb vom Treibhauseffekt. Die Folgen sind schmelzende Gletscher, ein steigender Meeresspiegel und häufigere Unwetter. Erneuerbare Energien wie Sonne, Wind und Wasser können helfen, weniger Kohlendioxid auszustoßen.
+Was ist laut Text der Hauptgrund für die Erwärmung?|das Verbrennen von Kohle, Öl und Gas|die Sonne wird heißer;zu viele Bäume;Vulkanausbrüche
+Womit wird der Treibhauseffekt verglichen?|mit dem Glas eines Gewächshauses|mit einem Kühlschrank;mit einem Regenschirm;mit einer Heizung
+Welche Energiequelle ist erneuerbar?|Wind|Erdöl;Kohle;Erdgas
+Welche Folge wird im Text genannt?|Der Meeresspiegel steigt.|Es gibt mehr Schnee.;Die Erde dreht sich schneller.;Die Tage werden länger.
+
+Der Wanderfalke ist der schnellste Vogel der Welt. Wenn er sich im Sturzflug auf seine Beute stürzt, erreicht er über 300 Kilometer pro Stunde. Vor etwa 50 Jahren war er in Deutschland fast ausgestorben, weil ein Pflanzengift seine Eier dünn und zerbrechlich machte. Nachdem das Gift verboten wurde und Naturschützer seine Brutplätze schützten, erholte sich der Bestand. Heute brüten Wanderfalken sogar auf Kirchtürmen mitten in Großstädten.
+Wie schnell ist der Wanderfalke im Sturzflug?|über 300 km/h|etwa 30 km/h;etwa 100 km/h;über 1000 km/h
+Warum war er fast ausgestorben?|Ein Gift machte seine Eier zerbrechlich.|Er wurde gejagt.;Er fand kein Futter.;Es gab zu viele Städte.
+Was half dem Wanderfalken?|Das Gift wurde verboten und Brutplätze geschützt.|Man fütterte ihn im Winter.;Man brachte ihn in Zoos.;Man baute Kirchtürme für ihn.
+Was ist die Hauptaussage des Textes?|Naturschutz kann bedrohten Tieren helfen.|Falken sind gefährlich.;Städte sind schlecht für Vögel.;Kirchtürme sind sehr hoch.`
+};
+
+/* ---------- Sachunterricht und Erdkunde ---------- */
+const SEASONS = ["Frühling", "Sommer", "Herbst", "Winter"];
+const SEASON_PICS = "⛄|Winter,❄️|Winter,🎄|Winter,🛷|Winter,🌷|Frühling,🐣|Frühling,🌸|Frühling,🐝|Frühling,🏖️|Sommer,🍦|Sommer,🏊|Sommer,🍉|Sommer,🍂|Herbst,🎃|Herbst,🍄|Herbst,🌰|Herbst";
+const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const BODY = "👃|Nase,👂|Ohr,👁️|Auge,👄|Mund,✋|Hand,🦶|Fuß,🦵|Bein,💪|Arm,🦷|Zahn,👅|Zunge";
+const SINNE = `Womit hörst du?|mit den Ohren|mit den Augen;mit der Nase;mit der Zunge
+Womit siehst du?|mit den Augen|mit den Ohren;mit der Haut;mit der Nase
+Womit riechst du?|mit der Nase|mit den Ohren;mit den Augen;mit den Händen
+Womit schmeckst du?|mit der Zunge|mit der Nase;mit den Ohren;mit den Füßen
+Womit fühlst du, ob etwas weich ist?|mit der Haut|mit den Ohren;mit den Augen;mit der Nase
+Wie viele Sinne hat der Mensch?|fünf|drei;zehn;zwei
+Wie viele Finger hast du an einer Hand?|fünf|vier;sechs;zehn
+Wo ist dein Knie?|am Bein|am Arm;am Kopf;am Bauch`;
+const BABIES = "🐄|Kuh|Kalb,🐎|Pferd|Fohlen,🐑|Schaf|Lamm,🐕|Hund|Welpe,🐈|Katze|Kätzchen,🐖|Schwein|Ferkel,🐔|Huhn|Küken,🦌|Reh|Kitz,🐐|Ziege|Zicklein,🐻|Bär|Bärenjunges,🐸|Frosch|Kaulquappe,🦋|Schmetterling|Raupe";
+const VERKEHR = `Bei welcher Ampelfarbe darfst du gehen?|Grün|Rot;Gelb;Blau
+Was bedeutet eine rote Ampel?|stehen bleiben|schnell laufen;gehen;hupen
+Wo gehst du am sichersten über die Straße?|an der Ampel oder am Zebrastreifen|zwischen parkenden Autos;in der Kurve;wo es am schnellsten geht
+Was trägst du beim Radfahren auf dem Kopf?|einen Helm|eine Mütze;einen Hut;nichts
+Bevor du über die Straße gehst, schaust du …|links, rechts, links|nur nach vorne;nach oben;gar nicht
+Auf welcher Straßenseite fahren Autos in Deutschland?|rechts|links;in der Mitte;egal
+Welche Nummer hat die Feuerwehr?|112|110;123;911
+Welche Nummer hat die Polizei?|110|112;911;100
+Was macht dich im Dunkeln für Autofahrer sichtbar?|Reflektoren und helle Kleidung|eine dunkle Jacke;eine Sonnenbrille;ein Regenschirm
+Was bedeutet ein rundes Schild mit rotem Rand und Querbalken: 🚫?|Verbot|Erlaubnis;Gefahr;Spielplatz
+Wo fährst du als Kind (bis 8 Jahre) mit dem Fahrrad?|auf dem Gehweg|auf der Autobahn;auf der Straße in der Mitte;auf den Schienen
+Was muss ein Fahrrad zum Bremsen haben?|zwei Bremsen|eine Hupe;einen Korb;einen Ständer`;
+const TIERGRUPPEN = ["Säugetier", "Vogel", "Fisch", "Insekt", "Reptil", "Amphibie"];
+const TIERE_GR = "🐶|Hund|Säugetier,🐬|Delfin|Säugetier,🐋|Wal|Säugetier,🦇|Fledermaus|Säugetier,🐄|Kuh|Säugetier,🐘|Elefant|Säugetier,🐧|Pinguin|Vogel,🦅|Adler|Vogel,🐓|Huhn|Vogel,🦉|Eule|Vogel,🦈|Hai|Fisch,🐟|Forelle|Fisch,🐠|Clownfisch|Fisch,🐝|Biene|Insekt,🐞|Marienkäfer|Insekt,🦋|Schmetterling|Insekt,🐜|Ameise|Insekt,🐍|Schlange|Reptil,🐢|Schildkröte|Reptil,🐊|Krokodil|Reptil,🦎|Eidechse|Reptil,🐸|Frosch|Amphibie";
+const NATUR3 = `Wie viele Beine hat ein Insekt?|6|4;8;10
+Wie viele Beine hat eine Spinne?|8|6;4;10|Spinnen sind keine Insekten!
+Was trinken Säugetier-Babys?|Milch|Wasser;Saft;Tee
+Womit atmen Fische?|mit Kiemen|mit der Lunge;mit der Nase;gar nicht
+Welches Tier legt Eier?|Huhn|Kuh;Hund;Katze
+Welches Tier hält Winterschlaf?|Igel|Fuchs;Reh;Hase
+Mit welchem Teil nimmt eine Pflanze Wasser auf?|mit der Wurzel|mit der Blüte;mit dem Blatt;mit dem Stängel
+Was braucht eine Pflanze zum Wachsen?|Wasser, Licht und Erde|nur Dunkelheit;nur Zucker;Milch
+Aus der Blüte wird später …|die Frucht|die Wurzel;der Stamm;das Blatt
+Woran erkennt man das Alter eines Baumes?|an den Jahresringen|an der Höhe;an den Blättern;an der Rinde
+Welcher Baum hat Nadeln?|Tanne|Eiche;Buche;Ahorn
+Welche Frucht wächst an der Eiche?|Eichel|Kastanie;Apfel;Zapfen`;
+const WASSER = `Eis ist …|fest|flüssig;gasförmig
+Wasser aus dem Wasserhahn ist …|flüssig|fest;gasförmig
+Wasserdampf ist …|gasförmig|fest;flüssig
+Bei wie viel Grad gefriert Wasser?|0 °C|100 °C;10 °C;50 °C
+Bei wie viel Grad kocht Wasser?|100 °C|0 °C;50 °C;200 °C
+Wenn Wasser verdunstet, wird es zu …|Wasserdampf|Eis;Schnee;Salz
+Was passiert, wenn Wasserdampf abkühlt?|Es bilden sich Wolken und Tropfen.|Es wird zu Feuer.;Es verschwindet.;Es wird zu Sand.
+Wie heißt der Weg des Wassers von Meer zu Wolke zu Regen?|Wasserkreislauf|Wasserfall;Wasserrad;Wasserweg
+Was schwimmt auf dem Wasser?|ein Korken|ein Stein;ein Nagel;ein Schlüssel
+Warum soll man Wasser sparen?|Sauberes Wasser ist wertvoll.|Wasser ist giftig.;Wasser macht dick.;Es gibt zu viel Wasser.
+Was löst sich in Wasser auf?|Zucker|Sand;Steine;Öl
+Woraus besteht eine Wolke?|aus winzigen Wassertröpfchen|aus Watte;aus Rauch;aus Luft allein`;
+const GESUND = `Was ist ein gesundes Pausenbrot?|Vollkornbrot mit Gurke|Schokoriegel;Chips;Gummibärchen
+Was sollst du am meisten trinken?|Wasser|Limonade;Cola;Kakao
+Wie oft am Tag solltest du Zähne putzen?|zweimal|einmal pro Woche;nie;zehnmal
+Wie viele Portionen Obst und Gemüse pro Tag sind gut?|fünf|eine;zwanzig;keine
+Warum ist Bewegung wichtig?|Sie hält den Körper gesund.|Damit man müde wird.;Sie macht dick.;Sie ist verboten.
+Wie viel Schlaf braucht ein Grundschulkind ungefähr?|10 Stunden|4 Stunden;2 Stunden;20 Stunden
+Wann solltest du die Hände waschen?|vor dem Essen und nach dem Klo|nur am Sonntag;nie;nur im Sommer
+Was gehört in die gelbe Tonne oder den gelben Sack?|Joghurtbecher|Bananenschale;Zeitung;Glasflasche
+Wohin gehört eine Bananenschale?|in die Biotonne|in den gelben Sack;in den Glascontainer;in die Papiertonne
+Wohin gehört alte Zeitung?|in die Papiertonne|in die Biotonne;in den gelben Sack;in den Restmüll`;
+const LAENDER_DE = "Baden-Württemberg|Stuttgart,Bayern|München,Berlin|Berlin,Brandenburg|Potsdam,Bremen|Bremen,Hamburg|Hamburg,Hessen|Wiesbaden,Mecklenburg-Vorpommern|Schwerin,Niedersachsen|Hannover,Nordrhein-Westfalen|Düsseldorf,Rheinland-Pfalz|Mainz,Saarland|Saarbrücken,Sachsen|Dresden,Sachsen-Anhalt|Magdeburg,Schleswig-Holstein|Kiel,Thüringen|Erfurt";
+const DEUTSCHLAND = `Wie viele Bundesländer hat Deutschland?|16|10;12;20
+Was ist die Hauptstadt von Deutschland?|Berlin|München;Hamburg;Bonn
+Wie heißt der höchste Berg Deutschlands?|Zugspitze|Brocken;Feldberg;Watzmann
+Welche Meere liegen im Norden Deutschlands?|Nordsee und Ostsee|Mittelmeer;Schwarzes Meer;Atlantik und Pazifik
+Durch welche Stadt fließt der Rhein?|Köln|Berlin;München;Dresden
+Durch welche Stadt fließt die Elbe?|Hamburg|Köln;Frankfurt;Stuttgart
+Durch welche Stadt fließt die Spree?|Berlin|Hamburg;Köln;München
+Durch welche Stadt fließt die Isar?|München|Hamburg;Berlin;Bremen
+Durch welche Stadt fließt der Main?|Frankfurt|Hannover;Kiel;Dresden
+Wie viele Nachbarländer hat Deutschland?|9|5;7;12
+Welches Land ist ein Nachbarland von Deutschland?|Polen|Italien;Spanien;Schweden
+Welches Land ist KEIN Nachbarland von Deutschland?|Italien|Frankreich;Österreich;Dänemark
+Welches ist das größte Bundesland?|Bayern|Bremen;Saarland;Hessen
+Welches ist das kleinste Bundesland?|Bremen|Bayern;Niedersachsen;Sachsen
+Welche Stadt hat die meisten Einwohner?|Berlin|München;Köln;Hamburg
+Wie heißt die größte deutsche Insel?|Rügen|Sylt;Helgoland;Mallorca
+Welches Gebirge liegt im Süden Deutschlands?|die Alpen|der Harz;die Pyrenäen;der Ural
+Welcher Fluss fließt ins Schwarze Meer?|Donau|Rhein;Elbe;Weser`;
+const STROM = `Was zieht ein Magnet an?|eine Büroklammer aus Eisen|einen Holzlöffel;ein Radiergummi;ein Blatt Papier
+Welche Stoffe leiten Strom gut?|Metalle|Holz;Plastik;Gummi
+Ein Magnet hat einen Nordpol und einen …|Südpol|Ostpol;Westpol;Mittelpol
+Was passiert, wenn zwei gleiche Pole zusammenkommen?|Sie stoßen sich ab.|Sie ziehen sich an.;Nichts.;Sie werden heiß.
+Was passiert bei Nordpol und Südpol?|Sie ziehen sich an.|Sie stoßen sich ab.;Sie leuchten.;Nichts.
+Warum darf man nie etwas in die Steckdose stecken?|Strom ist lebensgefährlich.|Die Steckdose geht kaputt.;Es wird laut.;Das kostet Geld.
+Wann leuchtet eine Lampe im Stromkreis?|wenn der Stromkreis geschlossen ist|wenn ein Kabel fehlt;wenn der Schalter aus ist;wenn die Batterie leer ist
+Welcher Gegenstand leitet Strom?|ein Schlüssel|ein Gummiband;ein Holzstab;ein Stück Stoff
+Was ist ein Isolator?|ein Stoff, der keinen Strom leitet|ein Stoff, der Strom gut leitet;eine Batterie;eine Lampe
+Wozu dient eine Kompassnadel?|Sie zeigt nach Norden.|Sie misst Temperatur.;Sie zeigt die Uhrzeit.;Sie misst Strom.
+Woher kommt Strom aus erneuerbarer Energie?|von Wind und Sonne|aus Kohle;aus Erdöl;aus Erdgas
+Wie kannst du Strom sparen?|Licht ausmachen, wenn man rausgeht|alle Geräte anlassen;Kühlschrank offen lassen;Fenster im Winter offen`;
+const KOERPER4 = `Welches Organ pumpt das Blut durch den Körper?|das Herz|die Lunge;der Magen;die Leber
+Womit atmen wir?|mit der Lunge|mit dem Herz;mit dem Magen;mit den Nieren
+Wo wird das Essen zuerst zerkleinert?|im Mund|im Magen;im Darm;in der Lunge
+Welches Organ steuert den ganzen Körper?|das Gehirn|das Herz;die Haut;der Magen
+Wie viele Knochen hat ein Erwachsener etwa?|206|26;1000;56
+Was ist das größte Organ des Menschen?|die Haut|das Herz;die Lunge;das Gehirn
+Wie viele Zähne hat ein Erwachsener (mit Weisheitszähnen)?|32|20;24;40
+Wie viele Milchzähne hat ein Kind?|20|10;32;28
+Was schützt das Gehirn?|der Schädel|die Rippen;das Becken;die Haare
+Was schützen die Rippen?|Herz und Lunge|den Magen allein;das Gehirn;die Füße
+Was verbindet Knochen beweglich miteinander?|Gelenke|Muskeln allein;Haare;Adern
+Was transportiert das Blut?|Sauerstoff und Nährstoffe|Luft in die Knochen;Essen in den Mund;Gedanken`;
+const HIMMEL = `Wo geht die Sonne auf?|im Osten|im Westen;im Norden;im Süden
+Wo geht die Sonne unter?|im Westen|im Osten;im Norden;im Süden
+Wo steht die Sonne bei uns mittags?|im Süden|im Norden;im Osten;im Westen
+Was ist das Gegenteil von Norden?|Süden|Osten;Westen;Nordwesten
+Was ist das Gegenteil von Osten?|Westen|Norden;Süden;Südosten
+Wohin zeigt die Nadel eines Kompasses?|nach Norden|nach Süden;nach Osten;zur Sonne
+Kiel liegt im … von Deutschland.|Norden|Süden;Osten;Westen
+München liegt im … von Deutschland.|Süden|Norden;Osten;Westen
+Köln liegt im … von Deutschland.|Westen|Osten;Norden;Süden
+Dresden liegt im … von Deutschland.|Osten|Westen;Norden;Süden
+Zwischen Norden und Osten liegt …|Nordosten|Südwesten;Nordwesten;Südosten
+Auf Landkarten ist Norden meistens …|oben|unten;links;rechts`;
+const KONTINENTE = ["Europa", "Asien", "Afrika", "Nordamerika", "Südamerika", "Australien", "Antarktis"];
+const KONT_Q = `Wie viele Kontinente gibt es?|7|5;6;9
+Welcher ist der größte Kontinent?|Asien|Afrika;Europa;Australien
+Welcher Kontinent ist fast ganz mit Eis bedeckt?|Antarktis|Europa;Afrika;Asien
+Auf welchem Kontinent liegt Deutschland?|Europa|Asien;Afrika;Nordamerika
+Welcher Ozean ist der größte?|Pazifik|Atlantik;Indischer Ozean;Nordpolarmeer
+Welcher Ozean liegt zwischen Europa und Amerika?|Atlantik|Pazifik;Indischer Ozean;Nordpolarmeer
+Welches Meer liegt zwischen Europa und Afrika?|Mittelmeer|Nordsee;Ostsee;Rotes Meer
+Wie heißt die große Wüste in Nordafrika?|Sahara|Gobi;Kalahari;Atacama
+Wie heißt das große Gebirge in Asien mit dem höchsten Berg?|Himalaya|Alpen;Anden;Rocky Mountains
+Wie heißt das lange Gebirge in Südamerika?|Anden|Alpen;Himalaya;Ural
+Welcher Kontinent ist zugleich ein einziges Land?|Australien|Afrika;Europa;Antarktis
+Wie viel der Erdoberfläche ist ungefähr mit Wasser bedeckt?|etwa zwei Drittel|etwa ein Zehntel;etwa die Hälfte;fast nichts`;
+const KONT_TIERE = "🦘|Känguru|Australien,🐨|Koala|Australien,🐼|Panda|Asien,🐅|Tiger|Asien,🦒|Giraffe|Afrika,🦓|Zebra|Afrika,🦛|Nilpferd|Afrika,🐧|Kaiserpinguin|Antarktis,🦙|Lama|Südamerika,🦬|Bison|Nordamerika";
+/* Flagge|Land|Hauptstadt|Kontinent (- = auf zwei Kontinenten) */
+const LAENDER_EU = "🇩🇪|Deutschland|Berlin|Europa,🇫🇷|Frankreich|Paris|Europa,🇮🇹|Italien|Rom|Europa,🇪🇸|Spanien|Madrid|Europa,🇵🇹|Portugal|Lissabon|Europa,🇬🇧|Großbritannien|London|Europa,🇮🇪|Irland|Dublin|Europa,🇳🇱|Niederlande|Amsterdam|Europa,🇧🇪|Belgien|Brüssel|Europa,🇨🇭|Schweiz|Bern|Europa,🇦🇹|Österreich|Wien|Europa,🇵🇱|Polen|Warschau|Europa,🇨🇿|Tschechien|Prag|Europa,🇩🇰|Dänemark|Kopenhagen|Europa,🇸🇪|Schweden|Stockholm|Europa,🇳🇴|Norwegen|Oslo|Europa,🇫🇮|Finnland|Helsinki|Europa,🇬🇷|Griechenland|Athen|Europa,🇭🇺|Ungarn|Budapest|Europa,🇭🇷|Kroatien|Zagreb|Europa,🇷🇴|Rumänien|Bukarest|Europa,🇧🇬|Bulgarien|Sofia|Europa,🇺🇦|Ukraine|Kiew|Europa,🇸🇰|Slowakei|Bratislava|Europa,🇮🇸|Island|Reykjavik|Europa";
+const LAENDER_WELT = "🇺🇸|USA|Washington|Nordamerika,🇨🇦|Kanada|Ottawa|Nordamerika,🇲🇽|Mexiko|Mexiko-Stadt|Nordamerika,🇧🇷|Brasilien|Brasília|Südamerika,🇦🇷|Argentinien|Buenos Aires|Südamerika,🇵🇪|Peru|Lima|Südamerika,🇨🇱|Chile|Santiago|Südamerika,🇨🇳|China|Peking|Asien,🇯🇵|Japan|Tokio|Asien,🇮🇳|Indien|Neu-Delhi|Asien,🇹🇭|Thailand|Bangkok|Asien,🇵🇭|Philippinen|Manila|Asien,🇰🇷|Südkorea|Seoul|Asien,🇮🇩|Indonesien|Jakarta|Asien,🇻🇳|Vietnam|Hanoi|Asien,🇸🇦|Saudi-Arabien|Riad|Asien,🇷🇺|Russland|Moskau|-,🇹🇷|Türkei|Ankara|-,🇦🇺|Australien|Canberra|Australien,🇳🇿|Neuseeland|Wellington|Australien,🇪🇬|Ägypten|Kairo|Afrika,🇿🇦|Südafrika|Pretoria|Afrika,🇰🇪|Kenia|Nairobi|Afrika,🇳🇬|Nigeria|Abuja|Afrika,🇲🇦|Marokko|Rabat|Afrika";
+const ERDE = `Wie lange braucht die Erde für eine Drehung um sich selbst?|24 Stunden|eine Woche;ein Jahr;eine Stunde
+Wie lange braucht die Erde für eine Runde um die Sonne?|ein Jahr|einen Tag;einen Monat;zehn Jahre
+Warum gibt es Tag und Nacht?|Die Erde dreht sich um sich selbst.|Die Sonne geht aus.;Der Mond verdeckt die Sonne.;Die Erde bleibt stehen.
+Warum gibt es Jahreszeiten?|Die Erdachse ist schräg geneigt.|Die Sonne wird größer und kleiner.;Der Mond schiebt die Erde.;Die Erde dreht sich schneller.
+Der Äquator teilt die Erde in …|Nord- und Südhalbkugel|Ost- und Westhalbkugel;Land und Meer;Tag und Nacht
+Wo ist es auf der Erde am wärmsten?|in der Nähe des Äquators|an den Polen;im Hochgebirge;in Deutschland
+In welcher Klimazone liegt Deutschland?|in der gemäßigten Zone|in den Tropen;in der Polarzone;in der Wüstenzone
+Wenn bei uns Sommer ist, ist in Australien …|Winter|auch Sommer;Frühling;Herbst
+Welcher Planet ist der Sonne am nächsten?|Merkur|Mars;Erde;Jupiter
+Welcher ist der größte Planet?|Jupiter|Erde;Mars;Venus
+Welcher Planet wird „der Rote Planet“ genannt?|Mars|Venus;Saturn;Neptun
+Welcher Planet hat besonders große Ringe?|Saturn|Mars;Merkur;Erde
+Wie lange braucht der Mond ungefähr für eine Runde um die Erde?|etwa einen Monat|einen Tag;ein Jahr;eine Stunde
+Der Nullmeridian (0° Länge) verläuft durch …|Greenwich bei London|Berlin;den Nordpol allein;New York`;
+const KARTE = `Was erklärt die Legende einer Karte?|was Zeichen und Farben bedeuten|wer die Karte gemalt hat;wie alt die Karte ist;wo Norden ist
+Was bedeutet Blau auf einer Landkarte meistens?|Wasser|Wald;Gebirge;Stadt
+Was bedeutet Dunkelbraun auf einer physischen Karte?|Hochgebirge|Meer;Tiefland;Wüste
+Was bedeutet Dunkelgrün auf einer physischen Karte?|Tiefland|Hochgebirge;Meer;Eis
+Was zeigen Höhenlinien, die eng zusammen liegen?|einen steilen Hang|eine flache Wiese;einen See;eine Straße
+Was ist der Maßstab einer Karte?|wie stark die Wirklichkeit verkleinert ist|die Größe des Papiers;die Anzahl der Städte;die Himmelsrichtung
+Was ist ein Globus?|ein Modell der Erde als Kugel|eine flache Karte;ein Kompass;ein Fernrohr
+Was zeigt eine politische Karte?|Staaten und Grenzen|Berge und Täler;Wetter;Tiere`;
+const REKORDE = `Wie heißt der längste Fluss der Welt?|Nil|Rhein;Donau;Themse|Manche messen den Amazonas als länger – meist gilt der Nil.
+Wie heißt der höchste Berg der Welt?|Mount Everest|Zugspitze;Mont Blanc;Kilimandscharo
+Welches ist das flächenmäßig größte Land der Welt?|Russland|China;USA;Kanada
+Wie heißt die größte heiße Wüste der Welt?|Sahara|Gobi;Atacama;Kalahari
+Welches Land hat die meisten Einwohner?|Indien|USA;Russland;Brasilien
+Welcher ist der kleinste Staat der Welt?|Vatikanstadt|Monaco;Luxemburg;Liechtenstein
+Wie heißt der längste Fluss Europas?|Wolga|Rhein;Donau;Elbe
+Wie heißt der höchste Berg der Alpen?|Mont Blanc|Zugspitze;Matterhorn;Großglockner
+Wie heißt der höchste Berg Afrikas?|Kilimandscharo|Mount Everest;Mont Blanc;Atlas
+Wie heißt der größte Regenwald der Erde?|Amazonas-Regenwald|Schwarzwald;Kongo-Regenwald;Bayerischer Wald
+Wie heißt die größte Insel der Welt?|Grönland|Australien;Madagaskar;Rügen
+Wie viele Menschen leben ungefähr auf der Erde?|etwa 8 Milliarden|etwa 8 Millionen;etwa 800 000;etwa 80 Milliarden`;
+
+/* ---------- Formen und Geometrie ---------- */
+const FORM_Q3 = `Wie viele Ecken hat ein Würfel?|8|6;12;4
+Wie viele Kanten hat ein Würfel?|12|8;6;10
+Wie viele Flächen hat ein Würfel?|6|4;8;12
+Welche Form haben die Flächen eines Würfels?|Quadrate|Dreiecke;Kreise;Rechtecke, die nicht quadratisch sind
+Wie viele Flächen hat ein Quader?|6|4;8;12
+Wie viele Ecken hat ein Quader?|8|6;12;4
+Wie viele Flächen hat ein Zylinder?|3|1;2;4
+Was ergeben die Augen auf zwei gegenüberliegenden Seiten eines Spielwürfels zusammen?|7|6;8;12
+Welcher Körper kann rollen?|Kugel|Würfel;Quader;Pyramide
+Welcher Körper hat eine Spitze?|Kegel|Kugel;Zylinder;Würfel
+Wie viele Spiegelachsen hat ein Quadrat?|4|2;1;0
+Wie viele Spiegelachsen hat ein Rechteck (kein Quadrat)?|2|4;1;0
+Wie viele Spiegelachsen hat ein gleichseitiges Dreieck?|3|1;2;0
+Wie viele Spiegelachsen hat ein Kreis?|unendlich viele|4;2;1
+Wie heißt ein Winkel mit genau 90 Grad?|rechter Winkel|spitzer Winkel;stumpfer Winkel;gestreckter Winkel`;
+const FORM_Q6 = `Wie heißt ein Dreieck mit drei gleich langen Seiten?|gleichseitig|gleichschenklig;rechtwinklig;stumpfwinklig
+Wie heißt ein Dreieck mit zwei gleich langen Seiten?|gleichschenklig|gleichseitig;spitzwinklig;rechtwinklig
+Wie heißt ein Dreieck mit einem rechten Winkel?|rechtwinklig|spitzwinklig;stumpfwinklig;gleichseitig
+Wie groß ist die Winkelsumme im Dreieck?|180°|90°;360°;270°
+Wie groß ist die Winkelsumme im Viereck?|360°|180°;90°;400°
+Wie heißt die Strecke vom Mittelpunkt zum Rand eines Kreises?|Radius|Durchmesser;Umfang;Sehne
+Der Durchmesser ist so lang wie …|zwei Radien|ein Radius;drei Radien;der Umfang
+Ungefähr welchen Wert hat die Kreiszahl π?|3,14|2,71;1,41;9,81
+Ein Viereck mit vier rechten Winkeln und vier gleich langen Seiten ist ein …|Quadrat|Rechteck;Trapez;Raute
+Ein Viereck mit zwei Paaren paralleler Seiten heißt …|Parallelogramm|Trapez;Drachenviereck;Dreieck
+Wie viele Grad hat ein Vollwinkel?|360°|180°;90°;100°
+Zwei Geraden, die sich nie schneiden, sind …|parallel|senkrecht;schief;gekreuzt`;
+const ODD = `Apfel, Birne, Banane, Karotte|Karotte|Apfel;Birne;Banane|Karotte ist Gemüse, der Rest ist Obst.
+Hund, Katze, Hamster, Tulpe|Tulpe|Hund;Katze;Hamster|Tulpe ist eine Blume, der Rest sind Tiere.
+Montag, Dienstag, Januar, Freitag|Januar|Montag;Dienstag;Freitag|Januar ist ein Monat.
+rot, blau, grün, rund|rund|rot;blau;grün|rund ist eine Form, keine Farbe.
+Auto, Bus, Zug, Baum|Baum|Auto;Bus;Zug
+Gabel, Messer, Löffel, Kissen|Kissen|Gabel;Messer;Löffel
+laufen, springen, schwimmen, schön|schön|laufen;springen;schwimmen|schön ist ein Adjektiv, der Rest sind Verben.
+Adler, Spatz, Amsel, Forelle|Forelle|Adler;Spatz;Amsel|Die Forelle ist ein Fisch.
+Rhein, Elbe, Donau, Zugspitze|Zugspitze|Rhein;Elbe;Donau|Die Zugspitze ist ein Berg.
+Geige, Gitarre, Trommel, Hammer|Hammer|Geige;Gitarre;Trommel
+Frühling, Sommer, Herbst, Abend|Abend|Frühling;Sommer;Herbst
+Arzt, Lehrerin, Bäcker, Schule|Schule|Arzt;Lehrerin;Bäcker|Die anderen sind Berufe.
+Paris, Rom, Madrid, Italien|Italien|Paris;Rom;Madrid|Italien ist ein Land, der Rest sind Städte.
+glücklich, fröhlich, lustig, traurig|traurig|glücklich;fröhlich;lustig
+Dreieck, Kreis, Quadrat, Würfel|Würfel|Dreieck;Kreis;Quadrat|Der Würfel ist ein Körper, die anderen sind flache Formen.
+flüstern, rufen, schreien, rennen|rennen|flüstern;rufen;schreien`;
+const SPRICH = `Da steppt der Bär.|Dort ist viel los.|Dort tanzt ein Bär.;Dort ist es gefährlich.;Dort ist es langweilig.
+Ich drücke dir die Daumen.|Ich wünsche dir Glück.|Ich tue dir weh.;Ich halte deine Hand.;Ich zähle bis zehn.
+Das ist nicht mein Bier.|Das geht mich nichts an.|Ich trinke kein Bier.;Das gehört mir nicht.;Das schmeckt mir nicht.
+Er hat Tomaten auf den Augen.|Er übersieht etwas.|Er isst gern Tomaten.;Er hat rote Augen.;Er ist müde.
+Sie hat zwei linke Hände.|Sie ist ungeschickt.|Sie ist Linkshänderin.;Sie hat starke Hände.;Sie malt gut.
+Jetzt haben wir den Salat!|Jetzt haben wir ein Problem.|Jetzt gibt es Essen.;Jetzt sind wir fertig.;Jetzt haben wir gewonnen.
+Ich verstehe nur Bahnhof.|Ich verstehe gar nichts.|Ich warte auf den Zug.;Ich mag Züge.;Ich verstehe alles.
+Er macht aus einer Mücke einen Elefanten.|Er übertreibt.|Er kann zaubern.;Er mag Tiere.;Er hat Angst.
+Das ist ein Kinderspiel.|Das ist ganz leicht.|Das ist nur für Kinder.;Das ist verboten.;Das ist sehr schwer.
+Sie ist mit dem linken Fuß aufgestanden.|Sie hat schlechte Laune.|Sie hat sich verletzt.;Sie ist früh aufgestanden.;Sie hat gute Laune.
+Er hat einen Kater.|Ihm geht es nach dem Feiern schlecht.|Er hat eine Katze.;Er ist sehr fröhlich.;Er ist krank vom Essen.
+Das kommt mir spanisch vor.|Das ist mir seltsam.|Das ist auf Spanisch.;Das kenne ich gut.;Das schmeckt lecker.
+Wir sitzen alle in einem Boot.|Wir haben dasselbe Problem.|Wir machen eine Bootsfahrt.;Wir sind auf dem See.;Wir streiten uns.
+Ich habe einen Frosch im Hals.|Ich bin heiser.|Ich habe einen Frosch verschluckt.;Ich habe Hunger.;Ich muss niesen.`;
+
+/* ======================= NEUE FÄCHER (1.21) =======================
+   Wunsch: „Erdkunde und so weiter – alles reinbauen“. Englisch, Lesen, Welt und Natur (Sachunterricht + Erdkunde),
+   Formen (Geometrie), dazu Geld und Zeitspannen beim Rechnen. Englische Wörter im Vorlesetext stehen in [en:…]
+   → say() liest sie mit englischer Stimme. Aufgaben mit englischer Antwort haben alang: "en", Sprech-Aufgaben lang: "en". */
+AREAS.push(
+  { id: "lesen", name: "Lesen", icon: "📚", c: "teal" },
+  { id: "engl", name: "Englisch", icon: "🇬🇧", c: "berry" },
+  { id: "welt", name: "Welt und Natur", icon: "🌍", c: "leaf" },
+  { id: "form", name: "Formen", icon: "📐", c: "indigo" }
+);
+Object.assign(AREA, Object.fromEntries(AREAS.map(a => [a.id, a])));
+const enT = s => `[en:${s}]`;
+V.text = t => `<div class="v-text">${t}</div>`;
+/* mehrere Antworten ohne doppelte Bilder/Wörter */
+function distinctPick(pool, it, n, keys) {
+  const out = [], seen = new Set(keys.map(k => it[k]));
+  for (const x of shuffle(pool)) { if (out.length >= n) break; if (keys.some(k => seen.has(x[k]))) continue; keys.forEach(k => seen.add(x[k])); out.push(x); }
+  return out;
+}
+/* Fragen-Zeilen mit festen Paaren „a|b,c|d“ */
+const pairsOf = s => s.split(",").map(x => x.split("|"));
+
+/* ======================= ENGLISCH ======================= */
+const ENW = EN_WORDS.trim().split(/[\n;]/).map(l => { const [e, en, de, cat, alt] = l.split("|"); return { e, en, de, cat, alt: alt ? list(alt) : [] }; });
+function enTask(it, pool, kind) {
+  const key = "EN:" + it.en;
+  if (kind === "en2de") { const o = distinctPick(pool, it, 3, ["de", "en"]); return C(`Was heißt „${it.en}“?`, it.de, o.map(x => x.de), { vis: V.word(it.en), ot: "word", say: `Was heißt ${enT(it.en)}?`, key, hint: `${it.e} ${it.en} = ${it.de}` }); }
+  if (kind === "de2en") { const o = distinctPick(pool, it, 3, ["en", "de"]); return C("Wie heißt das auf Englisch?", it.en, o.map(x => x.en), { vis: V.emo(it.e, it.de), ot: "word", say: `Wie heißt ${it.de} auf Englisch?`, alang: "en", key, hint: `${it.de} = ${it.en}` }); }
+  if (kind === "hear") { const o = distinctPick(pool, it, 3, ["e", "en"]); return C("Hör zu! Welches Bild passt?", it.e, o.map(x => x.e), { ot: "emoji", say: enT(it.en), autoSay: true, alang: "en", vis: V.big("🔊"), labels: Object.fromEntries([it, ...o].map(x => [x.e, x.en])), key }); }
+  return { type: "speak", lang: "en", alang: "en", q: "Wie heißt das auf Englisch? Sag es laut!", say: `Wie heißt ${it.de} auf Englisch? Sag es laut!`, vis: V.emo(it.e, it.de), a: [it.en, ...it.alt], word: it.en, key, fb: enTask(it, pool, "de2en") };
+}
+function enVocab(cats, kinds, n = 10) {
+  const pool = ENW.filter(x => cats.includes(x.cat));
+  return uniqTasks(n, () => enTask(pick(pool), pool, pick(kinds)));
+}
+/* Englische Fragen-Zeilen: Lücke (___ oder …) → englische Antwort; „Was heißt „x“?“ → deutsche Antwort; sonst je nach mode */
+function enQ(s, n = 10, mode = "toDe") {
+  return sample(qLines(s), n).map(x => {
+    const gap = /___|…/.test(x.q), was = /^Was heißt/.test(x.q);
+    if (gap) {
+      const clean = x.q.replace(/\s*\([^)]*\)\s*$/, "").replace(/___/g, "…");
+      return C(x.q, x.a, x.w, { ot: "word", alang: "en", hint: x.h, say: `Was passt? ${enT(clean)}`, vis: V.text(x.q.replace(/___|…/, '<span class="qbox">?</span>')), q2: true });
+    }
+    if (was) return C(x.q, x.a, x.w, { ot: "word", hint: x.h, say: x.q.replace(/„([^“]+)“/, (m, w) => enT(w)) });
+    if (mode === "toEn") return C(`Wie heißt „${x.q}“ auf Englisch?`, x.a, x.w, { ot: "word", alang: "en", hint: x.h, say: `Wie heißt ${x.q} auf Englisch?` });
+    return C(`Was heißt das?`, x.a, x.w, { ot: "word", hint: x.h, vis: V.text(`„${x.q}“`), say: `Was heißt ${enT(x.q)}?` });
+  }).map(t => { if (t.q2) { t.q = "Was passt in die Lücke?"; delete t.q2; } return t; });
+}
+const ENN = list(EN_NUM), ENTENS = list(EN_TENS);
+const enNum = n => (n <= 20 ? ENN[n] : ENTENS[Math.floor(n / 10) - 2] + (n % 10 ? "-" + ENN[n % 10] : ""));
+function enNumTask(lo, hi) {
+  const n = R(lo, hi), w = nearNums(n, () => R(lo, hi), lo);
+  if (Math.random() < 0.5) return C("Welche Zahl hörst du?", n, w, { ot: "big", say: enT(enNum(n)), autoSay: true, vis: V.big("🔊"), key: "EN#" + n });
+  return C(`Welche Zahl ist „${enNum(n)}“?`, n, w, { ot: "big", say: `Welche Zahl ist ${enT(enNum(n))}?`, vis: V.word(enNum(n)), key: "EN#" + n });
+}
+function enListTask(s, order) { // Wochentage / Monate
+  const L = s.split(",").map(x => x.split("|")), i = R(0, L.length - 1), [en, de] = L[i];
+  const others = sample(L.filter((_, k) => k !== i), 3);
+  const k = R(0, order ? 2 : 1);
+  if (k === 0) return C(`Was heißt „${en}“?`, de, others.map(x => x[1]), { ot: "word", vis: V.word(en), say: `Was heißt ${enT(en)}?`, key: "EN:" + en });
+  if (k === 1) return C(`Wie heißt „${de}“ auf Englisch?`, en, others.map(x => x[0]), { ot: "word", alang: "en", say: `Wie heißt ${de} auf Englisch?`, key: "EN:" + en });
+  const nx = L[(i + 1) % L.length][0];
+  return C(`What comes after ${en}?`, nx, sample(L.filter(x => x[0] !== nx), 3).map(x => x[0]), { ot: "word", alang: "en", say: `Was kommt nach ${enT(en)}?`, hint: `Nach ${de} kommt ${L[(i + 1) % L.length][1]}.` });
+}
+const EC = c => Object.keys(EN_CATS).filter(k => EN_CATS[k][1] <= c);
+U("en_farb", "engl", 1, "🎨", "Farben", () => enVocab(["farb"], ["hear", "en2de", "de2en", "hear"]));
+U("en_tier", "engl", 1, "🐶", "Tiere", () => enVocab(["tier"], ["hear", "en2de", "de2en"]));
+U("en_zahl", "engl", 1, "🔢", "Zahlen 1–10", T10(() => enNumTask(0, 10)));
+U("en_hello", "engl", 1, "👋", "Hallo und Tschüss", () => enQ(EN_Q.hello));
+for (const c of ["essen", "koerper", "familie", "kleid"]) U("en_" + c, "engl", 2, EN_CATS[c][2], EN_CATS[c][0], () => enVocab([c], ["hear", "en2de", "de2en"]));
+U("en_zahl20", "engl", 2, "🔟", "Zahlen bis 20", T10(() => enNumTask(0, 20)));
+U("en_sag2", "engl", 2, "🗣️", "Sag es auf Englisch!", () => enVocab(EC(2), ["speak"]));
+for (const c of ["schule", "haus", "wetter", "verkehr"]) U("en_" + c, "engl", 3, EN_CATS[c][2], EN_CATS[c][0], () => enVocab([c], ["hear", "en2de", "de2en", "speak"]));
+U("en_tage", "engl", 3, "📅", "Wochentage", T10(() => enListTask(EN_DAYS, true)));
+U("en_saetze", "engl", 3, "💬", "Erste Sätze verstehen", () => enQ(EN_Q.saetze));
+U("en_sag3", "engl", 3, "🗣️", "Sag es auf Englisch!", () => enVocab(EC(3), ["speak"]));
+for (const c of ["verb", "gefuehl"]) U("en_" + c, "engl", 4, EN_CATS[c][2], EN_CATS[c][0], () => enVocab([c], ["hear", "en2de", "de2en", "speak"]));
+U("en_monate", "engl", 4, "🗓️", "Monate", T10(() => enListTask(EN_MONTHS, true)));
+U("en_zahl100", "engl", 4, "💯", "Zahlen bis 100", T10(() => enNumTask(20, 99)));
+U("en_fragen", "engl", 4, "❓", "Fragewörter", () => enQ(EN_Q.fragen));
+U("en_plural", "engl", 4, "👯", "Einzahl und Mehrzahl", () => enQ(EN_Q.plural).map(t => ({ ...t, q: "Wie heißt die Mehrzahl?", say: t.say.replace("Was passt?", "Wie heißt die Mehrzahl?") })));
+U("en_be", "engl", 5, "🙋", "am, is, are", () => enQ(EN_Q.be));
+U("en_have", "engl", 5, "🎁", "have oder has?", () => enQ(EN_Q.have));
+U("en_simple", "engl", 5, "⚽", "Simple Present (he plays)", () => enQ(EN_Q.simple));
+U("en_prep", "engl", 5, "📦", "in, on, under …", () => enQ(EN_Q.prep, 10, "toEn"));
+U("en_sag5", "engl", 5, "🗣️", "Wörter-Mix: Sag es!", () => enVocab(EC(6), ["speak", "de2en", "hear"]));
+U("en_past", "engl", 6, "⏪", "Simple Past (gestern)", () => enQ(EN_Q.past));
+U("en_prog", "engl", 6, "🏃", "Present Progressive (-ing)", () => enQ(EN_Q.prog));
+U("en_comp", "engl", 6, "📈", "Steigern (bigger, biggest)", () => enQ(EN_Q.comp));
+U("en_will", "engl", 6, "🔮", "Zukunft (will, going to)", () => enQ(EN_Q.will, 9));
+U("en_dodoes", "engl", 6, "🤔", "Fragen mit do und does", () => enQ(EN_Q.dodoes));
+U("en_sag6", "engl", 6, "🗣️", "Alle Wörter: Sag es!", () => enVocab(EC(6), ["speak", "de2en", "en2de"]));
+
+/* ======================= LESEN ======================= */
+const R1 = READ1.trim().split("\n").map(l => { const [s, a, w] = l.split("|"); return { s, a, w: w.split(",") }; });
+const R1TF = READ1TF.split(";").map(l => l.split("|"));
+const STORIES = {};
+for (const [k, s] of Object.entries(READ)) STORIES[k] = s.trim().split(/\n\s*\n/).map(b => { const [t, ...qs] = b.trim().split("\n"); return { t, q: qs.map(l => { const [q, a, w] = l.split("|"); return { q, a, w: w.split(";") }; }) }; });
+function storyTasks(cls, n = 9) {
+  const out = [];
+  for (const st of shuffle(STORIES[cls])) {
+    for (const x of st.q) out.push(C(x.q, x.a, x.w, { ot: "word", vis: V.text(st.t), say: (cls <= 3 ? "Lies den Text. " : "") + x.q, cls: "story" }));
+    if (out.length >= n) break;
+  }
+  return out.slice(0, Math.max(n, out.length));
+}
+U("le_bild", "lesen", 1, "🖼️", "Satz lesen – Bild finden", T10(() => { const x = pick(R1); return C("Lies den Satz. Welches Bild passt?", x.a, x.w, { vis: V.text(x.s), ot: "emoji", say: "Lies den Satz. Welches Bild passt?", key: "LB:" + x.s }); }));
+U("le_tf", "lesen", 1, "✅", "Stimmt das?", T10(() => { const [s, a] = pick(R1TF); return C("Lies den Satz. Stimmt das?", a === "ja" ? "stimmt" : "stimmt nicht", [a === "ja" ? "stimmt nicht" : "stimmt"], { vis: V.text(s), ot: "word", max: 2, say: "Lies den Satz. Stimmt das?", key: "LT:" + s }); }));
+U("le_satz", "lesen", 2, "📝", "Welcher Satz passt zum Bild?", T10(() => { const x = pick(R1), o = sample(R1.filter(y => y.a !== x.a), 3); return C("Welcher Satz passt zum Bild?", x.s, o.map(y => y.s), { vis: V.emo(x.a), ot: "word", say: "Lies alle Sätze. Welcher Satz passt zum Bild?", key: "LS2:" + x.s }); }));
+for (let k = 2; k <= 6; k++) U("le_text" + k, "lesen", k, ["", "", "🐕", "🏞️", "🐝", "🐧", "🦅"][k], k <= 3 ? "Geschichten lesen" : k === 4 ? "Sachtexte verstehen" : "Texte genau lesen", () => storyTasks(String(k)));
+
+/* ======================= WELT UND NATUR ======================= */
+const SPICS = pairsOf(SEASON_PICS), BODYL = pairsOf(BODY), BAB = BABIES.split(",").map(x => x.split("|")), TGR = TIERE_GR.split(",").map(x => x.split("|"));
+const BL = pairsOf(LAENDER_DE), KT = KONT_TIERE.split(",").map(x => x.split("|"));
+const LEU = LAENDER_EU.split(",").map(x => x.split("|")), LWE = LAENDER_WELT.split(",").map(x => x.split("|"));
+const ringAt = (L, i) => L[(i + L.length) % L.length];
+function orderTask(L, what) { // Wochentage, Monate, Jahreszeiten
+  const i = R(0, L.length - 1), after = Math.random() < 0.6, a = ringAt(L, after ? i + 1 : i - 1);
+  return C(`Welcher ${what} kommt ${after ? "nach" : "vor"} ${L[i]}?`, a, sample(L.filter(x => x !== a && x !== L[i]), 3), { ot: "word", key: `O:${L[i]}${after}` });
+}
+U("sa_jz", "welt", 1, "🍂", "Jahreszeiten", T10(() => { if (Math.random() < 0.6) { const [e, s] = pick(SPICS); return C("Welche Jahreszeit passt?", s, SEASONS.filter(x => x !== s), { vis: V.emo(e), ot: "word", key: "JZ:" + e }); } const t = orderTask(SEASONS, "Jahreszeit"); t.q = t.q.replace("Welcher", "Welche"); return t; }));
+U("sa_tage", "welt", 1, "📅", "Wochentage", T10(() => { const r = Math.random(); if (r < 0.15) return C("Wie viele Tage hat eine Woche?", 7, [5, 6, 10], { ot: "big" }); if (r < 0.25) return C("Welche Tage sind Wochenende?", "Samstag und Sonntag", ["Montag und Dienstag", "Freitag und Montag", "Mittwoch und Sonntag"], { ot: "word" }); return orderTask(WEEKDAYS, "Tag"); }));
+U("sa_koerper", "welt", 1, "👃", "Mein Körper und die Sinne", T10(() => { if (Math.random() < 0.5) { const [e, w] = pick(BODYL); return C("Wie heißt dieser Körperteil?", w, sample(BODYL.filter(x => x[1] !== w), 3).map(x => x[1]), { vis: V.emo(e), ot: "word", key: "KÖ:" + w }); } return qTasks(SINNE, 1)[0]; }));
+U("sa_monate", "welt", 2, "🗓️", "Monate und Jahr", T10(() => { const r = R(0, 3); if (r === 0) return orderTask(MONTHS, "Monat"); if (r === 1) { const i = R(0, 11), d = MONTH_DAYS[i]; return C(`Wie viele Tage hat der ${MONTHS[i]}?`, i === 1 ? "28 (im Schaltjahr 29)" : d, i === 1 ? [30, 31, 27] : [28, 30, 31].filter(x => x !== d).concat([29]), { ot: "word", hint: "Knöchel-Regel: Monate auf dem Knöchel haben 31 Tage.", key: "MT:" + i }); } if (r === 2) { const i = R(0, 11), s = ["Winter", "Winter", "Frühling", "Frühling", "Frühling", "Sommer", "Sommer", "Sommer", "Herbst", "Herbst", "Herbst", "Winter"][i]; return C(`In welcher Jahreszeit liegt der ${MONTHS[i]}?`, s, SEASONS.filter(x => x !== s), { ot: "word", hint: "Der Frühling beginnt im März, der Sommer im Juni, der Herbst im September, der Winter im Dezember." }); } return C("Wie viele Monate hat ein Jahr?", 12, [10, 7, 52], { ot: "big" }); }));
+U("sa_babys", "welt", 2, "🐣", "Tiere und ihre Kinder", T10(() => { const [e, t, b] = pick(BAB); return C(`Wie heißt das Kind vom ${t === "Katze" || t === "Kuh" || t === "Ziege" ? "der " + t : t}?`.replace("vom der", "von der"), b, sample(BAB.filter(x => x[2] !== b), 3).map(x => x[2]), { vis: V.emo(e), ot: "word", key: "TK:" + t }); }));
+U("sa_verkehr", "welt", 2, "🚦", "Sicher im Verkehr", () => qTasks(VERKEHR));
+function compassSvg(k) {
+  const a = k * 45, dirs = ["N", "O", "S", "W"].map((d, i) => `<text x="${60 + 46 * Math.sin(i * Math.PI / 2)}" y="${60 - 46 * Math.cos(i * Math.PI / 2) + 6}">${d}</text>`).join("");
+  return `<svg class="v-compass" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/>${dirs}<g transform="rotate(${a} 60 60)"><polygon points="60,26 66,60 60,65 54,60" class="nd"/></g><circle cx="60" cy="60" r="4" class="pin"/></svg>`;
+}
+const DIR8 = ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"];
+U("sa_himmel", "welt", 3, "🧭", "Himmelsrichtungen", T10(() => { if (Math.random() < 0.5) { const k = R(0, 7); return C("In welche Richtung zeigt der Pfeil?", DIR8[k], sample(DIR8.filter((_, i) => i !== k), 3), { vis: compassSvg(k), ot: "word", hint: "N = Norden, O = Osten, S = Süden, W = Westen", key: "HR:" + k }); } return qTasks(HIMMEL, 1)[0]; }));
+U("sa_tiere", "welt", 3, "🦎", "Tiergruppen und Pflanzen", T10(() => { if (Math.random() < 0.6) { const [e, t, g] = pick(TGR); return C(`Zu welcher Tiergruppe gehört: ${t}?`, g, sample(TIERGRUPPEN.filter(x => x !== g), 3), { vis: V.emo(e, t), ot: "word", key: "TG:" + t, hint: t === "Delfin" || t === "Wal" || t === "Fledermaus" ? `${t}e säugen ihre Jungen mit Milch – also Säugetiere!` : undefined }); } return qTasks(NATUR3, 1)[0]; }));
+U("sa_wasser", "welt", 3, "💧", "Wasser und Wetter", () => qTasks(WASSER));
+U("sa_gesund", "welt", 3, "🥦", "Gesund leben und Müll trennen", () => qTasks(GESUND));
+U("sa_bl", "welt", 4, "🏛️", "Bundesländer und Hauptstädte", T10(() => { const i = R(0, BL.length - 1), [l, h] = BL[i], o = sample(BL.filter((_, k) => k !== i), 3); return Math.random() < 0.6 || l === h ? C(`Was ist die Hauptstadt von ${l}?`, h, o.map(x => x[1]), { ot: "word", key: "BL:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[0]), { ot: "word", key: "BL:" + l }); }));
+U("sa_de", "welt", 4, "🇩🇪", "Deutschland: Flüsse, Berge, Nachbarn", () => qTasks(DEUTSCHLAND));
+U("sa_strom", "welt", 4, "🧲", "Strom und Magnete", () => qTasks(STROM));
+U("sa_koerper4", "welt", 4, "🫀", "Unser Körper", () => qTasks(KOERPER4));
+U("sa_kont", "welt", 5, "🌎", "Kontinente und Ozeane", T10(() => { const r = R(0, 2); if (r === 0) return qTasks(KONT_Q, 1)[0]; if (r === 1) { const [e, t, k] = pick(KT); return C(`Auf welchem Kontinent lebt das Tier in freier Natur? (${t})`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(e, t), ot: "word", key: "KT:" + t }); } const [f, l, , k] = pick(LWE.filter(x => x[3] !== "-")); return C(`Auf welchem Kontinent liegt ${l}?`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(f), ot: "word", key: "KL:" + l }); }));
+U("sa_europa", "welt", 5, "🇪🇺", "Europa: Länder und Hauptstädte", T10(() => { const i = R(0, LEU.length - 1), [f, l, h] = LEU[i], o = sample(LEU.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${l}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "EU:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[1]), { ot: "word", key: "EU:" + l }); }));
+U("sa_flagge", "welt", 5, "🏳️", "Flaggen erkennen", T10(() => { const L = Math.random() < 0.7 ? LEU : LWE, i = R(0, L.length - 1), [f, l] = L[i]; return C("Zu welchem Land gehört diese Flagge?", l, sample(L.filter((_, k) => k !== i), 3).map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "FL:" + l }); }));
+U("sa_welt", "welt", 6, "🗺️", "Länder der Welt", T10(() => { const i = R(0, LWE.length - 1), [f, l, h] = LWE[i], o = sample(LWE.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${l}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "WL:" + l }) : C("Zu welchem Land gehört diese Flagge?", l, o.map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "WF:" + l }); }));
+U("sa_erde", "welt", 6, "🪐", "Erde, Klima und Planeten", () => qTasks(ERDE));
+const SCALES = [[25000, 250, "m"], [50000, 500, "m"], [100000, 1, "km"], [1000000, 10, "km"]];
+U("sa_karte", "welt", 6, "🗺️", "Karten lesen und Maßstab", T10(() => { if (Math.random() < 0.5) return qTasks(KARTE, 1)[0]; const [s, v, u] = pick(SCALES), cm = R(2, 9); return N(`Maßstab 1 : ${fmtN(s)}. Auf der Karte sind es ${cm} cm. Wie viele ${u === "m" ? "Meter" : "Kilometer"} sind das in echt?`, cm * v, { hint: `1 cm auf der Karte = ${fmtN(v)} ${u} in echt.`, say: `Maßstab 1 zu ${s}. Auf der Karte sind es ${cm} Zentimeter. Wie viele ${u === "m" ? "Meter" : "Kilometer"} sind das in echt?` }); }));
+U("sa_rekord", "welt", 6, "🏔️", "Welt-Rekorde", () => qTasks(REKORDE));
+
+/* ======================= FORMEN UND GEOMETRIE ======================= */
+const SHAPE_COL = ["#ff7a6b", "#3a9cff", "#1fbf9f", "#ffbf1f", "#9a78ff", "#ff64ab"];
+const regPoly = (n, r = 40, rot = -90) => [...Array(n)].map((_, i) => { const a = ((rot + (360 / n) * i) * Math.PI) / 180; return `${(60 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
+function shapeSvg(kind) {
+  const c = pick(SHAPE_COL);
+  const g = { Kreis: `<circle cx="60" cy="50" r="40"/>`, Dreieck: pick([`<polygon points="60,8 104,90 16,90"/>`, `<polygon points="20,90 100,90 30,14"/>`, `<polygon points="14,20 106,30 50,92"/>`]),
+    Quadrat: `<rect x="22" y="12" width="76" height="76" rx="2"/>`, Rechteck: pick([`<rect x="8" y="22" width="104" height="56" rx="2"/>`, `<rect x="34" y="6" width="52" height="88" rx="2"/>`]),
+    Fünfeck: `<polygon points="${regPoly(5)}"/>`, Sechseck: `<polygon points="${regPoly(6, 42, 0)}"/>`, Achteck: `<polygon points="${regPoly(8, 42, 22.5)}"/>` }[kind];
+  return `<svg class="v-shape" viewBox="0 0 120 100" style="--sc:${c}">${g}</svg>`;
+}
+const CORNERS = { Kreis: 0, Dreieck: 3, Quadrat: 4, Rechteck: 4, Fünfeck: 5, Sechseck: 6, Achteck: 8 };
+function solidSvg(kind) {
+  const s = {
+    Würfel: `<polygon points="20,40 70,40 70,90 20,90" class="f1"/><polygon points="20,40 45,18 95,18 70,40" class="f2"/><polygon points="70,40 95,18 95,68 70,90" class="f3"/>`,
+    Quader: `<polygon points="10,48 80,48 80,88 10,88" class="f1"/><polygon points="10,48 32,30 102,30 80,48" class="f2"/><polygon points="80,48 102,30 102,70 80,88" class="f3"/>`,
+    Kugel: `<circle cx="60" cy="52" r="40" class="f1"/><ellipse cx="60" cy="52" rx="40" ry="11" class="ln"/><ellipse cx="46" cy="36" rx="9" ry="6" class="hl"/>`,
+    Zylinder: `<path d="M28,22 L28,82 A32,10 0 0 0 92,82 L92,22" class="f1"/><ellipse cx="60" cy="22" rx="32" ry="10" class="f2"/>`,
+    Kegel: `<path d="M60,8 L92,82 A32,10 0 0 1 28,82 Z" class="f1"/><path d="M28,82 A32,10 0 0 1 92,82" class="ln dash"/>`,
+    Pyramide: `<polygon points="60,8 20,80 70,92" class="f1"/><polygon points="60,8 70,92 102,74" class="f3"/><path d="M20,80 L52,64 L102,74 M52,64 L60,8" class="ln dash"/>`
+  }[kind];
+  return `<svg class="v-solid" viewBox="0 0 120 100" style="--sc:${pick(SHAPE_COL)}">${s}</svg>`;
+}
+const SOLID_OBJ = "⚽|Ball|Kugel,🎲|Spielwürfel|Würfel,📦|Paket|Quader,🥫|Dose|Zylinder,🍦|Eistüte|Kegel,🌍|Globus|Kugel,🧱|Ziegelstein|Quader,🕯️|Kerze|Zylinder";
+const SOLIDS = ["Würfel", "Quader", "Kugel", "Zylinder", "Kegel", "Pyramide"];
+function patternTask() {
+  const sets = [["🔴", "🔵", "🟡", "🟢"], ["🍎", "🍌", "🍇", "🍓"], ["⭐", "🌙", "☀️", "☁️"], ["🐶", "🐱", "🐭", "🐰"], ["🔺", "🟦", "🟣", "🔶"]];
+  const S = shuffle(pick(sets)), pat = pick([[0, 1], [0, 1, 1], [0, 0, 1], [0, 1, 2], [0, 0, 1, 1]]).map(i => S[i]);
+  const len = pat.length * 2 + R(0, pat.length - 1), seq = [...Array(len)].map((_, i) => pat[i % pat.length]), nx = pat[len % pat.length];
+  return C("Was kommt als Nächstes?", nx, S.filter(x => x !== nx), { vis: V.big(`<span class="v-pat">${seq.join("")}<span class="qbox">?</span></span>`), ot: "emoji", say: "Schau dir das Muster an. Was kommt als Nächstes?" });
+}
+const SYM_YES = "AHIMOTUVWXY", SYM_NO = "BCDEFGJKLNPQRSZ";
+function gridSvg(cells, W, H, extra = "") {
+  let g = "";
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g += `<rect x="${x * 16}" y="${y * 16}" width="16" height="16" class="${cells.has(x + "," + y) ? "on" : ""}"/>`;
+  return `<svg class="v-grid" viewBox="-2 -2 ${W * 16 + 4} ${H * 16 + 4}">${g}${extra}</svg>`;
+}
+function symTask() {
+  if (Math.random() < 0.5) { const y = pick([...SYM_YES]); return C("Welcher Buchstabe ist spiegelgleich (senkrechte Achse in der Mitte)?", y, sample([...SYM_NO], 3), { ot: "big", hint: `${y} sieht links und rechts gleich aus.` }); }
+  const W = 6, H = 5, cells = new Set();
+  for (let y = 0; y < H; y++) for (let x = 0; x < 3; x++) if (Math.random() < 0.45) { cells.add(x + "," + y); cells.add(5 - x + "," + y); }
+  if (cells.size < 4) { cells.add("2,2"); cells.add("3,2"); cells.add("1,1"); cells.add("4,1"); }
+  const sym = Math.random() < 0.5;
+  if (!sym) { const x = R(3, 5), y = R(0, H - 1), k = x + "," + y; cells.has(k) ? cells.delete(k) : cells.add(k); }
+  return C("Ist das Muster symmetrisch (links und rechts spiegelgleich)?", sym ? "ja" : "nein", [sym ? "nein" : "ja"], { vis: gridSvg(cells, W, H, `<line x1="48" y1="-2" x2="48" y2="${H * 16 + 2}" class="axis"/>`), ot: "word", max: 2, hint: "Klapp in Gedanken an der gestrichelten Linie: Liegt alles aufeinander?" });
+}
+function polyomino(n, W = 7, H = 5) {
+  const cells = new Set(["3,2"]);
+  while (cells.size < n) { const [x, y] = pick([...cells]).split(",").map(Number), [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H) cells.add(nx + "," + ny); }
+  return cells;
+}
+function angleSvg(a) {
+  const r = 58, x2 = 70 + r * Math.cos((-a * Math.PI) / 180), y2 = 82 + r * Math.sin((-a * Math.PI) / 180), ar = 18, ax = 70 + ar * Math.cos((-a * Math.PI) / 180), ay = 82 + ar * Math.sin((-a * Math.PI) / 180);
+  const arc = a === 90 ? `<path d="M82,82 L82,70 L70,70" class="arc"/>` : `<path d="M${70 + ar},82 A${ar},${ar} 0 ${a > 180 ? 1 : 0} 0 ${ax.toFixed(1)},${ay.toFixed(1)}" class="arc"/>`;
+  return `<svg class="v-angle" viewBox="0 0 140 96"><line x1="70" y1="82" x2="${70 + r}" y2="82"/><line x1="70" y1="82" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>${arc}<circle cx="70" cy="82" r="3"/></svg>`;
+}
+const ANGLE_T = a => (a < 90 ? "spitzer Winkel" : a === 90 ? "rechter Winkel" : a < 180 ? "stumpfer Winkel" : "gestreckter Winkel");
+function coordSvg(px, py) {
+  let g = "";
+  for (let i = 0; i <= 6; i++) g += `<line x1="${14 + i * 16}" y1="6" x2="${14 + i * 16}" y2="102" class="gl"/><line x1="14" y1="${102 - i * 16}" x2="110" y2="${102 - i * 16}" class="gl"/><text x="${14 + i * 16}" y="114">${i}</text>${i ? `<text x="6" y="${106 - i * 16}">${i}</text>` : ""}`;
+  return `<svg class="v-coord" viewBox="0 0 118 118">${g}<line x1="14" y1="102" x2="112" y2="102" class="ax"/><line x1="14" y1="102" x2="14" y2="4" class="ax"/><circle cx="${14 + px * 16}" cy="${102 - py * 16}" r="5" class="pt"/></svg>`;
+}
+U("fo_form", "form", 1, "🔺", "Formen erkennen", T10(() => { const k = pick(["Kreis", "Dreieck", "Quadrat", "Rechteck"]); return C("Welche Form ist das?", k, ["Kreis", "Dreieck", "Quadrat", "Rechteck"].filter(x => x !== k), { vis: shapeSvg(k), ot: "word", key: "FO:" + k + R(0, 99) }); }));
+U("fo_ecken", "form", 1, "📍", "Ecken zählen", T10(() => { const k = pick(["Kreis", "Dreieck", "Quadrat", "Rechteck", "Fünfeck", "Sechseck"]), n = CORNERS[k]; return C("Wie viele Ecken hat diese Form?", n, [0, 3, 4, 5, 6].filter(x => x !== n), { vis: shapeSvg(k), ot: "big", hint: `Ein ${k} hat ${n} Ecken.` }); }));
+U("fo_muster", "form", 1, "🔁", "Muster weitermachen", T10(patternTask));
+U("fo_koerper", "form", 2, "🧊", "Körper: Würfel, Kugel …", T10(() => { if (Math.random() < 0.6) { const k = pick(SOLIDS); return C("Wie heißt dieser Körper?", k, sample(SOLIDS.filter(x => x !== k), 3), { vis: solidSvg(k), ot: "word", key: "KO:" + k + R(0, 9) }); } const [e, o, k] = pick(SOLID_OBJ.split(",")).split("|"); return C(`Welche Form hat: ${o}?`, k, sample(SOLIDS.filter(x => x !== k), 3), { vis: V.emo(e), ot: "word", key: "KOO:" + o }); }));
+U("fo_sym", "form", 2, "🦋", "Symmetrie (spiegeln)", T10(symTask));
+U("fo_form2", "form", 2, "🛑", "Vielecke", T10(() => { const k = pick(["Dreieck", "Quadrat", "Fünfeck", "Sechseck", "Achteck", "Rechteck"]); return Math.random() < 0.5 ? C("Welche Form ist das?", k, sample(["Dreieck", "Quadrat", "Fünfeck", "Sechseck", "Achteck", "Rechteck"].filter(x => x !== k), 3), { vis: shapeSvg(k), ot: "word" }) : C("Wie viele Ecken hat diese Form?", CORNERS[k], [3, 4, 5, 6, 8].filter(x => x !== CORNERS[k]), { vis: shapeSvg(k), ot: "big" }); }));
+U("fo_wq", "form", 3, "🎲", "Würfel, Quader und Spiegelachsen", () => qTasks(FORM_Q3));
+U("fo_umfang", "form", 3, "📏", "Umfang von Rechtecken", T10(() => { const a = R(2, 12), b = Math.random() < 0.3 ? a : R(2, 12); return N(`Wie lang ist der Umfang (in cm)?`, 2 * (a + b), { vis: V.rect(a, b), hint: `Alle vier Seiten zusammenzählen: ${a} + ${b} + ${a} + ${b}`, say: `Das Rechteck ist ${a} Zentimeter lang und ${b} Zentimeter breit. Wie lang ist der Umfang?` }); }));
+U("fo_kaest", "form", 3, "🟩", "Flächen mit Kästchen", T10(() => { const n = R(4, 13); return N("Wie viele Kästchen ist die Fläche groß?", n, { vis: gridSvg(polyomino(n), 7, 5), say: "Zähle die bunten Kästchen. Wie groß ist die Fläche?" }); }));
+U("fo_winkel", "form", 4, "📐", "Winkelarten", T10(() => { const a = pick([20, 30, 45, 60, 75, 90, 90, 110, 120, 135, 150, 165, 180]), t = ANGLE_T(a); return C("Was für ein Winkel ist das?", t, ["spitzer Winkel", "rechter Winkel", "stumpfer Winkel", "gestreckter Winkel"].filter(x => x !== t), { vis: angleSvg(a), ot: "word", hint: "spitz: kleiner als 90°, recht: genau 90°, stumpf: zwischen 90° und 180°, gestreckt: 180°" }); }));
+U("fo_mass", "form", 4, "🗺️", "Maßstab", T10(() => { const [s, v, u] = pick([[100, 1, "m"], [1000, 10, "m"], [10, 10, "cm"], [50, 50, "cm"]]), cm = R(2, 9); return N(`Maßstab 1 : ${fmtN(s)}. Auf dem Plan sind es ${cm} cm. Wie viele ${u === "m" ? "Meter" : "Zentimeter"} sind es in echt?`, cm * v, { hint: `1 cm auf dem Plan = ${v} ${u} in echt.`, say: `Maßstab 1 zu ${s}. Auf dem Plan sind es ${cm} Zentimeter. Wie viele ${u === "m" ? "Meter" : "Zentimeter"} sind es in echt?` }); }));
+U("fo_flaeche", "form", 4, "⬛", "Fläche von Rechtecken", T10(() => { const a = R(2, 12), b = R(2, 10); return N("Wie groß ist die Fläche (in cm²)?", a * b, { vis: V.rect(a, b), hint: `Länge mal Breite: ${a} · ${b}`, say: `Das Rechteck ist ${a} Zentimeter lang und ${b} Zentimeter breit. Wie groß ist die Fläche in Quadratzentimetern?` }); }));
+U("fo_grad", "form", 5, "🎯", "Winkel schätzen", T10(() => { const a = pick([30, 45, 60, 90, 120, 135, 150]), o = sample([30, 45, 60, 90, 120, 135, 150, 180].filter(x => Math.abs(x - a) >= 30), 3); return C("Wie groß ist der Winkel ungefähr?", a + "°", o.map(x => x + "°"), { vis: angleSvg(a), ot: "big", say: "Wie groß ist der Winkel ungefähr? Ein rechter Winkel hat 90 Grad.", hint: "Ein rechter Winkel hat 90°, ein halber rechter 45°." }); }));
+U("fo_koord", "form", 5, "📍", "Koordinaten", T10(() => { const x = R(0, 6), y = R(0, 6), f = (a, b) => `(${a}|${b})`, o = new Set(); if (x !== y) o.add(f(y, x)); while (o.size < 3) { const c = f(Math.max(0, Math.min(6, x + R(-1, 1))), Math.max(0, Math.min(6, y + R(-1, 1)))); if (c !== f(x, y)) o.add(c); } return C("Welche Koordinaten hat der Punkt?", f(x, y), [...o], { vis: coordSvg(x, y), ot: "big", say: "Welche Koordinaten hat der rote Punkt? Erst nach rechts, dann nach oben.", hint: "Erst die x-Achse (nach rechts), dann die y-Achse (nach oben)." }); }));
+U("fo_vol", "form", 5, "🧊", "Volumen von Quadern", T10(() => { const l = R(2, 9), b = R(2, 6), h = R(2, 6); return N(`Ein Quader ist ${l} cm lang, ${b} cm breit und ${h} cm hoch. Wie groß ist das Volumen (in cm³)?`, l * b * h, { vis: solidSvg("Quader"), hint: `Volumen = Länge · Breite · Höhe = ${l} · ${b} · ${h}`, say: `Ein Quader ist ${l} Zentimeter lang, ${b} Zentimeter breit und ${h} Zentimeter hoch. Wie groß ist das Volumen in Kubikzentimetern?` }); }));
+U("fo_kreis", "form", 6, "⭕", "Kreis: Radius, Durchmesser, Umfang", T10(() => { const r = R(2, 12), k = R(0, 3); if (k === 0) return N(`Der Radius ist ${r} cm. Wie lang ist der Durchmesser (in cm)?`, 2 * r, { hint: "Durchmesser = 2 · Radius" }); if (k === 1) return N(`Der Durchmesser ist ${2 * r} cm. Wie lang ist der Radius (in cm)?`, r, { hint: "Radius = Durchmesser : 2" }); if (k === 2) { const d = pick([1, 2, 5, 10, 20, 100]), u = Math.round(d * 3.14 * 100) / 100; return C(`Der Durchmesser ist ${d} cm. Wie lang ist der Umfang ungefähr?`, fmtN(u) + " cm", [fmtN(d * 2) + " cm", fmtN(d * 4) + " cm", fmtN(Math.round(d * 1.57 * 100) / 100) + " cm"], { ot: "word", hint: "Umfang = π · Durchmesser ≈ 3,14 · d" }); } return qTasks(FORM_Q6, 1)[0]; }));
+U("fo_dreieck", "form", 6, "🔺", "Dreiecke und Winkelsumme", T10(() => { if (Math.random() < 0.5) return qTasks(FORM_Q6, 1)[0]; const a = R(20, 100), b = R(20, 150 - a); return N(`Ein Dreieck hat die Winkel ${a}° und ${b}°. Wie groß ist der dritte Winkel (in Grad)?`, 180 - a - b, { hint: "Im Dreieck sind alle Winkel zusammen 180°.", say: `Ein Dreieck hat die Winkel ${a} Grad und ${b} Grad. Wie groß ist der dritte Winkel?` }); }));
+U("fo_wuerfel", "form", 6, "🎲", "Würfel: Volumen und Oberfläche", T10(() => { const a = R(2, 10); return Math.random() < 0.5 ? N(`Ein Würfel hat die Kantenlänge ${a} cm. Wie groß ist das Volumen (in cm³)?`, a ** 3, { vis: solidSvg("Würfel"), hint: `V = a · a · a = ${a} · ${a} · ${a}`, say: `Ein Würfel hat die Kantenlänge ${a} Zentimeter. Wie groß ist das Volumen in Kubikzentimetern?` }) : N(`Ein Würfel hat die Kantenlänge ${a} cm. Wie groß ist die Oberfläche (in cm²)?`, 6 * a * a, { vis: solidSvg("Würfel"), hint: `6 Quadrate: 6 · ${a} · ${a}`, say: `Ein Würfel hat die Kantenlänge ${a} Zentimeter. Wie groß ist die Oberfläche in Quadratzentimetern?` }); }));
+
+/* ======================= RECHNEN: GELD UND ZEIT ======================= */
+const MONEY = { 1: ["c1", "1 ct"], 2: ["c1", "2 ct"], 5: ["c1", "5 ct"], 10: ["c2", "10 ct"], 20: ["c2", "20 ct"], 50: ["c2", "50 ct"], 100: ["c3", "1 €"], 200: ["c3", "2 €"], 500: ["b5", "5 €"], 1000: ["b10", "10 €"], 2000: ["b20", "20 €"], 5000: ["b50", "50 €"] };
+const moneyHtml = vals => `<div class="v-money">${vals.sort((a, b) => b - a).map(v => { const [c, t] = MONEY[v]; return `<span class="${c[0] === "b" ? "bill" : "coin"} ${c}">${t}</span>`; }).join("")}</div>`;
+const euro = ct => (ct % 100 ? fmtN(ct / 100).replace(/,(\d)$/, ",$10") : String(ct / 100)) + " €";
+
+function moneySum(choices, max, cnt) { const v = []; let s = 0; for (let k = 0; k < cnt; k++) { const c = pick(choices.filter(x => s + x <= max)); if (!c) break; v.push(c); s += c; } return [v, s]; }
+U("rg_geld1", "rech", 1, "💶", "Geld zählen (Euro)", T10(() => { const [v, s] = moneySum([100, 200, 500, 1000], 2000, R(2, 4)); return N("Wie viel Euro sind das?", s / 100, { vis: moneyHtml(v), say: "Zähle das Geld. Wie viel Euro sind das?" }); }));
+U("rg_geld2", "rech", 2, "🪙", "Euro und Cent", T10(() => { const k = R(0, 2); if (k === 0) { const [v, s] = moneySum([1, 2, 5, 10, 20, 50], 100, R(2, 5)); return N("Wie viel Cent sind das?", s, { vis: moneyHtml(v), say: "Zähle die Münzen. Wie viel Cent sind das?" }); } if (k === 1) { const e = R(1, 9); return N(`Wie viel Cent sind ${e} €?`, e * 100, { hint: "1 € = 100 ct", say: `Wie viel Cent sind ${e} Euro?` }); } const [v, s] = moneySum([10, 20, 50, 100, 200, 500], 1500, R(3, 5)); return C("Wie viel Geld ist das?", euro(s), nearNums(s, () => s + pick([-100, -50, -20, -10, 10, 20, 50, 100]), 10).map(euro), { vis: moneyHtml(v), ot: "word", say: "Zähle das Geld. Wie viel ist das?" }); }));
+const hm = m => `${Math.floor(m / 60) % 24}:${pad2(m % 60)} Uhr`, hmSay = m => `${Math.floor(m / 60) % 24} Uhr${m % 60 ? " " + (m % 60) : ""}`;
+U("rg_zeit3", "rech", 3, "⏱️", "Zeitspannen (Minuten)", T10(() => { const k = R(0, 3); if (k === 0) return C("Wie viele Minuten hat eine Stunde?", 60, [100, 30, 24], { ot: "big" }); const s = R(7 * 12, 17 * 12) * 5, d = R(2, 18) * 5; return k === 1 ? N(`Von ${hm(s)} bis ${hm(s + d)}. Wie viele Minuten sind das?`, d, { say: `Von ${hmSay(s)} bis ${hmSay(s + d)}. Wie viele Minuten sind das?`, hint: "Zähle erst bis zur vollen Stunde, dann weiter." }) : C(`Es ist ${hm(s)}. Wie spät ist es in ${d} Minuten?`, hm(s + d), nearNums(s + d, () => s + d + pick([-10, -5, 5, 10, 60, -60])).map(hm), { ot: "word", say: `Es ist ${hmSay(s)}. Wie spät ist es in ${d} Minuten?` }); }));
+U("rg_zeit4", "rech", 4, "🎬", "Zeit: Stunden und Minuten", T10(() => { const k = R(0, 3); if (k === 0) { const h = R(1, 4), m = R(1, 11) * 5; return N(`${h} h ${m} min = ? min`, h * 60 + m, { hint: "1 h = 60 min", say: `${h} Stunden und ${m} Minuten sind wie viele Minuten?` }); } if (k === 1) { const t = R(7, 30) * 10; return C(`${t} min sind …`, `${Math.floor(t / 60)} h ${t % 60} min`, nearNums(t, () => t + pick([-60, -30, -10, 10, 30, 60]), 60).map(x => `${Math.floor(x / 60)} h ${x % 60} min`), { ot: "word", say: `${t} Minuten sind wie viele Stunden und Minuten?` }); } if (k === 2) { const s = R(14 * 12, 19 * 12) * 5, d = R(13, 30) * 5; return C(`Ein Film beginnt um ${hm(s)} und dauert ${Math.floor(d / 60)} h ${d % 60} min. Wann ist er zu Ende?`, hm(s + d), nearNums(s + d, () => s + d + pick([-15, -10, 10, 15, 60, -60])).map(hm), { ot: "word", say: `Ein Film beginnt um ${hmSay(s)} und dauert ${Math.floor(d / 60)} Stunde und ${d % 60} Minuten. Wann ist er zu Ende?` }); } return qTasks(`Wie viele Sekunden hat eine Minute?|60|100;24;30
+Wie viele Stunden hat ein Tag?|24|12;60;100
+Wie viele Tage hat ein Jahr (kein Schaltjahr)?|365|360;300;400
+Wie viele Tage hat ein Schaltjahr?|366|365;360;400
+Wie viele Wochen hat ein Jahr ungefähr?|52|12;100;30
+Wie viele Minuten sind eine Viertelstunde?|15|25;10;45`, 1)[0]; }));
+UNITS.forEach(u => { UNIT[u.id] = u; });
+/* Lesen 1.21 (Zusatz): Sätze ordnen, Wort passt nicht, Redewendungen */
+const ORD_S = [...STORIES[2], ...STORIES[3]].flatMap(s => s.t.split(/(?<=[.!?])\s+/)).filter(x => { const n = x.split(" ").length; return n >= 4 && n <= 8 && !/[„“:]/.test(x); });
+U("le_ordnen", "lesen", 3, "🧩", "Wörter zu einem Satz ordnen", T10(() => {
+  const s = pick(ORD_S), w = s.replace(/[.!?]$/, "").split(" "), end = s.slice(-1);
+  const wrong = new Set();
+  for (let k = 0; wrong.size < 3 && k < 40; k++) { const p = shuffle(w).join(" "); if (p !== w.join(" ")) wrong.add(p + end); }
+  return C("Welcher Satz ist richtig geordnet?", s, [...wrong], { vis: `<div class="v-chips">${shuffle(w).map(x => `<span>${x}</span>`).join("")}</div>`, ot: "word", say: "Bring die Wörter in die richtige Reihenfolge. Welcher Satz ist richtig?", key: "OR:" + s });
+}));
+U("le_odd", "lesen", 4, "🕵️", "Welches Wort passt nicht?", () => sample(qLines(ODD), 10).map(x => C("Welches Wort passt nicht dazu?", x.a, x.w, { vis: V.text(x.q), ot: "word", hint: x.h })));
+U("le_sprich", "lesen", 5, "💡", "Redewendungen verstehen", () => sample(qLines(SPRICH), 10).map(x => C("Was bedeutet das?", x.a, x.w, { vis: V.text(`„${x.q}“`), ot: "word", say: `Was bedeutet: ${x.q}` })));
+U("le_sprich6", "lesen", 6, "🎭", "Noch mehr Redewendungen", () => sample(qLines(SPRICH), 10).map(x => C("Was bedeutet das?", x.a, x.w, { vis: V.text(`„${x.q}“`), ot: "word", say: `Was bedeutet: ${x.q}` })));
+UNITS.forEach(u => { UNIT[u.id] = u; });
 
 /* ======================= AUSMALBILDER =======================
    Eigene, einfache Strichzeichnungen auf einem Blatt 300 × 400.
@@ -3360,7 +4211,7 @@ function hrReadNames() {
 }
 /* ---------- Aufgaben (wie Rechen-Rennen / Wahr oder falsch) ---------- */
 function hrTask(cls, topic) {
-  const units = UNITS.filter(u => u.cls === cls && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort"].includes(u.area)));
+  const units = UNITS.filter(u => u.cls === cls && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
   for (let k = 0; k < 60 && units.length; k++) {
     let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
     const t = pick(ts);
@@ -3491,7 +4342,7 @@ function hrOn(k) {
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.20.0";
+const APP_VER = "1.21.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -3559,7 +4410,12 @@ const unitsFor = (area, cls) => UNITS.filter(u => u.area === area && u.cls === c
 
 /* ======================= SPRACHE: Vorlesen ======================= */
 let VOICES = [];
-function loadVoices() { try { VOICES = (speechSynthesis.getVoices() || []).filter(v => /^de/i.test(v.lang)); } catch (e) { VOICES = []; } }
+let VOICES_EN = [];
+function loadVoices() { try { const all = speechSynthesis.getVoices() || []; VOICES = all.filter(v => /^de/i.test(v.lang)); VOICES_EN = all.filter(v => /^en/i.test(v.lang)); } catch (e) { VOICES = []; VOICES_EN = []; } }
+function pickVoiceEn() { // englische Stimme für Englisch-Aufgaben (1.21)
+  const nice = v => /google|natural|enhanced|premium|neural/i.test(v.name), pref = VOICES_EN.filter(v => /en[-_](US|GB)/i.test(v.lang));
+  return pref.find(nice) || pref[0] || VOICES_EN.find(nice) || VOICES_EN[0] || null;
+}
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", loadVoices); }
 function pickVoice() {
   const own = G.set.voice && VOICES.find(v => v.name === G.set.voice);
@@ -3575,7 +4431,7 @@ function speechText(s) {
     .replace(/\bABC\b/g, "A B C")
     .replace(/[A-ZÄÖÜ]{3,}/g, w => (/^(SOS|USA|DNA|DNS|LKW|WC)$/.test(w) ? w : w.toLowerCase().replace(/^gross$/, "groß").replace(/^süss$/, "süß")))
     .replace(/(^|[\s(])-(\d)/g, "$1minus $2") // GROSSBUCHSTABEN-Wörter nicht buchstabieren
-    .replace(/\((−?\d+)\)/g, "$1").replace(/\(([^()]*\d[^()]*)\)/g, " Klammer auf $1 Klammer zu ").replace(/ \+ /g, " plus ").replace(/\s*=\s*\?\s*$/g, " ist wie viel?").replace(/ = /g, " ist gleich ")
+    .replace(/\((−?\d+)\)/g, "$1").replace(/\(([^()]*\d[^()]*)\)/g, " Klammer auf $1 Klammer zu ").replace(/\(([^()\d]*)\)/g, ", $1, ").replace(/ \+ /g, " plus ").replace(/\s*=\s*\?\s*$/g, " ist wie viel?").replace(/ = /g, " ist gleich ")
     .replace(/(\d+)\/(\d+)/g, (m, n, d) => (d === "2" && n === "1" ? "ein halb" : DEN[d] ? `${n === "1" ? "ein" : n} ${DEN[d]}` : `${n} durch ${d}`))
     .replace(/(\d) (\d)/g, "$1$2")
     .replace(/·/g, " mal ").replace(/(\d|\)) : (\d|\()/g, "$1 geteilt durch $2").replace(/−\s?(\d)/g, "minus $1").replace(/ − /g, " minus ")
@@ -3584,18 +4440,36 @@ function speechText(s) {
 }
 /* Android-App (1.16): Vorlesen, Spracherkennung und Speichern über Android (window.LernAppNative) */
 const NATIVE = window.LernAppNative || null;
+/* Vorlesetext in Stücke: [en:…] wird englisch gesprochen, alles andere deutsch (1.21) */
+function sayParts(text) {
+  const parts = [], re = /\[en:([^\]]*)\]/g;
+  let i = 0, m;
+  while ((m = re.exec(text))) { if (m.index > i) parts.push({ t: text.slice(i, m.index), en: false }); parts.push({ t: m[1], en: true }); i = re.lastIndex; }
+  if (i < text.length) parts.push({ t: text.slice(i), en: false });
+  return parts.map(p => ({ en: p.en, t: p.en ? plain(p.t).replace(/___/g, "…").trim() : speechText(p.t).replace(/^[\s?.!,;:…]+/, "").trim() })).filter(p => /[\p{L}\p{N}]/u.test(p.t));
+}
 function say(text, rate = 1) {
   if (!text) return;
-  if (NATIVE) { try { NATIVE.speak(speechText(text), 0.95 * G.set.rate * rate, 1.05); } catch (e) {} return; }
+  const parts = sayParts(String(text));
+  if (!parts.length) return;
+  if (NATIVE) {
+    try {
+      if (typeof NATIVE.speakLang === "function") parts.forEach((p, k) => NATIVE.speakLang(p.t, 0.95 * G.set.rate * rate * (p.en ? 0.92 : 1), 1.05, p.en ? "en-US" : "de-DE", k > 0));
+      else NATIVE.speak(parts.map(p => p.t).join(" "), 0.95 * G.set.rate * rate, 1.05);
+    } catch (e) {}
+    return;
+  }
   if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(speechText(text)), v = pickVoice();
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : "de-DE";
-    u.pitch = 1.05;
-    u.rate = 0.9 * G.set.rate * rate;
-    speechSynthesis.speak(u);
+    for (const p of parts) {
+      const u = new SpeechSynthesisUtterance(p.t), v = p.en ? pickVoiceEn() : pickVoice();
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : p.en ? "en-US" : "de-DE";
+      u.pitch = 1.05;
+      u.rate = 0.9 * G.set.rate * rate * (p.en ? 0.92 : 1);
+      speechSynthesis.speak(u);
+    }
   } catch (e) {}
 }
 const stopSay = () => { try { if (NATIVE) NATIVE.stopSpeak(); else speechSynthesis.cancel(); } catch (e) {} };
@@ -3686,14 +4560,14 @@ function initDict() {
     MIC = null;
   });
 }
-async function listen(btn, onText) {
+async function listen(btn, onText, lang = "de-DE") {
   if (!DICT) { toast("Spracherkennung gibt es in diesem Browser nicht. Am besten Chrome benutzen."); return; }
   if (MIC) { DICT.stop(); return; }
   stopSay();
   MIC = { btn, onText };
   btn.classList.add("on");
   const h = $("#heard"); if (h) h.textContent = "Ich höre zu …";
-  try { await DICT.start({ lang: "de-DE" }); }
+  try { await DICT.start({ lang }); }
   catch (e) {
     btn.classList.remove("on"); MIC = null;
     toast(e && e.code === "not_granted" ? "Bitte erlaube das Mikrofon für diese Seite (Schloss-Symbol in der Adresszeile)." : "Die Spracherkennung klappt gerade nicht. Ist das Internet an?");
@@ -3703,7 +4577,7 @@ function stopListen() { if (MIC && DICT) DICT.stop(); MIC = null; }
 
 /* gesprochene Antworten prüfen */
 const normDe = s => String(s).toLowerCase().replace(/[.,!?;:"„“”'’…()]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
-const FILL = new Set("der die das den dem ein eine einen ist es sind zwei viele ich glaube äh ähm hm ja ok und".split(" "));
+const FILL = new Set("der die das den dem ein eine einen ist es sind zwei viele ich glaube äh ähm hm ja ok und the a an it is s this that".split(" "));
 function speechMatch(heard, answers) {
   const h = normDe(heard), toks = h.split(" ").filter(w => !FILL.has(w));
   for (const a of answers) {
@@ -4112,7 +4986,7 @@ function introSpeech(t) {
   // Klasse 1–2: Antwort-Wörter mit vorlesen, weil viele Kinder noch nicht gut lesen
   const p = P();
   if (t.type === "choice" && (t.ot || "word") === "word" && p && p.cls <= 2 && SES && SES.opts) {
-    const o = SES.opts.map(x => speechText(x).trim()).filter(Boolean);
+    const o = SES.opts.map(x => (t.alang === "en" ? `[en:${x}]` : speechText(x).trim())).filter(Boolean);
     const same = new Set(o.map(x => x.toLowerCase())).size < o.length;
     if (!same && o.length > 1 && o.join(" ").length < 120) txt += " … " + o.slice(0, -1).join(", ") + " oder " + o[o.length - 1] + "?";
   }
@@ -4232,10 +5106,12 @@ function showStreak() {
 }
 /* richtige Lösung zum Vorlesen (nie „undefined“: Schreib-Aufgaben haben ihre Lösung in t.g) */
 function solutionSpeech(t) {
-  if (t.type === "speak") return t.word || "";
-  if (t.type === "trace" || t.type === "write") return t.g || "";
-  if (t.ot === "emoji") return (t.labels && t.labels[t.a]) || "";
-  return t.a == null ? "" : plain(t.a);
+  let s;
+  if (t.type === "speak") s = t.word || "";
+  else if (t.type === "trace" || t.type === "write") s = t.g || "";
+  else if (t.ot === "emoji") s = (t.labels && t.labels[t.a]) || "";
+  else s = t.a == null ? "" : plain(t.a);
+  return s && t.alang === "en" ? `[en:${s}]` : s;
 }
 function markLabels(t) { document.querySelectorAll(".opt").forEach((b, i) => { const l = t.labels[SES.opts[i]]; if (l && !b.querySelector(".lab")) b.insertAdjacentHTML("beforeend", `<span class="lab">${esc(l)}</span>`); }); }
 function choose(i, el) {
@@ -4279,7 +5155,7 @@ function micSpeak(btn) {
     const ok = [text, ...(alts || [])].some(x => speechMatch(x, t.a));
     if (ok) finish(true, `<div class="sub">Du hast gesagt: „${esc(text)}“</div>`);
     else wrong(`Hmm, ich habe „${esc(text)}“ verstanden. Versuch es nochmal!`);
-  });
+  }, t.lang === "en" ? "en-US" : "de-DE");
 }
 function tapInstead() {
   const t = curT();

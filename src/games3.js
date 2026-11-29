@@ -63,7 +63,7 @@ function hrReadNames() {
 }
 /* ---------- Aufgaben (wie Rechen-Rennen / Wahr oder falsch) ---------- */
 function hrTask(cls, topic) {
-  const units = UNITS.filter(u => u.cls === cls && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort"].includes(u.area)));
+  const units = UNITS.filter(u => u.cls === cls && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
   for (let k = 0; k < 60 && units.length; k++) {
     let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
     const t = pick(ts);
