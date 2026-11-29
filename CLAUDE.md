@@ -47,7 +47,7 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
   - SW speichert nur noch eigene Dateien + Google-Fonts (sonst wäre die GitHub-API-Antwort für immer zwischengespeichert worden).
   - „App weitergeben“ in der Android-App teilt den APK-Link.
 
-## Lumis Haus (1.17, `src/house.js`)
+## Lumis Haus (1.17, `src/house.js`; 1.18 räumlich)
 - Wunsch: Haus für die Eule, Möbel kaufen und reinstellen. Kachel „🏠 Lumis Haus“ auf der Startseite und im Shop, `VIEW.v = "house"`.
 - `HOUSE_ITEMS` (49, `t: "furn"`, Gruppen `k` m/d/s/e, `w:1` = Wand-Teil), `HOUSE_WALLS` (8 Tapeten), `HOUSE_FLOORS` (6 Böden) – werden in `REWARDS`/`RW` eingehängt, gekauft mit Talern (4–15) → `D().owned`; `free: true` (Bett, Fenster, Pflanze, Creme, Holz) → `owns()` immer wahr.
 - `D().house = {items:[{id,x,y,s,f}], lumi:{…}, wall, floor}`: x/y in % (Fußpunkt, Tiefe z-index nach y), s = Größe in `cqw`, f = gespiegelt. Ziehen mit dem Finger (Pointer-Events, nur Teile haben `touch-action:none`), Leiste ➖ ➕ ↔️ 📦 Weg. Lumi steht mit Verkleidung im Haus.
@@ -89,3 +89,10 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 ## Arbeitsweise
 - Testen mit Playwright/Chromium (vorinstalliert) über `python3 -m http.server`; alle Lektionen in einer Schleife generieren und prüfen (richtige Antwort in den Optionen, keine NaN/undefined).
 - Inhalte (Wörter, Sätze, Diktate) in `data.js` ergänzen.
+- 1.18 (Wunsch: „3D-mäßiger, räumlicher“): Zimmer als CSS-3D-Kasten (`.hz-box`, `perspective:120cqw`, Augenhöhe 35 %): Rückwand, Seitenwände, Decke, Boden mit Schattierung; Tapete auf allen Wänden. Teile auf dem Boden (y ≥ 74 = Rückwand-Unterkante `HZ_BACK`) werden nach hinten kleiner (`hzScale`), bekommen einen Schatten (`.fl`); an der Wand Größe 0,6.
+
+## Pferderennen – mehrere Spieler (1.18, `src/games3.js`)
+- Wunsch: Spiele für mehrere Personen mit Namen (Spieler 1–4), einstellbares Zeitlimit pro Aufgabe; Pferderennen: richtig → Tier läuft vor, je schneller desto weiter, zu langsam/falsch → kein Schritt.
+- Kachel „🐎 Pferderennen“ auf der Startseite und im Shop (`data-act="horse"` → `startHorse()`), kostenlos (keine Taler), nutzt das Spiel-Fenster `#game`/`GAME.on`.
+- Einstellungen `G.set.horse` {n, names, cls (eigene Klasse je Spieler), an (Tier), limit 5/10/15/20/30 s, topic rech|mix, len 60/100/150}. Ablauf: „X ist dran“ → ▶️ Los (Handy weitergeben) → Aufgabe mit Zeitbalken, 4 Antworten (`hrTask`, wie Rechen-Rennen / Wahr-oder-falsch) → Schritt `8 + 14·Restzeit/Limit`. Ende nach der vollen Runde, in der jemand das Ziel erreicht; Rangliste 🥇🥈🥉 mit „richtig x von y“.
+- Tiere `HR_ANIMALS` (nur Seitenansicht), gespiegelt außer `HR_RIGHT` (schauen schon nach rechts).

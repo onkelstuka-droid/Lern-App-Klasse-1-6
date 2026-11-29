@@ -81,7 +81,7 @@ const HOUSE_CATS = [["m", "🛋️ Möbel"], ["d", "🪴 Deko"], ["s", "🧸 Spi
 let HSEL = null; // ausgewähltes Teil: Zahl (Platz in items) oder "lumi"
 function houseData() {
   const d = D();
-  if (!d.house) d.house = { items: [{ id: "h_fenster", x: 50, y: 42, s: 17 }, { id: "h_bett", x: 75, y: 92, s: 24 }, { id: "h_pflanze", x: 10, y: 90, s: 13 }], lumi: { x: 35, y: 92, s: 17 }, wall: "w_creme", floor: "fl_holz" };
+  if (!d.house) d.house = { items: [{ id: "h_fenster", x: 50, y: 46, s: 24 }, { id: "h_bett", x: 72, y: 95, s: 26 }, { id: "h_pflanze", x: 12, y: 97, s: 15 }], lumi: { x: 38, y: 96, s: 20 }, wall: "w_creme", floor: "fl_holz" };
   const h = d.house;
   h.items = h.items.filter(it => RW[it.id] && owns(it.id));
   if (!owns(h.wall)) h.wall = "w_creme";
@@ -89,10 +89,15 @@ function houseData() {
   return h;
 }
 const hPart = (h, k) => (k === "lumi" ? h.lumi : h.items[k]);
+/* Räumlich (1.18): Zimmer mit Perspektive. Rückwand-Unterkante liegt bei 74 % der Höhe, Fluchtpunkt bei 35 %.
+   Auf dem Boden werden Teile nach hinten kleiner, an der Rückwand haben sie die Größe der Wand (0,6). */
+const HZ_BACK = 74, HZ_EYE = 35;
+const hzScale = y => (y >= HZ_BACK ? (y - HZ_EYE) / (100 - HZ_EYE) : (HZ_BACK - HZ_EYE) / (100 - HZ_EYE));
+const hzSize = it => (it.s * hzScale(it.y)).toFixed(2) + "cqw";
 function hItemHtml(h, k) {
   const it = hPart(h, k), lu = k === "lumi";
   if (!it) return "";
-  return `<div class="hz-it${HSEL === k ? " sel" : ""}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${it.s}cqw;z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${it.f ? ' style="transform:scaleX(-1)"' : ""}>${lu ? lumi() : RW[it.id].e}</span></div>`;
+  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${it.f ? ' style="transform:scaleX(-1)"' : ""}>${lu ? lumi() : RW[it.id].e}</span></div>`;
 }
 function hBar(h) {
   if (HSEL === null || !hPart(h, HSEL)) return `<div class="muted" style="text-align:center;padding:10px 4px">👆 Tippe auf ein Teil und schieb es mit dem Finger an einen anderen Platz.</div>`;
@@ -120,7 +125,7 @@ function renderHouse() {
   app().innerHTML = `<div class="wrap">
     <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">🏠 Lumis Haus</div><span class="pill">🪙 ${d.coins}</span></div>
     <div class="hz-house"><div class="hz-roof"><span>🦉</span></div>
-      <div class="hz-room" id="hzRoom"><div class="hz-wall" style="background:${RW[h.wall].css}"></div><div class="hz-floor" style="background:${RW[h.floor].css}"></div>
+      <div class="hz-room" id="hzRoom"><div class="hz-box"><div class="hz-f hz-back" style="background:${RW[h.wall].css}"></div><div class="hz-f hz-left" style="background:${RW[h.wall].css}"></div><div class="hz-f hz-right" style="background:${RW[h.wall].css}"></div><div class="hz-f hz-ceil"></div><div class="hz-f hz-floor" style="background:${RW[h.floor].css}"></div></div>
         ${h.items.map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}</div></div>
     <div id="hzBar">${hBar(h)}</div>
     <div class="muted" style="margin:6px 2px">Kaufe Möbel mit deinen Talern 🪙 und richte Lumis Haus ein. Tippe ein Teil an: ➖ ➕ macht es kleiner oder größer, ↔️ dreht es um, 📦 räumt es weg.</div>
@@ -152,8 +157,9 @@ function initHouseDrag() {
     if (!drag || e.pointerId !== drag.id) return;
     const { R, it, el } = drag;
     it.x = Math.round(Math.max(2, Math.min(98, (e.clientX - drag.dx - R.left) / R.width * 100)) * 10) / 10;
-    it.y = Math.round(Math.max(8, Math.min(100, (e.clientY - drag.dy - R.top) / R.height * 100)) * 10) / 10;
+    it.y = Math.round(Math.max(12, Math.min(100, (e.clientY - drag.dy - R.top) / R.height * 100)) * 10) / 10;
     el.style.left = it.x + "%"; el.style.top = it.y + "%"; el.style.zIndex = Math.round(it.y) + (el.dataset.hk === "lumi" ? 1 : 0);
+    el.style.fontSize = hzSize(it); el.classList.toggle("fl", it.y >= HZ_BACK);
     drag.moved = true;
   });
   const end = e => { if (!drag || e.pointerId !== drag.id) return; if (drag.moved) save(); drag = null; };
@@ -166,12 +172,12 @@ function houseClick(ds) {
     const it = hPart(h, HSEL);
     if (!it) return true;
     if (ds.hz === "small") it.s = Math.max(6, Math.round(it.s / 1.2));
-    if (ds.hz === "big") it.s = Math.min(45, Math.round(it.s * 1.2));
+    if (ds.hz === "big") it.s = Math.min(60, Math.round(it.s * 1.2));
     if (ds.hz === "flip") it.f = !it.f;
     if (ds.hz === "away") { h.items.splice(HSEL, 1); HSEL = null; save(); tone([523, 392], "sine", 0.08, 0.15, 0.08); renderHouse(); return true; }
     save(); tone([880], "sine", 0, 0.08, 0.05);
     const el = document.querySelector(`.hz-it[data-hk="${HSEL}"]`);
-    if (el) { el.style.fontSize = it.s + "cqw"; el.firstElementChild.style.transform = it.f ? "scaleX(-1)" : ""; }
+    if (el) { el.style.fontSize = hzSize(it); el.firstElementChild.style.transform = it.f ? "scaleX(-1)" : ""; }
     return true;
   }
   if (ds.hput) {
@@ -199,7 +205,7 @@ function houseClick(ds) {
   return false;
 }
 function housePlace(h, r) {
-  h.items.push({ id: r.id, x: 30 + Math.round(Math.random() * 40), y: r.w ? 40 : 88, s: r.w ? 14 : 16 });
+  h.items.push({ id: r.id, x: 30 + Math.round(Math.random() * 40), y: r.w ? 46 : 90, s: r.w ? 20 : 20 });
   HSEL = h.items.length - 1;
   save(); tone([660, 880], "sine", 0.06, 0.15, 0.06); renderHouse();
   $("#hzRoom").scrollIntoView({ behavior: "smooth", block: "center" });

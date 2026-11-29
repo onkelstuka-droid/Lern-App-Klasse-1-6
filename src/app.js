@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.17.0";
+const APP_VER = "1.18.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -373,6 +373,7 @@ function renderHome() {
       <button class="tile c-pink" data-go="rev"><span class="ic">🔁</span><span><b>Wiederholen</b><small>Fehler und alte Aufgaben</small></span>${due ? `<span class="badge">${due}</span>` : ""}</button>
       <button class="tile c-sun" data-go="shop" style="--c:#ffb020"><span class="ic">🎁</span><span><b>Belohnungen</b><small>🪙 ${d.coins} Taler · Spiele & Shop</small></span>${nextReward().need <= 30 ? `<span class="badge" style="color:var(--org)">!</span>` : ""}</button>
       <button class="tile c-sun" data-go="house" style="--c:#e0782f"><span class="ic">🏠</span><span><b>Lumis Haus</b><small>Möbel kaufen und einrichten</small></span></button>
+      <button class="tile c-grn" data-act="horse" style="--c:#c9772f"><span class="ic">🐎</span><span><b>Pferderennen</b><small>Für 1–4 Spieler</small></span></button>
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
@@ -937,6 +938,7 @@ document.addEventListener("click", e => {
   if (ds.opt !== undefined && SES) return choose(Number(ds.opt), el);
   if (ds.k !== undefined && SES) return numKey(ds.k);
   if (GAME && gameClick(ds, el)) return;
+  if (ds.act === "horse") return startHorse();
   if (VIEW.v === "shop" && !SES && rewardClick(ds)) return;
   if (VIEW.v === "house" && !SES && houseClick(ds)) return;
   if (VIEW.v === "paint" && !SES && paintClick(ds, el, ds.act)) return;
