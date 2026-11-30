@@ -309,7 +309,8 @@ function pickTemplate() {
     if (!b || b.hasAttribute("data-tpl-close")) return;
     const id = b.dataset.tpl;
     const start = () => { newDrawing(id); PNT.mode = id ? "fill" : "pen"; if (PNT.c === "#ffffff") PNT.c = "#3a9cff"; renderPaint(); if (id) toast("🪣 Farbe wählen und in die Flächen tippen!"); };
-    if (PDOC && paintDirty()) ask("Neues Bild anfangen?<br><small>Das jetzige Bild ist dann weg – vorher 💾 speichern!</small>", "Ja, neues Bild", "Nein", "🖍️").then(ok => ok && start());
+    if (PDOC && paintDirty() && G.set.autosave !== false) { paintAutoSave(); start(); }
+    else if (PDOC && paintDirty()) ask("Neues Bild anfangen?<br><small>Das jetzige Bild ist dann weg – vorher 💾 speichern!</small>", "Ja, neues Bild", "Nein", "🖍️").then(ok => ok && start());
     else start();
   });
   document.body.appendChild(d);
@@ -367,22 +368,26 @@ function shutter() {
   const fl = document.createElement("div"); fl.className = "flash"; document.body.appendChild(fl);
   setTimeout(() => fl.remove(), 500);
 }
-function savePaint(photo) { // 💾: „Meine Bilder“ + aufs Handy (Downloads); 📷 (photo): nur „Meine Bilder“; nur das Bild, ohne Knöpfe
-  if (!PAINT || (!PDOC.shapes.length && !PDOC.bg)) return toast(photo ? "Male zuerst etwas – dann mach ein Foto! 📷" : "Male zuerst etwas! 🖍️");
+function savePaint(photo) { // 💾: „Meine Bilder“ + aufs Handy (Downloads); 📷 (photo): nur „Meine Bilder“; "auto": still in „Meine Bilder“ (1.23)
+  const auto = photo === "auto";
+  if (!PAINT || !PDOC || (!PDOC.shapes.length && !PDOC.bg)) return auto ? false : toast(photo ? "Male zuerst etwas – dann mach ein Foto! 📷" : "Male zuerst etwas! 🖍️");
+  const doc = PDOC, len = doc.shapes.length; // diese Zeichnung merken – PDOC kann sich bis zum Laden des Bildes ändern
+  doc.picId = doc.picId || "b" + Date.now().toString(36);
+  doc.savedLen = len; doc.dirtyAt = 0;
   const snap = PAINT.snapshot("image/png"), img = new Image();
   img.onload = () => {
     const w = 480, h = Math.round((img.height / img.width) * w), c = document.createElement("canvas");
     c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
     // gleiches Bild nochmal gespeichert (weitergemalt) → altes Bild ersetzen, sonst neues vorne anfügen
-    const pics = loadPics().filter(p => p.id !== PDOC.picId);
-    PDOC.picId = PDOC.picId || "b" + Date.now().toString(36);
-    pics.unshift({ id: PDOC.picId, img: c.toDataURL("image/jpeg", 0.72), doc: docForSave(PDOC) });
+    const pics = loadPics().filter(p => p.id !== doc.picId);
+    pics.unshift({ id: doc.picId, img: c.toDataURL("image/jpeg", 0.72), doc: docForSave(doc) });
     while (pics.length > 12) pics.pop();
     storePics(pics);
-    PDOC.savedLen = PDOC.shapes.length;
-    if (!PAINT_FULL) renderPaint();
+    if (!auto && !PAINT_FULL && VIEW.v === "paint") renderPaint();
+    else if (VIEW.v === "paint" && !PAINT_FULL) refreshGallery();
   };
   img.src = snap;
+  if (auto) { toast("💾 Dein Bild wurde automatisch gespeichert (unter „Meine Bilder“)."); return true; }
   // 📷 Foto: nur in „Meine Bilder“ (ohne Download-Nachfrage); 💾 Speichern: zusätzlich aufs Handy (1.13.1)
   if (photo) toast("📸 Foto gespeichert! Unter „Meine Bilder“.");
   else exportPic(snap).then(ok => { if (ok) toast("Gespeichert! 🖼️ Unter „Meine Bilder“ und auf dem Handy im Ordner „Downloads“."); });
@@ -404,7 +409,8 @@ function openPic(i) {
     const cv = $("#paintCv"); if (cv) cv.scrollIntoView({ behavior: "smooth", block: "center" });
     toast("Weitermalen! 🎨 Mit 💾 oder 📷 wird das Bild wieder gespeichert.");
   };
-  if (PDOC && PDOC.picId !== p.id && paintDirty()) ask("Dein jetziges Bild ist noch nicht gespeichert.<br><small>Trotzdem das andere Bild öffnen?</small>", "Ja, öffnen", "Nein", "🖼️").then(ok => ok && open());
+  if (PDOC && PDOC.picId !== p.id && paintDirty() && G.set.autosave !== false) { paintAutoSave(); open(); }
+  else if (PDOC && PDOC.picId !== p.id && paintDirty()) ask("Dein jetziges Bild ist noch nicht gespeichert.<br><small>Trotzdem das andere Bild öffnen?</small>", "Ja, öffnen", "Nein", "🖼️").then(ok => ok && open());
   else open();
 }
 
@@ -431,3 +437,27 @@ function paintClick(ds, el, act) {
   }
   return false;
 }
+
+/* Automatisch speichern (1.23, Wunsch: wenn ich nicht gespeichert habe, automatisch speichern):
+   alle 2 Minuten, wenn sich etwas geändert hat, beim Verlassen des Malens, beim Wegschalten der App
+   und vor einem neuen/anderen Bild. Gleiches Bild ersetzt seinen Eintrag in „Meine Bilder“. Abschaltbar (G.set.autosave). */
+const PAINT_AUTO_MS = 120000;
+function paintAutoSave() {
+  if (G.set.autosave === false || !PAINT || !paintDirty()) return false;
+  return savePaint("auto");
+}
+function refreshGallery() { // nur die Bilder-Liste neu zeichnen, die Malfläche bleibt
+  const old = document.querySelector(".gallery");
+  if (!old) return; // erstes Bild: erscheint beim nächsten Öffnen
+  const tmp = document.createElement("div");
+  const pics = loadPics();
+  tmp.innerHTML = `<div class="gallery">${pics.map((p, i) => `<figure${PDOC && PDOC.picId === p.id ? ' class="cur"' : ""}><img src="${p.img}" alt="Bild ${i + 1}" data-act="paint-open" data-i="${i}"><button data-delpic="${i}" aria-label="Löschen">✖</button><button class="exp" data-exppic="${i}" aria-label="Aufs Handy speichern">📥</button></figure>`).join("")}</div>`;
+  old.replaceWith(tmp.firstChild);
+}
+setInterval(() => {
+  if (!PDOC || !PAINT || (VIEW.v !== "paint" && !PAINT_FULL)) return;
+  if (!paintDirty()) { PDOC.dirtyAt = 0; return; }
+  if (!PDOC.dirtyAt) PDOC.dirtyAt = Date.now();
+  else if (Date.now() - PDOC.dirtyAt >= PAINT_AUTO_MS) paintAutoSave();
+}, 15000);
+document.addEventListener("visibilitychange", () => { if (document.hidden && (VIEW.v === "paint" || PAINT_FULL)) paintAutoSave(); });

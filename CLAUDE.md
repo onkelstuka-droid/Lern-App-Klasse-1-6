@@ -12,7 +12,7 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 - Gleiche Herkunft (onkelstuka-droid.github.io) wie Vokabelheft und Schichtplaner → eigene Präfixe: localStorage `lernapp_v1` (alle Kinder) und `lernapp_bilder_<kindId>` (Bilder), Caches `lernapp-*` (der SW löscht nur diese).
 
 ## Speicher (`lernapp_v1`)
-`{profiles:[{id,name,cls,av}], cur, set:{auto,sfx,voice,rate,goal}, data:{<id>:{xp, stars:{unit:0-3}, plays:{unit:{n,last}}, rev:{key:{b,d,n,w,t}}, hist:{"JJJJ-MM-TT":anzahl}, stk:[sticker], ok, all}}}`
+`{profiles:[{id,name,cls,av}], cur, set:{auto,sfx,voice,rate,goal,season,autosave}, data:{<id>:{xp, stars:{unit:0-3}, plays:{unit:{n,last}}, rev:{key:{b,d,n,w,t}}, hist:{"JJJJ-MM-TT":anzahl}, stk:[sticker], ok, all}}}`
 - Mehrere Kinder (Profile) mit Name, Klasse 1–6, Tier-Bild.
 - Wiederholen: jede Aufgabe mit `key` landet in `rev` (Kasten `b` 0–5, fällig am Tag `d`, Abstände 0/1/2/4/8/16 Tage, `t` = gespeicherte Aufgabe). „Wiederholen“ nimmt bis zu 12 fällige. Lektionen werden zusätzlich nach 1/3/7/14/30 Tagen als „mal wieder üben“ markiert.
 - Sterne je Lektion: ≥90 % beim ersten Versuch = 3, ≥70 % = 2, sonst 1. Ab 2 Sternen ein neuer Sticker (48 Stück). Punkte: 10 erster Versuch, 5 zweiter. Level alle 150 Punkte. Tagesziel 10/15/20/30.
@@ -118,3 +118,7 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 - `applySeason()` (in `render()` und `renderHouse()`): `body[data-season]`, Ebenen `#seasonBg` (z-index −1: Sonne mit drehenden Strahlen, Schneehügel/Wiese/Laub unten, Lichterkette oben) und `#seasonFx` (z-index 14, unter Übung/Spiel/Malen: fallender Schnee/Blätter/Blüten, Schmetterlinge/Bienen). Beim Malen und drinnen im Haus aus (`body[data-fxoff]`). Hintergrundfarben nur ohne gekauften App-Hintergrund (`:not([data-theme])`).
 - Lumi auf der Startseite (`lumi("", true)`): Schal / Sonnenbrille / Tulpe / Ahornblatt, nur wenn der Platz nicht schon verkleidet ist. Lumi-Satz je Jahreszeit (`seasonHi`).
 - Garten: Himmel, Hügel, Hecke, Rasen je Jahreszeit (CSS), Deko `seasonGardenDeco()` (⛄ + 🎁 Weihnachten, 🎃, 🌷🐣, 🌻; `.hz-deco` nicht anfassbar). Bäume (`.k-g`): Winter bereift ohne Früchte, Herbst goldgelb (sepia). Schnee auf dem Hausdach.
+
+## Zurücksetzen und automatisch speichern (1.23)
+- Einstellungen → „🔄 Fortschritt zurücksetzen“ (nur aktuelles Kind, Name/Klasse/Bilder bleiben): „⭐ Nur Lernfortschritt“ (`LEARN_KEYS` stars, plays, rev, hist, ok, all, bestStreak – Punkte/Taler/Belohnungen/Haus/Sticker bleiben) oder „🔄 Alles auf Anfang“ (`G.data[id] = {coins:0}`). Nachfrage mit `ask`. Vorher Kopie in localStorage `lernapp_undo` {id, data, when} → Knopf „↩️ Zurückholen“ (bis zum nächsten Zurücksetzen).
+- Malen speichert automatisch (`G.set.autosave`, Standard an, Schalter in den Einstellungen): alle 2 Minuten nach einer Änderung (`PAINT_AUTO_MS`, Prüfung alle 15 s über `PDOC.dirtyAt`), beim Verlassen des Malens (`render()` mit `LAST_V`), beim Wegschalten der App (visibilitychange) und vor einem neuen/anderen Bild (statt der Nachfrage). `savePaint("auto")`: still, nur „Meine Bilder“, ersetzt den Eintrag desselben Bildes (`picId`), merkt sich die Zeichnung (`doc`) vor dem Laden; `refreshGallery()` erneuert nur die Bilder-Liste.

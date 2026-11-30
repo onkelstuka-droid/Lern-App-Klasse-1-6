@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.22.1";
+const APP_VER = "1.23.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -10,7 +10,7 @@ function loadG() {
   try { const r = localStorage.getItem(STORE); if (r) o = JSON.parse(r) || {}; } catch (e) { o = {}; }
   o.profiles = Array.isArray(o.profiles) ? o.profiles : [];
   o.data = o.data || {};
-  o.set = Object.assign({ auto: true, sfx: true, voice: "", rate: 1, goal: 15 }, o.set || {});
+  o.set = Object.assign({ auto: true, sfx: true, voice: "", rate: 1, goal: 15, autosave: true }, o.set || {});
   delete o.set.style; delete o.set.vmap; // Vorlese-Figuren gibt es seit 1.3 nicht mehr
   return o;
 }
@@ -320,7 +320,10 @@ function go(v) {
 
 /* ======================= BILDSCHIRME ======================= */
 const app = () => $("#app");
+let LAST_V = "home";
 function render() {
+  if (LAST_V === "paint" && VIEW.v !== "paint" && typeof paintAutoSave === "function") paintAutoSave(); // Malen verlassen → Bild sichern (1.23)
+  LAST_V = VIEW.v;
   applyTheme(); applySeason();
   if (SES) return;
   const p = P();
@@ -492,11 +495,23 @@ function renderSet() {
     <div class="card">${seasonSetHtml()}</div>
     <div class="sec"><h3>Tagesziel</h3></div>
     <div class="card"><div class="seg">${[10, 15, 20, 30].map(g => `<button data-goal="${g}" aria-pressed="${s.goal === g}">${g}</button>`).join("")}</div><div class="muted" style="margin-top:8px">Aufgaben pro Tag</div></div>
+    <div class="sec"><h3>💾 Automatisch speichern</h3></div>
+    <div class="card">
+      <div class="set-row"><span>Gemalte Bilder automatisch speichern</span>${sw("autosave", s.autosave !== false)}</div>
+      <div class="muted">Beim Malen wird das Bild alle 2 Minuten, beim Verlassen und vor einem neuen Bild von selbst unter „Meine Bilder“ gespeichert. Der Lernfortschritt (Sterne, Punkte, Taler) wird sowieso nach jeder Aufgabe automatisch gespeichert.</div>
+    </div>
     <div class="sec"><h3>Sicherung (für Eltern)</h3></div>
     <div class="card">
       <div class="muted">Der Fortschritt wird auf diesem Gerät gespeichert. Mit einer Sicherungs-Datei kannst du ihn aufheben oder auf ein anderes Handy bringen.</div>
       <div class="padbar" style="justify-content:flex-start"><button class="btn small" data-act="backup">💾 Sicherung speichern</button><button class="btn small ghost" data-act="restore">📂 Sicherung laden</button></div>
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="sec"><h3>🔄 Fortschritt zurücksetzen</h3></div>
+    <div class="card">
+      <div class="muted">Nur für <b>${esc(p.name)}</b>. Name, Klasse und gemalte Bilder bleiben. Die anderen Kinder sind nicht betroffen.</div>
+      <div class="padbar" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn small ghost" data-act="reset-learn">⭐ Nur Lernfortschritt</button><button class="btn small orange" data-act="reset-all">🔄 Alles auf Anfang</button></div>
+      <div class="muted" style="margin-top:12px"><b>Nur Lernfortschritt:</b> Sterne, Wiederholen, Tage und Statistik auf null – Punkte, Taler, Belohnungen und Lumis Haus bleiben.<br><b>Alles auf Anfang:</b> auch Punkte, Level, Taler, Sticker, Belohnungen, Pokale und Lumis Haus.</div>
+      ${undoReset() ? `<div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="reset-undo">↩️ Zurückholen (Stand vom ${undoReset().when})</button></div>` : ""}
     </div>
     <div class="sec"><h3>📲 App an andere schicken</h3></div>
     <div class="card">
@@ -537,6 +552,35 @@ function restore(file) {
     } catch (e) { toast("Diese Datei ist keine Sicherung der Lern-App."); }
   };
   r.readAsText(file);
+}
+
+/* ---------- Fortschritt zurücksetzen (1.23) ----------
+   Vorher wird der alte Stand in „lernapp_undo“ gemerkt → „↩️ Zurückholen“, bis zum nächsten Zurücksetzen. */
+const UNDO_KEY = "lernapp_undo";
+function undoReset() {
+  try { const u = JSON.parse(localStorage.getItem(UNDO_KEY) || "null"); return u && u.id === G.cur && u.data ? u : null; } catch (e) { return null; }
+}
+const LEARN_KEYS = ["stars", "plays", "rev", "hist", "ok", "all", "bestStreak"];
+async function resetProgress(all) {
+  const p = P();
+  const ok = await ask(all ? `Wirklich <b>alles</b> von ${esc(p.name)} auf Anfang setzen?<br><small>Sterne, Punkte, Taler, Sticker, Belohnungen und Lumis Haus sind dann weg.</small>`
+    : `Lernfortschritt von ${esc(p.name)} zurücksetzen?<br><small>Alle Sterne und Wiederholungen sind dann weg. Punkte, Taler und Belohnungen bleiben.</small>`, "Ja, zurücksetzen", "Nein", "🔄");
+  if (!ok) return;
+  const d = G.data[p.id] || {};
+  const n = new Date();
+  try { localStorage.setItem(UNDO_KEY, JSON.stringify({ id: p.id, data: d, when: `${n.getDate()}.${n.getMonth() + 1}. ${pad2(n.getHours())}:${pad2(n.getMinutes())} Uhr` })); } catch (e) {}
+  if (all) G.data[p.id] = { coins: 0 };
+  else LEARN_KEYS.forEach(k => delete d[k]);
+  D(); save(); renderSet();
+  toast(all ? "Alles auf Anfang! 🌱 Viel Spaß beim Neustart." : "Lernfortschritt zurückgesetzt. ⭐ Los geht's!");
+}
+async function undoProgress() {
+  const u = undoReset();
+  if (!u) return;
+  if (!(await ask("Den alten Stand zurückholen?<br><small>Was seit dem Zurücksetzen geübt wurde, ist dann weg.</small>", "Ja, zurückholen", "Nein", "↩️"))) return;
+  G.data[u.id] = u.data; save();
+  try { localStorage.removeItem(UNDO_KEY); } catch (e) {}
+  D(); renderSet(); toast("Der alte Stand ist wieder da! ↩️");
 }
 
 /* ---------- eigenes Frage-Fenster (das Fenster des Browsers zeigt die Internet-Adresse an) ---------- */
@@ -1006,6 +1050,9 @@ document.addEventListener("click", e => {
   if (ds.seasonSet) { G.set.season = ds.seasonSet; save(); applySeason(); return renderSet(); }
   switch (ds.act) {
     case "back": return back();
+    case "reset-learn": return resetProgress(false);
+    case "reset-all": return resetProgress(true);
+    case "reset-undo": return undoProgress();
     case "who": G.cur = null; save(); STACK.length = 0; VIEW = { v: "home" }; return render();
     case "new-prof": FORM = null; return go({ v: "edit", id: null });
     case "edit-prof": FORM = null; return go({ v: "edit", id: G.cur });
