@@ -4523,7 +4523,7 @@ function seasonSetHtml() {
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.23.0";
+const APP_VER = "1.23.1";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -4532,7 +4532,7 @@ function loadG() {
   try { const r = localStorage.getItem(STORE); if (r) o = JSON.parse(r) || {}; } catch (e) { o = {}; }
   o.profiles = Array.isArray(o.profiles) ? o.profiles : [];
   o.data = o.data || {};
-  o.set = Object.assign({ auto: true, sfx: true, voice: "", rate: 1, goal: 15, autosave: true }, o.set || {});
+  o.set = Object.assign({ auto: true, sfx: true, voice: "", rate: 1, goal: 15, autosave: true, bkremind: true }, o.set || {});
   delete o.set.style; delete o.set.vmap; // Vorlese-Figuren gibt es seit 1.3 nicht mehr
   return o;
 }
@@ -5025,6 +5025,7 @@ function renderSet() {
     <div class="sec"><h3>Sicherung (für Eltern)</h3></div>
     <div class="card">
       <div class="muted">Der Fortschritt wird auf diesem Gerät gespeichert. Mit einer Sicherungs-Datei kannst du ihn aufheben oder auf ein anderes Handy bringen.</div>
+      <div class="set-row"><span>Erinnern, wenn die App 2-mal ohne Sicherung geschlossen wurde</span>${sw("bkremind", s.bkremind)}</div>
       <div class="padbar" style="justify-content:flex-start"><button class="btn small" data-act="backup">💾 Sicherung speichern</button><button class="btn small ghost" data-act="restore">📂 Sicherung laden</button></div>
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
     </div>
@@ -5050,6 +5051,7 @@ function backup() {
   const json = JSON.stringify({ app: "lernapp-klasse-1-6", v: 1, date: new Date().toISOString(), G }, null, 1);
   if (NATIVE) {
     const ok = NATIVE.saveFile(btoa(unescape(encodeURIComponent(json))), `lernapp-sicherung-${dayStr()}.json`, "application/json");
+    if (ok) bkSaved();
     return toast(ok ? "Sicherung gespeichert (Ordner „Download › Lern-App“)." : "Sicherung hat nicht geklappt.");
   }
   const blob = new Blob([json], { type: "application/json" });
@@ -5057,8 +5059,34 @@ function backup() {
   a.href = URL.createObjectURL(blob); a.download = `lernapp-sicherung-${dayStr()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  bkSaved();
   toast("Sicherung gespeichert (im Download-Ordner).");
 }
+/* Erinnerung an die Sicherung (1.23.1, Wunsch: wenn ich die App zweimal geschlossen habe, ohne zu speichern,
+   fragen, ob der Fortschritt als Datei aufs Handy soll). „lernapp_bk“ = {sig: Stand bei der letzten Sicherung,
+   csig: Stand beim letzten gezählten Schließen, n: Anzahl}. Ein Schließen zählt nur, wenn seitdem etwas geübt/geändert wurde. */
+const BK_KEY = "lernapp_bk";
+function bkGet() { try { return JSON.parse(localStorage.getItem(BK_KEY) || "null") || {}; } catch (e) { return {}; } }
+function bkPut(o) { try { localStorage.setItem(BK_KEY, JSON.stringify(o)); } catch (e) {} }
+function dataSig() { const s = JSON.stringify(G.data); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
+function bkSaved() { const sig = dataSig(); bkPut({ sig, csig: sig, n: 0 }); }
+function bkClosed() {
+  if (!G.profiles.length) return;
+  const b = bkGet(), sig = dataSig();
+  if (sig === b.sig || sig === b.csig) return; // nichts Neues seit der Sicherung bzw. seit dem letzten Schließen
+  b.csig = sig; b.n = (b.n || 0) + 1; bkPut(b);
+}
+function bkRemind() {
+  if (!G.set.bkremind || !P() || SES || GAME || document.querySelector(".modal")) return;
+  const b = bkGet();
+  if ((b.n || 0) < 2 || dataSig() === b.sig) return;
+  b.n = 0; bkPut(b); // bei „Später“ erst nach zwei weiteren Malen wieder fragen
+  ask("Du hast die App schon <b>2-mal geschlossen</b>, ohne deinen Fortschritt zu sichern.<br><small>Jetzt als Datei auf dem Handy speichern? Dann geht nichts verloren, auch wenn das Handy kaputt geht oder die App gelöscht wird.</small>", "💾 Ja, speichern", "Später", "💾")
+    .then(ok => ok && backup());
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) bkClosed(); else setTimeout(bkRemind, 1500); });
+addEventListener("pagehide", bkClosed);
+setTimeout(bkRemind, 6000);
 function restore(file) {
   const r = new FileReader();
   r.onload = () => {
@@ -5069,7 +5097,7 @@ function restore(file) {
         if (!ok) return;
         localStorage.setItem(STORE, JSON.stringify(o.G));
         G = loadG(); if (!P()) G.cur = G.profiles[0] && G.profiles[0].id;
-        toast("Sicherung geladen."); VIEW = { v: "home" }; render();
+        bkSaved(); toast("Sicherung geladen."); VIEW = { v: "home" }; render();
       });
     } catch (e) { toast("Diese Datei ist keine Sicherung der Lern-App."); }
   };
