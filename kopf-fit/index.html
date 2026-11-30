@@ -1,0 +1,2154 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kopf-Fit</title>
+<meta name="description" content="Kopf-Fit: tägliches Gedächtnistraining für ältere Menschen – Sprichwörter, Lieder, Rechnen, Memory und mehr. Kostenlos, ohne Anmeldung.">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kopf-Fit">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* ======================= KOPF-FIT: AUSSEHEN =======================
+   Ruhig, kontrastreich, große Schrift (Atkinson Hyperlegible – für gute Lesbarkeit gemacht). --fs = Schriftgröße aus den Einstellungen. */
+:root {
+  --fs: 1;
+  --bg: #f7f2e8; --card: #ffffff; --ink: #1d2a33; --mut: #5b6770; --line: #ddd3c2;
+  --pri: #2f6f5e; --pri2: #245849; --ok: #2e8b4e; --okbg: #e3f4e6; --hint: #b26a00; --hintbg: #fff3dc;
+  --c: #2f6f5e;
+  --r: 18px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { font-size: calc(20px * var(--fs)); }
+body { overflow-x: clip; margin: 0; background: var(--bg); color: var(--ink); font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4; min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1 { font-size: 1.45rem; margin: 0; line-height: 1.2; }
+h2 { font-size: 1.15rem; margin: 1.3rem 0 .6rem; }
+h3 { font-size: 1.05rem; margin: 0 0 .6rem; }
+h3 small { font-weight: 400; color: var(--mut); font-size: .8rem; }
+.page { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
+.lead { font-size: 1.05rem; }
+.note { color: var(--mut); font-size: .85rem; margin: .5rem 0; }
+.center { text-align: center; }
+.small { font-size: .9rem; }
+.pill { display: inline-block; background: #efe6d4; border-radius: 999px; padding: .1rem .6rem; font-size: .8rem; font-weight: 700; }
+
+/* Knöpfe */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 3rem; padding: .6rem 1.2rem; border: 0; border-radius: 14px; background: var(--pri); color: #fff; font-weight: 700; font-size: 1rem; box-shadow: 0 3px 0 var(--pri2); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pri2); }
+.btn.big { width: 100%; min-height: 3.6rem; font-size: 1.15rem; margin-top: .8rem; }
+.btn .pill { color: var(--ink); }
+.btn.soft { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--pri); border: 2px solid var(--line); box-shadow: none; }
+.btn.sm { min-height: 2.6rem; padding: .3rem .8rem; font-size: .9rem; }
+.icon-btn { border: 0; background: #fff; border-radius: 50%; width: 3rem; height: 3rem; font-size: 1.4rem; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); flex: none; }
+.icon-btn.sm { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
+.col { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+.col .btn.big { margin-top: 0; }
+.bar { display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.bar h1 { flex: 1; font-size: 1.25rem; }
+.filebtn { cursor: pointer; }
+
+/* Eingaben */
+.lbl { display: block; font-weight: 700; margin: 1rem 0 .4rem; }
+.inp { width: 100%; padding: .7rem .9rem; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 1.05rem; }
+.inp:focus { outline: 3px solid #9fd0c0; border-color: var(--pri); }
+.seg { display: flex; flex-wrap: wrap; gap: .5rem; }
+.seg button { flex: 1 1 auto; min-height: 3rem; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: .4rem .8rem; font-weight: 700; }
+.seg button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.sw { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; border: 0; background: none; padding: .7rem 0; border-bottom: 1px solid #eee5d5; text-align: left; font-size: 1rem; }
+.sw i { flex: none; width: 3.2rem; height: 1.8rem; border-radius: 999px; background: #cfc6b5; position: relative; transition: .2s; }
+.sw i::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; transition: .2s; }
+.sw.on i { background: var(--pri); }
+.sw.on i::after { left: 1.6rem; }
+
+/* Karten */
+.card { background: var(--card); border-radius: var(--r); padding: 1rem; margin: 1rem 0; box-shadow: 0 2px 10px rgba(60, 40, 0, .07); }
+.c-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; flex-wrap: wrap; }
+
+/* Willkommen */
+.welcome { text-align: left; }
+.welcome .logo { font-size: 4rem; text-align: center; }
+.welcome h1 { text-align: center; margin-bottom: .5rem; }
+.welcome .lead { text-align: center; }
+
+/* Startseite */
+.hello { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; margin: .4rem 0 1rem; }
+.hello .date { color: var(--mut); font-size: 1rem; margin-top: .3rem; }
+.daily { width: 100%; display: flex; align-items: center; gap: 1rem; text-align: left; border: 0; border-radius: 22px; padding: 1.2rem; background: linear-gradient(135deg, #2f6f5e, #3f8f78); color: #fff; box-shadow: 0 5px 0 #1f4d41, 0 8px 18px rgba(30, 70, 60, .25); }
+.daily:active { transform: translateY(3px); box-shadow: 0 2px 0 #1f4d41; }
+.daily.done { background: linear-gradient(135deg, #5f8f4e, #79a865); box-shadow: 0 5px 0 #44683a; }
+.d-ico { font-size: 2.6rem; }
+.d-txt { flex: 1; display: flex; flex-direction: column; }
+.d-txt b { font-size: 1.35rem; }
+.d-txt small { font-size: .95rem; opacity: .92; }
+.d-go { font-size: 1.6rem; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; text-align: center; }
+.wd { border-radius: 12px; padding: .3rem 0; background: #f6f0e3; }
+.wd span { display: block; font-size: .8rem; color: var(--mut); font-weight: 700; }
+.wd b { font-size: 1.4rem; display: block; line-height: 1.5; }
+.wd.today { outline: 3px solid var(--pri); }
+.wd.done { background: #e4f3df; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.tile { border: 0; border-radius: var(--r); background: #fff; padding: .9rem .7rem; text-align: left; display: flex; flex-direction: column; gap: .15rem; border-left: 8px solid var(--c); box-shadow: 0 2px 8px rgba(60, 40, 0, .08); min-height: 7rem; }
+.tile:active { transform: scale(.98); }
+.t-ico { font-size: 2rem; }
+.tile b { font-size: 1rem; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
+.tile small { color: var(--mut); font-size: .8rem; line-height: 1.25; }
+
+/* Aufgabe */
+.tv { max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; }
+.tv-top { display: flex; align-items: center; gap: .7rem; }
+.prog { flex: 1; height: .8rem; background: #e7dece; border-radius: 999px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--c); border-radius: 999px; transition: width .4s; }
+.cnt { font-weight: 700; color: var(--mut); font-size: .9rem; white-space: nowrap; }
+.tv-area { margin: .8rem 0 .3rem; font-weight: 700; color: var(--c); font-size: .95rem; }
+.tv-q { display: flex; gap: .7rem; align-items: flex-start; justify-content: space-between; }
+.tv-q .q { font-size: 1.25rem; font-weight: 700; flex: 1; }
+.quote { font-size: 1.3rem; font-weight: 400; margin-top: .5rem; padding: .6rem .9rem; background: #fff; border-radius: 12px; border-left: 6px solid var(--c); }
+.qtag { display: table; font-size: .85rem; font-weight: 700; color: var(--c); background: #fff; border-radius: 999px; padding: .1rem .7rem; margin-bottom: .4rem; }
+.gap { display: inline-block; min-width: 2.6em; border-bottom: 3px dashed var(--c); text-align: center; color: var(--c); font-weight: 700; }
+.term { font-size: 2rem; font-weight: 700; margin-top: .5rem; letter-spacing: .03em; }
+.emo-in { font-size: 1.6em; vertical-align: middle; }
+.pattern { font-size: 2.1rem; margin-top: .5rem; letter-spacing: .1em; line-height: 1.5; word-break: break-all; }
+.tv-body { margin-top: 1rem; }
+.tv-pic { display: flex; justify-content: center; margin: .5rem 0 1rem; }
+.bigemo { font-size: 6rem; line-height: 1.1; }
+.bignum { font-size: 3.2rem; font-weight: 700; letter-spacing: .12em; background: #fff; border-radius: 16px; padding: 1rem 1.6rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .08); }
+.clock { width: min(62vw, 15rem); height: auto; }
+.foto { max-width: 100%; max-height: 50vh; border-radius: 16px; box-shadow: 0 3px 12px rgba(0, 0, 0, .15); }
+.money { display: flex; flex-direction: column; gap: .3rem; background: #fff; border-radius: 16px; padding: .8rem 1.1rem; font-size: 1.1rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .07); width: 100%; }
+.egrid { display: grid; gap: .4rem; font-size: 2.6rem; text-align: center; background: #fff; border-radius: 16px; padding: .7rem; }
+.egrid.c2 { grid-template-columns: repeat(2, 1fr); } .egrid.c3 { grid-template-columns: repeat(3, 1fr); } .egrid.c4 { grid-template-columns: repeat(4, 1fr); } .egrid.c5 { grid-template-columns: repeat(5, 1fr); }
+.egrid.small { font-size: 2rem; gap: .25rem; }
+
+/* Antworten */
+.opts { display: grid; gap: .7rem; }
+.opts.list { grid-template-columns: 1fr; }
+.opts.row { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+.opt { min-width: 0; overflow-wrap: anywhere; min-height: 3.6rem; border: 3px solid var(--line); background: #fff; border-radius: 16px; padding: .6rem .9rem; font-size: 1.15rem; font-weight: 700; text-align: center; transition: background .15s, border-color .15s, opacity .2s; }
+.opts.list .opt { text-align: left; }
+.opts.row .opt { font-size: 1.4rem; }
+.opts.row.emo .opt { font-size: 2.2rem; }
+.opts.bignums .opt { font-size: 1.8rem; letter-spacing: .1em; text-align: center; }
+.opts.grid { gap: .5rem; }
+.opts.grid .opt { font-size: 2.4rem; min-height: 0; padding: .3rem; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.opts.grid.txt .opt { font-family: "Atkinson Hyperlegible", sans-serif; font-size: 2.2rem; }
+.opts.grid.named .opt { aspect-ratio: auto; min-height: 5.6rem; }
+.opts.grid .opt small { font-size: .75rem; font-weight: 700; margin-top: .2rem; }
+.opts.c2 { grid-template-columns: repeat(2, 1fr); } .opts.c3 { grid-template-columns: repeat(3, 1fr); } .opts.c4 { grid-template-columns: repeat(4, 1fr); } .opts.c5 { grid-template-columns: repeat(5, 1fr); }
+.opts.c4 .opt { font-size: 2rem; }
+.opts.c5 .opt { font-size: 1.7rem; }
+.opt:active { transform: scale(.98); }
+.opt.yes { background: var(--okbg); border-color: var(--ok); color: #1d5c33; }
+.opt.yes::after { content: " ✔"; }
+.opts.grid .opt.yes::after { content: ""; }
+.opt.no { opacity: .38; border-style: dashed; }
+.opt.show, .lt.show, .tr.show { border-color: var(--ok); box-shadow: 0 0 0 4px #9edbb0; animation: pulse 1.2s infinite; }
+.opt.used { opacity: .3; pointer-events: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(46, 139, 78, .25); } }
+.shake { animation: shake .45s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.microw { margin-top: 1rem; text-align: center; }
+.mic { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: .6rem 1.3rem; font-weight: 700; font-size: 1rem; min-height: 3rem; }
+.mic.on { background: #c0392b; color: #fff; border-color: #c0392b; animation: pulse 1.2s infinite; }
+.heard { color: var(--mut); font-size: .95rem; margin-top: .4rem; min-height: 1.3em; }
+
+/* Rückmeldung */
+.tv-fb { display: none; margin-top: 1rem; border-radius: 16px; padding: .9rem 1rem; }
+.tv-fb.show { display: block; }
+.tv-fb.ok { background: var(--okbg); border: 2px solid #a9d8b5; }
+.tv-fb.hint { background: var(--hintbg); border: 2px solid #f0cf94; }
+.fb-txt { font-size: 1.15rem; font-weight: 700; }
+.tv-fb.ok .fb-txt { color: #1d5c33; }
+.tv-fb.hint .fb-txt { color: #7a4a00; }
+.fb-x { font-weight: 400; font-size: 1rem; margin-top: .3rem; color: var(--ink); }
+
+/* Memory */
+.memo { display: grid; gap: .6rem; }
+.memo.c3 { grid-template-columns: repeat(3, 1fr); } .memo.c4 { grid-template-columns: repeat(4, 1fr); }
+.mc { aspect-ratio: 3/4; border: 0; padding: 0; background: none; position: relative; perspective: 600px; }
+.mc span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; backface-visibility: hidden; transition: transform .45s; font-size: 2.6rem; }
+.mc .b { background: linear-gradient(135deg, #3f8f78, #2f6f5e); box-shadow: 0 3px 0 #1f4d41; font-size: 1.8rem; }
+.mc .f { background: #fff; border: 3px solid var(--line); transform: rotateY(180deg); }
+.mc.up .b { transform: rotateY(180deg); }
+.mc.up .f { transform: rotateY(360deg); }
+.mc.got .f { border-color: var(--ok); background: var(--okbg); }
+
+/* Einkaufszettel */
+.list-note { background: #fffdf3; border-radius: 12px; padding: .8rem 1.2rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .08); background-image: repeating-linear-gradient(transparent 0 3.3rem, #e6dcc6 3.3rem calc(3.3rem + 2px)); }
+.ln { display: flex; align-items: center; gap: 1rem; font-size: 1.4rem; font-weight: 700; height: calc(3.3rem + 2px); }
+.ln span { font-size: 2.2rem; }
+
+/* Der Reihe nach */
+.trail { position: relative; width: 100%; background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(0, 0, 0, .07); }
+.trail svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail polyline { fill: none; stroke: #9edbb0; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; }
+.tr { position: absolute; transform: translate(-50%, -50%); width: min(3.4rem, 19vw); height: min(3.4rem, 19vw); border-radius: 50%; border: 3px solid var(--ink); background: #fff; font-size: 1.5rem; font-weight: 700; }
+.tr.yes { background: var(--ok); color: #fff; border-color: var(--ok); }
+.tr.shake { animation: shake2 .45s; }
+@keyframes shake2 { 20%, 60% { transform: translate(-56%, -50%); } 40%, 80% { transform: translate(-44%, -50%); } }
+
+/* Ablauf */
+.slots { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.slots li { display: flex; gap: .6rem; align-items: center; background: #f0e9db; border-radius: 12px; padding: .5rem .8rem; min-height: 2.8rem; font-size: 1.05rem; color: var(--mut); }
+.slots li.ok { background: var(--okbg); color: #1d5c33; font-weight: 700; }
+.slots .num { font-weight: 700; }
+
+/* Buchstabensalat */
+.word { display: flex; justify-content: center; gap: .35rem; flex-wrap: wrap; margin: .5rem 0 1.2rem; }
+.word span { width: 2.6rem; height: 3.2rem; border-bottom: 4px solid var(--ink); display: grid; place-items: center; font-size: 1.9rem; font-weight: 700; }
+.word.ok span { color: var(--ok); border-color: var(--ok); }
+.letters { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+.lt { width: 3.6rem; height: 3.6rem; border-radius: 14px; border: 3px solid var(--line); background: #fff; font-size: 1.8rem; font-weight: 700; }
+.lt.used { visibility: hidden; }
+
+/* Ergebnis */
+.result { text-align: center; }
+.r-big { font-size: 5.5rem; animation: grow 1s ease-out; }
+@keyframes grow { from { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.15); } }
+
+/* Garten */
+.garden { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; background: linear-gradient(#e9f6df, #cfe9bd); border-radius: 18px; padding: .8rem; font-size: 2rem; text-align: center; }
+.fl { animation: grow .6s ease-out both; }
+.fl.empty { color: #a8c79a; animation: none; }
+
+/* Einstellungen */
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .6rem; }
+.ph { position: relative; background: #f7f2e8; border-radius: 12px; padding: .4rem; display: flex; flex-direction: column; gap: .1rem; font-size: .85rem; }
+.ph img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.ph small { color: var(--mut); }
+.ph .icon-btn { position: absolute; top: .3rem; right: .3rem; }
+.phform { background: #f7f2e8; border-radius: 12px; padding: .8rem; margin-top: .8rem; }
+.phform img { max-width: 10rem; border-radius: 10px; display: block; }
+.set .filebtn { width: 100%; margin-top: .8rem; }
+.set .row2 .filebtn { margin-top: 0; }
+.linkbox { background: #f7f2e8; border-radius: 10px; padding: .6rem .8rem; font-size: .85rem; word-break: break-all; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; text-align: center; }
+.cal b { font-size: .8rem; color: var(--mut); }
+.cal span { padding: .4rem 0; border-radius: 8px; background: #f3ede1; font-size: .9rem; }
+.cal span:empty { background: none; }
+.cal span.done { background: #9ed59a; font-weight: 700; }
+.cal span.some { background: #f6dc8b; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.tbl th, .tbl td { padding: .45rem .3rem; border-bottom: 1px solid #eee5d5; text-align: left; }
+.tbl td:nth-child(2) { color: var(--pri); letter-spacing: .1em; white-space: nowrap; }
+
+/* Ausmalen */
+.cats { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.cats button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: .5rem .9rem; font-weight: 700; font-size: .95rem; min-height: 2.8rem; }
+.cats button.on { background: var(--pri); color: #fff; border-color: var(--pri); }
+.malgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .7rem; }
+.malthumb { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: .4rem; display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; font-weight: 700; }
+.malthumb svg { width: 100%; height: auto; display: block; }
+.mal .bar h1 { font-size: 1.1rem; }
+.malbox { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0, 0, 0, .1); overflow: hidden; max-width: min(100%, 62vh * .75); margin: 0 auto; }
+.malsvg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.malsvg [data-fz] { cursor: pointer; }
+.palette { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .4rem; margin-top: .9rem; }
+.sw-col { padding: 0; min-width: 0; aspect-ratio: 1; border-radius: 50%; border: 3px solid rgba(0, 0, 0, .15); min-height: 2.4rem; }
+.sw-col.on { border: 4px solid var(--ink); transform: scale(1.12); box-shadow: 0 0 0 3px #fff inset; }
+
+/* Fenster, Hinweise */
+.modal { position: fixed; inset: 0; background: rgba(20, 25, 30, .5); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.modal-box { background: #fff; border-radius: 22px; padding: 1.4rem; max-width: 440px; width: 100%; text-align: center; }
+.m-ico { font-size: 3rem; }
+.m-msg { font-size: 1.15rem; font-weight: 700; margin: .5rem 0 1rem; }
+.m-msg small { font-weight: 400; font-size: .9rem; color: var(--mut); }
+.m-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2a33; color: #fff; padding: .8rem 1.2rem; border-radius: 14px; font-size: 1rem; z-index: 60; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
+
+@media (max-width: 380px) {
+  html { font-size: calc(18px * var(--fs)); }
+  .tiles { gap: .5rem; }
+  .palette { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+<script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
+</head><body>
+<div id="app"></div>
+<div id="toast" hidden></div>
+<script>
+/* ======================= KOPF-FIT: INHALTE =======================
+   Alle Wortlisten, Sprichwörter, Lieder, Quizfragen. Trennzeichen „|“: erst das Richtige, dann die falschen Antworten. */
+
+/* Sprichwörter: Anfang | richtiges Ende | falsch | falsch */
+const SPRICH = `Morgenstund hat|Gold im Mund|Silber in der Hand|Brot im Haus
+Wer anderen eine Grube gräbt,|fällt selbst hinein|braucht eine Schaufel|hat bald einen Teich
+Lügen haben|kurze Beine|lange Nasen|keine Ohren
+Der Apfel fällt nicht|weit vom Stamm|vom Himmel|in den Brunnen
+Wer rastet,|der rostet|der fastet|der lacht
+Übung macht|den Meister|den Lehrling|das Glück
+Aller Anfang|ist schwer|ist leicht|ist teuer
+Ende gut,|alles gut|nichts gut|Tag gut
+Ohne Fleiß|kein Preis|kein Brot|kein Haus
+Was du heute kannst besorgen,|das verschiebe nicht auf morgen|das kaufe erst am Sonntag|das bringt dir Sorgen
+Viele Köche|verderben den Brei|machen satt|kochen gut
+Wer zuletzt lacht,|lacht am besten|lacht allein|lacht am lautesten
+Der frühe Vogel|fängt den Wurm|singt am schönsten|fliegt am weitesten
+Reden ist Silber,|Schweigen ist Gold|Singen ist Kupfer|Lachen ist Bronze
+Hunde, die bellen,|beißen nicht|laufen schnell|haben Hunger
+Wo ein Wille ist,|ist auch ein Weg|ist auch ein Haus|ist auch Geld
+Kommt Zeit,|kommt Rat|kommt Regen|kommt Brot
+Stille Wasser|sind tief|sind kalt|sind klar
+Eile mit|Weile|Pfeile|Seile
+Gut Ding will|Weile haben|Geld haben|Ruhe haben
+In der Ruhe|liegt die Kraft|liegt der Hund|liegt das Geld
+Wer nicht wagt,|der nicht gewinnt|der nicht verliert|der bleibt zu Haus
+Auf Regen folgt|Sonnenschein|Hagelschlag|Schneefall
+Doppelt genäht|hält besser|sieht schöner aus|dauert länger
+Es ist nicht alles Gold,|was glänzt|was teuer ist|was gelb ist
+Wie man in den Wald hineinruft,|so schallt es heraus|so kommt der Förster|so fallen die Blätter
+Ein Unglück kommt|selten allein|immer am Montag|nie wieder
+Steter Tropfen|höhlt den Stein|füllt das Fass|macht nass
+Kleider machen|Leute|Mode|Freude
+Wer A sagt,|muss auch B sagen|muss auch C sagen|darf jetzt schweigen
+Was Hänschen nicht lernt,|lernt Hans nimmermehr|lernt Gretchen|lernt er in der Schule
+Besser spät|als nie|als früh|als morgen
+Geteiltes Leid|ist halbes Leid|ist doppeltes Leid|ist kein Leid
+Geteilte Freude|ist doppelte Freude|ist halbe Freude|ist keine Freude
+Die dümmsten Bauern|haben die dicksten Kartoffeln|haben die größten Kühe|haben die schönsten Höfe
+Man soll den Tag nicht|vor dem Abend loben|vor dem Morgen loben|nach dem Essen loben
+Wer im Glashaus sitzt,|sollte nicht mit Steinen werfen|sollte die Fenster putzen|hat es immer warm
+Besser den Spatz in der Hand|als die Taube auf dem Dach|als die Katze im Sack|als den Vogel im Käfig
+Wenn die Katze aus dem Haus ist,|tanzen die Mäuse auf dem Tisch|schlafen die Hunde|kommt der Regen
+Hochmut kommt|vor dem Fall|nach dem Essen|mit dem Alter
+Neue Besen|kehren gut|sind teuer|stehen in der Ecke
+Scherben bringen|Glück|Ärger|Geld
+Lachen ist|die beste Medizin|sehr anstrengend|nicht erlaubt
+Gelegenheit macht|Diebe|Freunde|Arbeit
+Hunger ist|der beste Koch|sehr lästig|bald vorbei
+Kleinvieh macht|auch Mist|viel Lärm|nichts aus
+Morgen, morgen, nur nicht heute,|sagen alle faulen Leute|sagen alle klugen Leute|sagt der Bäcker
+Andere Länder,|andere Sitten|andere Preise|andere Zeiten
+Wer den Pfennig nicht ehrt,|ist des Talers nicht wert|hat kein Geld|ist ein Dieb
+Ein gutes Gewissen ist|ein sanftes Ruhekissen|ein schweres Gepäck|ein teures Gut
+Was ich nicht weiß,|macht mich nicht heiß|macht mich nicht kalt|sag ich nicht
+Probieren geht|über Studieren|vor dem Essen|schnell vorbei
+Wer schön sein will,|muss leiden|muss lachen|muss sparen
+Einem geschenkten Gaul|schaut man nicht ins Maul|gibt man keinen Hafer|schaut man auf die Hufe
+Gleich und gleich|gesellt sich gern|streitet sich gern|ist langweilig
+Die Katze lässt das|Mausen nicht|Schlafen nicht|Fressen nicht
+Den Letzten|beißen die Hunde|holt der Bus|lobt der Lehrer
+Wer suchet,|der findet|der wartet|der fragt
+Alte Liebe|rostet nicht|kostet nichts|rostet schnell
+Ordnung ist|das halbe Leben|der ganze Tag|sehr langweilig`;
+
+/* Lieder und Gedichte: Titel | Zeile mit ___ | richtig | falsch | falsch  (alles alte, freie Texte) */
+const LIEDER = `Alle Vögel sind schon da|Alle Vögel sind schon da, alle Vögel, ___!|alle|viele|keine
+Alle meine Entchen|Alle meine Entchen schwimmen auf dem ___|See|Fluss|Meer
+Alle meine Entchen|Köpfchen in das Wasser, ___ in die Höh'|Schwänzchen|Füßchen|Flügel
+Hänschen klein|Hänschen klein ging allein in die ___ Welt hinein|weite|große|schöne
+Kommt ein Vogel geflogen|Kommt ein Vogel geflogen, setzt sich nieder auf mein' ___|Fuß|Hand|Kopf
+Der Mond ist aufgegangen|Der Mond ist aufgegangen, die goldnen ___ prangen|Sternlein|Blümlein|Lichter
+Der Lindenbaum|Am Brunnen vor dem Tore, da steht ein ___|Lindenbaum|Apfelbaum|Tannenbaum
+Ein Männlein steht im Walde|Ein Männlein steht im Walde ganz still und ___|stumm|krumm|allein
+Kein schöner Land|Kein schöner Land in dieser Zeit, als hier das unsre weit und ___|breit|frei|klein
+Muss i denn|Muss i denn, muss i denn zum ___ hinaus|Städtele|Dörfle|Häusle
+Hoch auf dem gelben Wagen|Hoch auf dem gelben Wagen sitz ich beim ___ vorn|Schwager|Bauern|Kutscher
+Die Gedanken sind frei|Die Gedanken sind ___, wer kann sie erraten?|frei|schön|klug
+Heidenröslein|Sah ein Knab ein Röslein stehn, Röslein auf der ___|Heiden|Wiesen|Straßen
+Stille Nacht|Stille Nacht, heilige Nacht, alles schläft, einsam ___|wacht|lacht|singt
+O Tannenbaum|O Tannenbaum, o Tannenbaum, wie grün sind deine ___|Blätter|Zweige|Äste
+Weißt du, wie viel Sternlein stehen|Weißt du, wie viel Sternlein stehen an dem blauen ___?|Himmelszelt|Himmelsbogen|Firmament
+Guten Abend, gut' Nacht|Guten Abend, gut' Nacht, mit Rosen ___|bedacht|gemacht|bewacht
+Ode an die Freude|Freude, schöner Götterfunken, Tochter aus ___|Elysium|Arkadien|Italien
+Das Wandern|Das Wandern ist des ___ Lust|Müllers|Bauern|Schusters
+Winter ade|Winter ade, Scheiden tut ___|weh|gut|leid
+Fuchs, du hast die Gans gestohlen|Fuchs, du hast die Gans gestohlen, gib sie wieder ___|her|zurück|mir
+Kuckuck, Kuckuck|Kuckuck, Kuckuck, ruft's aus dem ___|Wald|Baum|Feld
+Laterne, Laterne|Laterne, Laterne, Sonne, Mond und ___|Sterne|Ferne|Kerne
+Schlaf, Kindlein, schlaf|Schlaf, Kindlein, schlaf, der Vater hüt' die ___|Schaf|Kuh|Gans
+Summ, summ, summ|Summ, summ, summ, Bienchen, summ ___|herum|nach Haus|im Kreis
+Ein Vogel wollte Hochzeit machen|Ein Vogel wollte Hochzeit machen in dem grünen ___|Walde|Garten|Felde
+Bruder Jakob|Bruder Jakob, schläfst du noch? Hörst du nicht die ___?|Glocken|Vögel|Kinder
+Grün, grün, grün|Grün, grün, grün sind alle meine ___|Kleider|Blätter|Schuhe
+Auf der Mauer, auf der Lauer|Auf der Mauer, auf der Lauer sitzt 'ne kleine ___|Wanze|Katze|Maus
+Morgen kommt der Weihnachtsmann|Morgen kommt der Weihnachtsmann, kommt mit seinen ___|Gaben|Rentieren|Schlitten
+Leise rieselt der Schnee|Leise rieselt der ___, still und starr ruht der See|Schnee|Regen|Sand
+Advent, Advent|Advent, Advent, ein Lichtlein ___|brennt|leuchtet|strahlt
+Hänsel und Gretel|Hänsel und Gretel verliefen sich im ___|Wald|Dorf|Garten
+Goethe: Erlkönig|Wer reitet so spät durch Nacht und ___?|Wind|Regen|Sturm
+Schiller: Die Glocke|Fest gemauert in der Erden steht die Form, aus ___ gebrannt|Lehm|Stein|Ton
+Wilhelm Busch: Max und Moritz|Ach, was muss man oft von bösen ___ hören oder lesen!|Kindern|Buben|Leuten
+Gedicht: Dunkel war's|Dunkel war's, der Mond schien ___|helle|dunkel|trübe
+Fontane: Ribbeck|Herr von Ribbeck auf Ribbeck im ___|Havelland|Sauerland|Rheinland
+Heine: Die Loreley|Ich weiß nicht, was soll es bedeuten, dass ich so ___ bin|traurig|müde|fröhlich
+Mörike: Er ist's|Frühling lässt sein blaues ___ wieder flattern durch die Lüfte|Band|Tuch|Kleid
+Rilke: Herbsttag|Herr: es ist Zeit. Der Sommer war sehr ___|groß|heiß|lang
+Eichendorff: Mondnacht|Es war, als hätt' der Himmel die Erde still ___|geküsst|gegrüßt|bedeckt
+Goethe: Der Zauberlehrling|Walle! walle manche ___|Strecke|Straße|Runde
+Ich geh mit meiner Laterne|Ich geh mit meiner Laterne und meine Laterne mit ___|mir|dir|uns
+Horch, was kommt von draußen rein|Horch, was kommt von draußen rein? Hollahi, ___!|hollaho|hollahe|hallo`;
+
+/* Gegenteile */
+const GEGEN = `groß|klein
+hell|dunkel
+warm|kalt
+jung|alt
+schnell|langsam
+laut|leise
+voll|leer
+oben|unten
+hoch|tief
+dick|dünn
+lang|kurz
+schwer|leicht
+nass|trocken
+Tag|Nacht
+süß|sauer
+hart|weich
+früh|spät
+arm|reich
+stark|schwach
+offen|geschlossen
+krank|gesund
+lachen|weinen
+kommen|gehen
+kaufen|verkaufen
+geben|nehmen
+Anfang|Ende
+Sommer|Winter
+sauber|schmutzig
+fröhlich|traurig
+mutig|ängstlich
+fleißig|faul
+teuer|billig
+nah|fern
+viel|wenig
+immer|nie
+links|rechts
+vorne|hinten
+innen|außen
+richtig|falsch
+gewinnen|verlieren
+Frage|Antwort
+Krieg|Frieden
+wach|müde
+scharf|stumpf
+gerade|krumm
+wild|zahm
+neu|gebraucht
+Ebbe|Flut
+Himmel|Erde
+Freund|Feind`;
+
+/* Gruppen (Oberbegriffe): Name | Mitglieder; „nah“ = ähnliche Gruppe für schwere Aufgaben */
+const GRUPPEN = [
+  ["Obst", "Apfel Birne Kirsche Pflaume Banane Erdbeere Orange Weintraube", "Gemüse"],
+  ["Gemüse", "Karotte Kartoffel Gurke Kohl Zwiebel Erbse Spinat Lauch Bohne", "Obst"],
+  ["Tiere vom Bauernhof", "Kuh Schwein Huhn Pferd Schaf Ziege Gans Ente", "Tiere im Wald"],
+  ["Tiere im Wald", "Reh Fuchs Hirsch Wildschwein Eichhörnchen Dachs Igel Hase", "Tiere vom Bauernhof"],
+  ["Möbel", "Tisch Stuhl Schrank Bett Sofa Kommode Regal Sessel", "Geschirr"],
+  ["Werkzeug", "Hammer Zange Säge Schraubenzieher Feile Bohrer Meißel Hobel", "Geschirr"],
+  ["Kleidung", "Hose Hemd Jacke Rock Pullover Mantel Bluse Socken", "Möbel"],
+  ["Blumen", "Rose Tulpe Nelke Veilchen Lilie Sonnenblume Gänseblümchen Dahlie", "Bäume"],
+  ["Bäume", "Eiche Buche Birke Tanne Linde Kastanie Ahorn Fichte", "Blumen"],
+  ["Musikinstrumente", "Geige Klavier Trompete Gitarre Flöte Trommel Akkordeon Harfe", "Werkzeug"],
+  ["Berufe", "Bäcker Lehrer Arzt Schneider Maurer Bauer Friseur Tischler", "Möbel"],
+  ["Getränke", "Wasser Tee Kaffee Saft Milch Kakao Limonade Sprudel", "Obst"],
+  ["Geschirr", "Teller Tasse Schüssel Topf Pfanne Kanne Glas Becher", "Möbel"],
+  ["Fahrzeuge", "Auto Bus Zug Fahrrad Straßenbahn Lastwagen Motorrad Traktor", "Werkzeug"],
+  ["Vögel", "Amsel Spatz Meise Taube Storch Rabe Specht Möwe", "Tiere im Wald"],
+  ["Farben", "Rot Blau Grün Gelb Weiß Schwarz Lila Braun", "Wetter"],
+  ["Körperteile", "Arm Bein Kopf Hand Fuß Nase Ohr Knie", "Kleidung"],
+  ["Wetter", "Regen Schnee Sonnenschein Wind Nebel Gewitter Hagel Frost", "Farben"],
+  ["Städte in Deutschland", "Berlin Hamburg München Köln Dresden Leipzig Bremen Stuttgart", "Länder"],
+  ["Länder", "Frankreich Italien Spanien Polen Österreich Schweiz Dänemark Belgien", "Städte in Deutschland"],
+  ["Wochentage", "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag", "Monate"],
+  ["Monate", "Januar Februar März April Mai Juni Juli August", "Wochentage"]
+].map(([n, m, nah]) => ({ n, m: m.split(" "), nah }));
+
+/* Was gehört zusammen? */
+const PAARE = `Messer|Gabel
+Schloss|Schlüssel
+Topf|Deckel
+Nadel|Faden
+Hammer|Nagel
+Tasse|Untertasse
+Brief|Briefmarke
+Kerze|Streichholz
+Zahnbürste|Zahnpasta
+Pinsel|Farbe
+Salz|Pfeffer
+Brot|Butter
+Füller|Tinte
+Angel|Fisch
+Hund|Leine
+Blume|Vase
+Lampe|Glühbirne
+Buch|Lesezeichen
+Kamm|Bürste
+Schuh|Schnürsenkel
+Regen|Schirm
+Schaufel|Eimer
+Löffel|Suppe
+Tür|Klinke
+Bett|Kopfkissen
+Kaffee|Kuchen
+Uhr|Zeiger
+Koffer|Reise
+Ball|Tor
+Wolle|Stricknadeln`;
+
+/* Bilder mit Namen (Bild benennen, Einkaufsliste, Merken, Buchstabensalat). e = essbar */
+const BILDER = `🍎|Apfel|e
+🍌|Banane|e
+🍐|Birne|e
+🍒|Kirschen|e
+🍓|Erdbeere|e
+🍇|Weintrauben|e
+🍋|Zitrone|e
+🥕|Karotte|e|Möhre Mohrrübe
+🥔|Kartoffel|e
+🥒|Gurke|e
+🌽|Mais|e
+🍞|Brot|e
+🧀|Käse|e
+🥚|Ei|e|Eier
+🥛|Milch|e
+☕|Kaffee|e
+🍰|Kuchen|e|Torte
+🍯|Honig|e
+🧈|Butter|e
+🐟|Fisch|e
+🐶|Hund
+🐱|Katze
+🐮|Kuh
+🐷|Schwein
+🐴|Pferd
+🐑|Schaf
+🐔|Huhn|e|Henne
+🦆|Ente
+🐦|Vogel
+🦋|Schmetterling
+🐝|Biene
+🐌|Schnecke
+🐸|Frosch
+🦔|Igel
+🐿️|Eichhörnchen
+🌳|Baum
+🌷|Tulpe
+🌹|Rose
+🌻|Sonnenblume
+🍄|Pilz
+☀️|Sonne
+🌙|Mond
+⭐|Stern
+☁️|Wolke
+☂️|Regenschirm|-|Schirm
+❄️|Schneeflocke|-|Schnee
+🏠|Haus
+🚗|Auto
+🚲|Fahrrad|-|Rad
+🚂|Lokomotive|-|Zug Eisenbahn Lok
+✈️|Flugzeug
+⛵|Segelboot|-|Boot Schiff
+🔑|Schlüssel
+✂️|Schere
+🔨|Hammer
+👓|Brille
+⌚|Uhr|-|Armbanduhr
+📖|Buch
+✉️|Brief|-|Umschlag
+🕯️|Kerze
+🎁|Geschenk|-|Paket
+🎈|Luftballon|-|Ballon
+👒|Hut
+🧦|Socken|-|Strümpfe
+👞|Schuh
+🪑|Stuhl
+🛏️|Bett
+🚪|Tür
+🔔|Glocke
+🎻|Geige
+🎺|Trompete
+🥁|Trommel
+🎹|Klavier
+📞|Telefon
+📻|Radio
+🧶|Wolle|-|Wollknäuel
+🌲|Tanne|-|Tannenbaum
+⚽|Fußball|-|Ball
+🍷|Wein|e|Weinglas
+🥨|Brezel|e
+🍅|Tomate|e
+🧅|Zwiebel|e`.split("\n").map(l => { const [e, n, f, alt] = l.split("|"); return { e, n, food: f === "e", alt: alt ? alt.split(" ") : [] }; });
+
+/* Satz ergänzen: Satz mit ___ | richtig */
+const SAETZE = `Im Winter fällt ___.|Schnee
+Die Kuh gibt ___.|Milch
+Den Kuchen backt man im ___.|Ofen
+Die Biene macht ___.|Honig
+Nachts scheint der ___.|Mond
+Wenn es regnet, nimmt man einen ___ mit.|Schirm
+Die Henne legt ein ___.|Ei
+Im Herbst fallen die ___ von den Bäumen.|Blätter
+Den Kaffee trinkt man aus einer ___.|Tasse
+Die Suppe isst man mit dem ___.|Löffel
+Der Bäcker backt ___.|Brot
+Am Sonntag läuten die ___.|Glocken
+Den Garten gießt man mit der ___.|Gießkanne
+Der Fisch schwimmt im ___.|Wasser
+Der Zug hält am ___.|Bahnhof
+Zum Nähen braucht man Nadel und ___.|Faden
+Den Brief wirft man in den ___.|Briefkasten
+Mit dem Schlüssel schließt man die ___ auf.|Tür
+Beim Arzt wartet man im ___.|Wartezimmer
+Morgens geht die ___ auf.|Sonne
+Das Brot schneidet man mit dem ___.|Messer
+Im Sommer geht man gern ins ___.|Schwimmbad
+Die Uhrzeit sieht man auf der ___.|Uhr
+Wenn man müde ist, geht man ins ___.|Bett
+Zum Geburtstag zündet man ___ an.|Kerzen
+Die Wäsche trocknet auf der ___.|Leine
+Der Hund wohnt in der ___.|Hundehütte
+Auf dem Wochenmarkt kauft man frisches ___.|Gemüse
+Im Kino schaut man einen ___.|Film
+Wenn es dunkel wird, macht man das ___ an.|Licht`;
+
+/* Abläufe in der richtigen Reihenfolge */
+const ABLAUF = [
+  ["Kaffee kochen", "Wasser einfüllen|Kaffeepulver in den Filter|Maschine einschalten|Kaffee einschenken"],
+  ["Einen Brief verschicken", "Brief schreiben|In den Umschlag stecken|Briefmarke aufkleben|In den Briefkasten werfen"],
+  ["Einen Kuchen backen", "Zutaten abwiegen|Teig rühren|In die Form füllen|Im Ofen backen|Kuchen anschneiden"],
+  ["Zähne putzen", "Zahnpasta auf die Bürste|Zähne bürsten|Mund ausspülen|Bürste abspülen"],
+  ["Tee kochen", "Wasser kochen|Teebeutel in die Tasse|Heißes Wasser aufgießen|Tee ziehen lassen|Tee trinken"],
+  ["Wäsche waschen", "Wäsche sortieren|In die Maschine legen|Waschpulver einfüllen|Maschine starten|Wäsche aufhängen"],
+  ["Eine Blume pflanzen", "Loch graben|Blume hineinsetzen|Erde andrücken|Gießen"],
+  ["Ein Spiegelei braten", "Pfanne erhitzen|Butter hineingeben|Ei aufschlagen|Ei braten lassen|Auf den Teller geben"],
+  ["Einkaufen gehen", "Einkaufszettel schreiben|Zum Geschäft gehen|Waren in den Korb legen|An der Kasse bezahlen|Nach Hause tragen"],
+  ["Der Morgen", "Der Wecker klingelt|Aufstehen|Waschen|Anziehen|Frühstücken"],
+  ["Ein Geschenk einpacken", "Papier zuschneiden|Geschenk einwickeln|Mit Klebeband festkleben|Schleife binden"],
+  ["Kartoffeln kochen", "Kartoffeln schälen|In den Topf mit Wasser legen|Salz dazugeben|Kochen lassen|Wasser abgießen"],
+  ["Telefonieren", "Hörer abnehmen|Nummer wählen|Warten, bis jemand abnimmt|Miteinander sprechen|Auflegen"],
+  ["Die Jahreszeiten", "Frühling|Sommer|Herbst|Winter"],
+  ["Der Tag", "Morgen|Mittag|Nachmittag|Abend|Nacht"],
+  ["Ein Menschenleben", "Baby|Kind|Jugendlicher|Erwachsener|Rentner"],
+  ["Vom Korn zum Brot", "Korn säen|Getreide ernten|Mehl mahlen|Teig kneten|Brot backen"],
+  ["Ein Butterbrot", "Brotscheibe abschneiden|Butter streichen|Belag drauflegen|Abbeißen"],
+  ["Ein Bad nehmen", "Wasser einlassen|In die Wanne steigen|Waschen|Aussteigen|Abtrocknen"],
+  ["Ein Apfelbaum", "Blüten im Frühling|Kleine grüne Äpfel|Rote reife Äpfel|Äpfel pflücken"],
+  ["Die Woche", "Montag|Dienstag|Mittwoch|Donnerstag|Freitag"],
+  ["Ein Ausflug mit dem Auto", "Einsteigen|Anschnallen|Motor starten|Losfahren|Parken"]
+].map(([n, s]) => ({ n, s: s.split("|") }));
+
+/* Damals – Erinnerungen an früher: Frage | richtig | falsch | falsch */
+const DAMALS = `Wie hieß das Geld in der Bundesrepublik vor dem Euro?|D-Mark|Taler|Schilling
+Wie viele Pfennige hatte eine Mark?|100|10|1000
+In welchem Jahr gab es den Euro zum ersten Mal als Bargeld?|2002|1990|1985
+In welcher Stadt wurde Deutschland 1954 Fußball-Weltmeister?|Bern|Rom|London
+Wie nennt man den Sieg der deutschen Fußballer 1954?|Das Wunder von Bern|Das Wunder von Wien|Das Spiel des Jahrhunderts
+Welches Auto nannte man liebevoll „Käfer“?|VW Käfer|Opel Kadett|Ford Taunus
+Welches kleine Auto fuhren viele Menschen in der DDR?|Trabant|Käfer|Mercedes
+In welchem Jahr fiel die Berliner Mauer?|1989|1979|1999
+In welchem Jahr wurde die Berliner Mauer gebaut?|1961|1945|1975
+An welchem Tag feiern wir den Tag der Deutschen Einheit?|3. Oktober|1. Mai|24. Juni
+Wer betrat 1969 als erster Mensch den Mond?|Neil Armstrong|Juri Gagarin|Charles Lindbergh
+Wer flog 1961 als erster Mensch ins Weltall?|Juri Gagarin|Neil Armstrong|Sigmund Jähn
+Womit wählte man früher am Telefon die Nummer?|Mit der Wählscheibe|Mit einer Fernbedienung|Mit einem Hebel
+Wie heißt die Nachrichtensendung der ARD, die es schon seit 1952 gibt?|Tagesschau|heute|Abendschau
+Wie heißt die Nachrichtensendung im ZDF?|heute|Tagesschau|Aktuelle Kamera
+Wie hieß die Nachrichtensendung im Fernsehen der DDR?|Aktuelle Kamera|Tagesschau|heute
+Wer sang „Marmor, Stein und Eisen bricht“?|Drafi Deutscher|Roy Black|Heino
+Wer sang „Ganz in Weiß“?|Roy Black|Peter Alexander|Freddy Quinn
+Wer sang „Junge, komm bald wieder“?|Freddy Quinn|Udo Jürgens|Rex Gildo
+Wer sang „Schöne Maid“?|Tony Marshall|Heino|Roland Kaiser
+Wer sang „Griechischer Wein“?|Udo Jürgens|Peter Maffay|Howard Carpendale
+Wer sang „Er gehört zu mir“?|Marianne Rosenberg|Nicole|Vicky Leandros
+Wer gewann 1982 mit „Ein bisschen Frieden“ den Grand Prix?|Nicole|Nena|Katja Ebstein
+Wer sang „Die kleine Kneipe“?|Peter Alexander|Freddy Quinn|Heintje
+Wer sang „Mendocino“?|Michael Holm|Bernd Clüver|Jürgen Marcus
+Wer sang „Aber bitte mit Sahne“?|Udo Jürgens|Peter Alexander|Reinhard Mey
+Wer sang „Theo, wir fahr'n nach Lodz“?|Vicky Leandros|Mireille Mathieu|Nana Mouskouri
+Wer war der erste Bundeskanzler?|Konrad Adenauer|Willy Brandt|Helmut Schmidt
+Welcher Bundeskanzler kniete 1970 in Warschau nieder?|Willy Brandt|Konrad Adenauer|Helmut Kohl
+Welcher Bundeskanzler gilt als „Kanzler der Einheit“?|Helmut Kohl|Helmut Schmidt|Gerhard Schröder
+Wer gilt als „Vater des Wirtschaftswunders“?|Ludwig Erhard|Konrad Adenauer|Walter Scheel
+Welche Figur sagt den Kindern im Fernsehen „Gute Nacht“?|Das Sandmännchen|Die Maus|Pumuckl
+Wie heißt der kleine Kobold mit roten Haaren beim Meister Eder?|Pumuckl|Rumpelstilzchen|Heinzelmann
+Wie heißt der Salamander aus den Heftchen vom Schuhgeschäft?|Lurchi|Mecki|Fix
+Womit hörte man früher Musik von Schallplatten?|Mit dem Plattenspieler|Mit dem Fernseher|Mit dem Telefon
+Womit wusch man früher die Wäsche von Hand?|Mit dem Waschbrett|Mit dem Bügelbrett|Mit dem Nudelbrett
+Womit heizte man früher oft die Wohnung?|Mit dem Kohleofen|Mit der Klimaanlage|Mit dem Föhn
+Was klebte man früher beim Einkaufen in ein kleines Heft?|Rabattmarken|Fahrkarten|Kinokarten
+Was war ein Petticoat?|Ein weiter Unterrock|Ein Hut|Ein Tanzschuh
+Was musste man mit dem Film aus dem Fotoapparat machen?|Entwickeln lassen|Waschen|Bügeln
+In welcher Stadt waren 1972 die Olympischen Spiele?|München|Berlin|Hamburg
+In welchem Land wurde Deutschland 1990 Fußball-Weltmeister?|Italien|Spanien|Mexiko
+Welcher Fußballer wurde „der Kaiser“ genannt?|Franz Beckenbauer|Gerd Müller|Uwe Seeler
+Welcher Fußballer hieß „der Bomber der Nation“?|Gerd Müller|Fritz Walter|Sepp Maier
+Welcher Tennisspieler gewann 1985 mit 17 Jahren Wimbledon?|Boris Becker|Michael Stich|Björn Borg
+Welche Tennisspielerin gewann 1988 alle großen Turniere und Olympia-Gold?|Steffi Graf|Martina Navratilova|Anke Huber
+Wer moderierte „Wetten, dass..?“ am längsten?|Thomas Gottschalk|Frank Elstner|Hans-Joachim Kulenkampff
+Wer moderierte die Show „Am laufenden Band“?|Rudi Carrell|Peter Frankenfeld|Dieter Thomas Heck
+Wer moderierte das Rate-Spiel „Was bin ich?“|Robert Lembke|Wim Thoelke|Hans Rosenthal
+Wer moderierte die Quizsendung „Dalli Dalli“?|Hans Rosenthal|Rudi Carrell|Robert Lembke
+Wie hieß „Ekel Alfred“ mit Nachnamen?|Tetzlaff|Schmidt|Krause
+Was bedeutet die Abkürzung DDR?|Deutsche Demokratische Republik|Deutsche Druck-Reihe|Deutscher Dampfer-Ring
+Wo kaufte man früher Mehl, Zucker und Seife im kleinen Laden um die Ecke?|Im Tante-Emma-Laden|Im Baumarkt|An der Tankstelle
+Was brachte der Milchmann früher an die Haustür?|Milch in Flaschen|Zeitungen|Briefe
+Welcher Kommissar ermittelte im ZDF über 280 Folgen lang?|Derrick|Schimanski|Kojak
+Wer war der erste Fernsehkoch in Deutschland?|Clemens Wilmenrod|Alfred Biolek|Johann Lafer`;
+
+/* Märchen */
+const MAERCHEN = `Wer schläft hundert Jahre lang?|Dornröschen|Schneewittchen|Rapunzel
+Wer verliert auf der Treppe einen Schuh?|Aschenputtel|Rotkäppchen|Dornröschen
+Wer lässt ihr langes Haar aus dem Turm herunter?|Rapunzel|Frau Holle|Schneewittchen
+Wer trifft im Wald den bösen Wolf?|Rotkäppchen|Aschenputtel|Gretel
+Wer wohnt bei den sieben Zwergen?|Schneewittchen|Dornröschen|Rapunzel
+Wie viele Geißlein hatte die alte Geiß?|Sieben|Drei|Zwölf
+Wer spinnt Stroh zu Gold?|Rumpelstilzchen|Der Froschkönig|Frau Holle
+Was passiert, wenn Frau Holle die Betten schüttelt?|Es schneit|Es regnet|Es donnert
+Woraus ist das Haus der Hexe bei Hänsel und Gretel?|Aus Lebkuchen|Aus Stroh|Aus Glas
+Welche Tiere sind die Bremer Stadtmusikanten?|Esel, Hund, Katze, Hahn|Pferd, Kuh, Schaf, Gans|Bär, Wolf, Fuchs, Hase
+Wen wirft die Prinzessin im Märchen „Der Froschkönig“ an die Wand?|Den Frosch|Den König|Den Diener
+Wer hat einen Spiegel, der sprechen kann?|Die böse Königin|Frau Holle|Die Hexe
+Womit sticht sich Dornröschen in den Finger?|Mit einer Spindel|Mit einer Nadel|Mit einer Rose
+Wer hat viele deutsche Märchen gesammelt und aufgeschrieben?|Die Brüder Grimm|Goethe|Schiller
+Wer hat sieben auf einen Streich erledigt?|Das tapfere Schneiderlein|Der gestiefelte Kater|Hans im Glück
+Was bekommt Hans im Glück am Anfang als Lohn?|Einen Klumpen Gold|Eine Kuh|Ein Schwein
+Wer trägt Stiefel und hilft seinem Herrn?|Der gestiefelte Kater|Der Wolf|Der Esel`;
+
+/* Allgemeinwissen, leicht */
+const WISSEN = `Wie viele Tage hat eine Woche?|7|5|10
+Wie viele Monate hat ein Jahr?|12|10|14
+Wie viele Minuten hat eine Stunde?|60|100|30
+Wie viele Stunden hat ein Tag?|24|12|20
+Welcher Monat hat die wenigsten Tage?|Februar|April|November
+In welchem Monat ist Weihnachten?|Dezember|November|Januar
+Was ist die Hauptstadt von Deutschland?|Berlin|Bonn|Frankfurt
+Was ist die Hauptstadt von Frankreich?|Paris|Lyon|Marseille
+Was ist die Hauptstadt von Italien?|Rom|Mailand|Neapel
+Was ist die Hauptstadt von Österreich?|Wien|Salzburg|Graz
+Was ist die Hauptstadt von Spanien?|Madrid|Barcelona|Sevilla
+Was ist die Hauptstadt von England?|London|Manchester|Liverpool
+Welcher Fluss fließt durch Köln?|Rhein|Elbe|Donau
+Welcher Fluss fließt durch Hamburg?|Elbe|Rhein|Weser
+Welcher Fluss fließt durch Wien?|Donau|Rhein|Main
+Welcher Fluss fließt durch Frankfurt?|Main|Elbe|Spree
+Welcher Fluss fließt durch Berlin?|Spree|Isar|Main
+Welcher Fluss fließt durch München?|Isar|Spree|Elbe
+Wie heißt der höchste Berg Deutschlands?|Zugspitze|Brocken|Feldberg
+An welchem Meer liegt die Insel Rügen?|Ostsee|Nordsee|Mittelmeer
+Wo gibt es Ebbe und Flut mit dem Wattenmeer?|Nordsee|Ostsee|Bodensee
+Wie viele Beine hat eine Spinne?|8|6|4
+Wie viele Beine hat ein Käfer?|6|8|4
+Woraus macht man Butter?|Aus Sahne|Aus Mehl|Aus Öl
+Woraus macht man Wein?|Aus Weintrauben|Aus Äpfeln|Aus Gerste
+Welche Farbe entsteht aus Blau und Gelb?|Grün|Lila|Orange
+Welche Farbe entsteht aus Rot und Gelb?|Orange|Grün|Braun
+Wie viele Spieler hat eine Fußballmannschaft auf dem Platz?|11|9|15
+Wer schrieb den „Faust“?|Johann Wolfgang von Goethe|Friedrich Schiller|Thomas Mann
+Wer komponierte die „Ode an die Freude“ in der 9. Sinfonie?|Ludwig van Beethoven|Wolfgang Amadeus Mozart|Johann Sebastian Bach
+In welcher Stadt steht das Brandenburger Tor?|Berlin|Potsdam|Brandenburg
+In welcher Stadt steht der Eiffelturm?|Paris|Rom|London
+In welcher Stadt steht der Kölner Dom?|Köln|Bonn|Aachen
+Welches ist das größte Tier der Erde?|Der Blauwal|Der Elefant|Die Giraffe
+Um welchen Stern kreist die Erde?|Um die Sonne|Um den Mond|Um den Polarstern
+Wie viele Eier sind ein Dutzend?|12|10|6
+Bei wie viel Grad kocht Wasser?|100 Grad|50 Grad|200 Grad
+Bei wie viel Grad gefriert Wasser?|0 Grad|10 Grad|minus 20 Grad
+Was misst ein Thermometer?|Die Temperatur|Das Gewicht|Die Zeit
+Welches Tier legt Eier?|Das Huhn|Die Kuh|Das Schwein
+Was frisst eine Kuh?|Gras|Fleisch|Fisch
+Wie viele Jahreszeiten gibt es?|4|3|6
+In welcher Jahreszeit blühen die meisten Blumen?|Im Frühling|Im Winter|Im Herbst
+Welche Farbe hat eine reife Zitrone?|Gelb|Rot|Blau
+Mit wie vielen Kerzen feiert man den 3. Advent?|3|1|4
+Wie viele Tage hat das Jahr?|365|300|400`;
+
+/* Ähnliche Zeichen für „Was ist anders?“: [häufig, anders] je Stufe */
+const ANDERS = [
+  [["🍎", "🍌"], ["🐱", "🐟"], ["⭐", "🌙"], ["🌻", "🚗"], ["🎈", "🍋"], ["🌳", "🌷"], ["🐶", "🐸"], ["☀️", "☁️"], ["🏠", "🚲"], ["🔔", "🔑"]],
+  [["🍎", "🍅"], ["🐱", "🐯"], ["🌼", "🌻"], ["🍊", "🍑"], ["🐑", "🐐"], ["🚗", "🚕"], ["🌲", "🌳"], ["🐝", "🐞"], ["🦆", "🐦"], ["⚽", "🏐"], ["🍐", "🍏"], ["🌷", "🌹"]],
+  [["O", "Q"], ["E", "F"], ["6", "9"], ["M", "N"], ["b", "d"], ["8", "B"], ["P", "R"], ["u", "v"], ["C", "G"], ["3", "8"], ["I", "l"], ["p", "q"]]
+];
+
+/* Einkauf: Ding | Preis in Cent */
+const WAREN = `ein Brot|250
+ein Stück Butter|180
+eine Flasche Milch|110
+zehn Eier|220
+ein Paket Kaffee|590
+eine Zeitung|150
+einen Blumenstrauß|750
+ein Kilo Äpfel|240
+ein Glas Honig|420
+ein Stück Kuchen|280
+eine Tafel Schokolade|130
+ein Kilo Kartoffeln|190
+einen Kopf Salat|120
+eine Packung Tee|260
+sechs Brötchen|270`.split("\n").map(l => { const [n, p] = l.split("|"); return { n, p: +p }; });
+
+/* Wochentage und Monate */
+const TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+/* ---------- Listen aufbereiten ---------- */
+const rows = s => s.trim().split("\n").map(l => l.split("|").map(x => x.trim()));
+const SPRICH_L = rows(SPRICH), LIEDER_L = rows(LIEDER), GEGEN_L = rows(GEGEN), PAARE_L = rows(PAARE), SAETZE_L = rows(SAETZE);
+const DAMALS_L = rows(DAMALS), MAERCHEN_L = rows(MAERCHEN), WISSEN_L = rows(WISSEN);
+
+/* ======================= KOPF-FIT: AUFGABEN =======================
+   Jede Aufgabe ist ein Objekt { type, area, key, q, say, … }.
+   Arten: choice (antippen, auch mit Vorschau „pre“ zum Merken), memory, merk (merken + finden / nur finden), trail (der Reihe nach), order (Ablauf ordnen), scramble (Buchstabensalat). */
+
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const sample = (a, k) => shuffle(a).slice(0, k);
+const euro = c => (c / 100).toFixed(2).replace(".", ",") + " €";
+const euroSay = c => { const e = Math.floor(c / 100), ct = c % 100; return ct ? `${e} Euro ${ct}` : `${e} Euro`; };
+
+/* Bereiche */
+const AREAS = [
+  { id: "ged", n: "Gedächtnis", i: "🧠", c: "#7a5cc7", d: "Merken und wiederfinden" },
+  { id: "spr", n: "Sprache", i: "💬", c: "#2f7fc1", d: "Wörter, Sprichwörter, Gegenteile" },
+  { id: "rech", n: "Rechnen und Alltag", i: "🛒", c: "#d9822b", d: "Einkaufen, Geld, Uhrzeit" },
+  { id: "auf", n: "Aufmerksamkeit", i: "👀", c: "#c0504d", d: "Genau hinschauen" },
+  { id: "log", n: "Logik", i: "🧩", c: "#2e8b6e", d: "Reihen, Abläufe, Ordnung" },
+  { id: "wis", n: "Erinnerungen und Wissen", i: "🕰️", c: "#8a6d3b", d: "Damals, Märchen, Allgemeinwissen" },
+  { id: "lied", n: "Lieder und Gedichte", i: "🎵", c: "#b8467a", d: "Bekannte Zeilen ergänzen" }
+];
+const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
+
+/* nicht zu oft dasselbe: S.seen merkt sich, wann ein Inhalt zuletzt dran war */
+function fresh(list, keyFn, k = 1) {
+  const today = dayNum(), seen = S.seen;
+  const scored = shuffle(list).map(x => ({ x, age: seen[keyFn(x)] == null ? 9999 : today - seen[keyFn(x)] }));
+  scored.sort((a, b) => b.age - a.age);
+  return scored.slice(0, k).map(o => o.x);
+}
+function markSeen(key) { if (key) S.seen[key] = dayNum(); }
+
+/* Antwort-Möglichkeiten mischen, Index der richtigen merken */
+function mk(o, right, wrongs) {
+  const opts = shuffle([right, ...wrongs]);
+  return Object.assign({ type: "choice", opts, a: opts.indexOf(right), ans: right }, o);
+}
+
+/* ---------------- GEDÄCHTNIS ---------------- */
+function tMemory(lvl) {
+  const n = [3, 5, 8][lvl - 1];
+  const cards = sample(BILDER, n).map(b => b.e);
+  return { type: "memory", area: "ged", q: A("Finden Sie die Paare! Tippen Sie zwei Karten an.", "Finde die Paare! Tippe zwei Karten an."), say: A("Finden Sie die Paare. Tippen Sie immer zwei Karten an.", "Finde die Paare. Tippe immer zwei Karten an."), cards };
+}
+function tMerk(lvl) {
+  const n = [3, 4, 5][lvl - 1], pool = sample(BILDER.filter(b => b.food), n * 2);
+  const items = pool.slice(0, n);
+  return { type: "merk", area: "ged", items, pool: shuffle(pool),
+    q: A("Ihr Einkaufszettel – merken Sie sich diese Sachen:", "Dein Einkaufszettel – merk dir diese Sachen:"),
+    say: A("Ihr Einkaufszettel. Merken Sie sich bitte: ", "Dein Einkaufszettel. Merk dir bitte: ") + items.map(b => b.n).join(", ") + ".",
+    q2: A("Was stand auf dem Einkaufszettel? Tippen Sie alles an.", "Was stand auf dem Einkaufszettel? Tippe alles an."),
+    say2: A("Was stand auf dem Einkaufszettel? Tippen Sie alles an, woran Sie sich erinnern.", "Was stand auf dem Einkaufszettel? Tippe alles an, woran du dich erinnerst.") };
+}
+function tZahl(lvl) {
+  const len = [3, 4, 5][lvl - 1];
+  let digs = [1 + rnd(9), ...Array.from({ length: len - 1 }, () => rnd(10))];
+  const num = digs.join("");
+  const vars = new Set([num]);
+  let guard = 0;
+  while (vars.size < 3 && guard++ < 50) {
+    const d = digs.slice();
+    if (rnd(2)) { const i = rnd(len - 1); [d[i], d[i + 1]] = [d[i + 1], d[i]]; } else { const i = 1 + rnd(len - 1); d[i] = (d[i] + 1 + rnd(8)) % 10; }
+    vars.add(d.join(""));
+  }
+  const fmt = s => s.replace(/(\d)(?=(\d{2})+$)/g, "$1 ");
+  const wr = [...vars].filter(v => v !== num).map(fmt);
+  return mk({ area: "ged", key: null, layout: "big",
+    pre: { html: `<div class="bignum">${fmt(num)}</div>`, q: A("Merken Sie sich diese Zahl:", "Merk dir diese Zahl:"), say: A("Merken Sie sich diese Zahl: ", "Merk dir diese Zahl: ") + [...num].join(" "), btn: A("Ich habe sie mir gemerkt", "Ich habe sie mir gemerkt") },
+    q: A("Welche Zahl haben Sie sich gemerkt?", "Welche Zahl hast du dir gemerkt?"), say: A("Welche Zahl haben Sie sich gemerkt?", "Welche Zahl hast du dir gemerkt?") }, fmt(num), wr);
+}
+function tChange(lvl) {
+  const n = [4, 6, 8][lvl - 1], pool = sample(BILDER, n + 1), grid = pool.slice(0, n).map(b => b.e);
+  const i = rnd(n), now = grid.slice(); now[i] = pool[n].e;
+  return { type: "choice", area: "ged", layout: "grid", opts: now, a: i, ans: pool[n].n,
+    pre: { html: `<div class="egrid c${n > 4 ? (n > 6 ? 4 : 3) : 2}">${grid.map(e => `<span>${e}</span>`).join("")}</div>`, q: A("Schauen Sie sich die Bilder genau an.", "Schau dir die Bilder genau an."), say: A("Schauen Sie sich die Bilder genau an. Gleich verändert sich eines.", "Schau dir die Bilder genau an. Gleich verändert sich eines."), btn: "Weiter" },
+    q: A("Ein Bild ist neu. Welches?", "Ein Bild ist neu. Welches?"), say: A("Ein Bild hat sich verändert. Tippen Sie auf das neue Bild.", "Ein Bild hat sich verändert. Tippe auf das neue Bild.") };
+}
+
+/* ---------------- SPRACHE ---------------- */
+function tSprich() {
+  const [r] = fresh(SPRICH_L, r => "sp:" + r[0]); const [anf, ok, ...wr] = r;
+  return mk({ area: "spr", key: "sp:" + anf, layout: "list", mic: true, q: `Wie geht das Sprichwort weiter?<div class="quote">„${esc(anf)} …“</div>`, say: `Wie geht das Sprichwort weiter? ${anf} …` }, ok, wr);
+}
+const GEGEN_NOT = { alt: ["neu"], neu: ["alt", "jung"], hoch: ["unten", "tief"], oben: ["tief"], tief: ["oben", "hoch"], unten: ["hoch"], jung: ["neu"], gebraucht: ["alt"], kalt: ["heiß"], weinen: ["lachen"], fröhlich: ["lachen"] };
+function tGegen(lvl) {
+  const [r] = fresh(GEGEN_L, r => "ge:" + r[0]); const sw = rnd(2), w = r[sw], ok = r[1 - sw];
+  const isNoun = /^[A-ZÄÖÜ]/.test(w);
+  const no = GEGEN_NOT[w] || [];
+  const others = shuffle(GEGEN_L.filter(x => x !== r).flat().filter(x => /^[A-ZÄÖÜ]/.test(x) === isNoun && x !== w && x !== ok && !no.includes(x))).slice(0, lvl === 1 ? 2 : 3);
+  return mk({ area: "spr", key: "ge:" + r[0], layout: "list", mic: true, q: `Was ist das Gegenteil von<div class="quote">„${esc(w)}“?</div>`, say: `Was ist das Gegenteil von ${w}?` }, ok, others);
+}
+function tBild(lvl) {
+  const [b] = fresh(BILDER, b => "bi:" + b.n);
+  const wr = sample(BILDER.filter(x => x !== b), lvl === 1 ? 2 : 3).map(x => x.n);
+  return mk({ area: "spr", key: "bi:" + b.n, layout: "list", mic: true, alt: { [b.n]: b.alt }, pic: `<div class="bigemo">${b.e}</div>`,
+    q: A("Was ist das? Sie können es auch sagen 🎤", "Was ist das? Du kannst es auch sagen 🎤"), say: "Was ist das?" }, b.n, wr);
+}
+function tSalat(lvl) {
+  const max = [5, 7, 10][lvl - 1], min = [3, 5, 6][lvl - 1];
+  const cand = BILDER.filter(b => !b.n.includes(" ") && b.n.length <= max && b.n.length >= min);
+  const [b] = fresh(cand, b => "sa:" + b.n);
+  const word = b.n.toUpperCase();
+  let letters = shuffle([...word]); let g = 0;
+  while (letters.join("") === word && g++ < 10) letters = shuffle([...word]);
+  return { type: "scramble", area: "spr", key: "sa:" + b.n, word, letters, pic: lvl < 3 ? b.e : "", ans: b.n,
+    q: lvl < 3 ? A("Die Buchstaben sind durcheinander. Tippen Sie sie in der richtigen Reihenfolge an.", "Die Buchstaben sind durcheinander. Tippe sie in der richtigen Reihenfolge an.") : A("Welches Wort ist das? Tippen Sie die Buchstaben der Reihe nach an.", "Welches Wort ist das? Tippe die Buchstaben der Reihe nach an."),
+    say: lvl < 3 ? A("Die Buchstaben sind durcheinander. Das Bild hilft Ihnen.", "Die Buchstaben sind durcheinander. Das Bild hilft dir.") : A("Welches Wort ist das? Tippen Sie die Buchstaben der Reihe nach an.", "Welches Wort ist das? Tippe die Buchstaben der Reihe nach an.") };
+}
+function tSatz(lvl) {
+  const [r] = fresh(SAETZE_L, r => "sz:" + r[1]); const [s, ok] = r;
+  const wr = sample(SAETZE_L.filter(x => x[1] !== ok).map(x => x[1]), lvl === 1 ? 2 : 3);
+  return mk({ area: "spr", key: "sz:" + ok, layout: "list", mic: true, q: `Welches Wort fehlt?<div class="quote">${esc(s).replace("___", '<span class="gap">?</span>')}</div>`, say: "Welches Wort fehlt? " + s.replace("___", "…") }, ok, wr);
+}
+function tOber(lvl) {
+  const [g] = fresh(GRUPPEN, g => "ob:" + g.n); const m = sample(g.m, 3);
+  const wr = lvl === 3 ? [g.nah, ...sample(GRUPPEN.filter(x => x.n !== g.n && x.n !== g.nah).map(x => x.n), 2)] : sample(GRUPPEN.filter(x => x.n !== g.n).map(x => x.n), 2);
+  return mk({ area: "spr", key: "ob:" + g.n, layout: "list", mic: true, q: `Was haben diese Wörter gemeinsam?<div class="quote">${m.join(" · ")}</div>`, say: "Was haben diese Wörter gemeinsam? " + m.join(", ") + "." }, g.n, wr);
+}
+function tPaar(lvl) {
+  const [r] = fresh(PAARE_L, r => "pa:" + r[0]); const sw = rnd(2), w = r[sw], ok = r[1 - sw];
+  const wr = sample(PAARE_L.filter(x => x !== r).map(x => x[rnd(2)]), lvl === 1 ? 2 : 3);
+  return mk({ area: "spr", key: "pa:" + r[0], layout: "list", mic: true, q: `Was gehört zusammen mit<div class="quote">„${esc(w)}“?</div>`, say: `Was gehört zusammen mit ${w}?` }, ok, wr);
+}
+
+/* ---------------- RECHNEN UND ALLTAG ---------------- */
+function numOpts(ok, spread, n = 3, min = 0) {
+  const s = new Set([ok]); let g = 0;
+  while (s.size < n && g++ < 100) { const d = (1 + rnd(spread)) * (rnd(2) ? 1 : -1), v = ok + d; if (v >= min) s.add(v); }
+  return [...s].filter(v => v !== ok);
+}
+function tKopf(lvl) {
+  let a, b, op, r;
+  if (lvl === 1) { op = pick(["+", "−"]); if (op === "+") { a = 2 + rnd(9); b = 1 + rnd(9); r = a + b; } else { a = 6 + rnd(14); b = 1 + rnd(a - 2); r = a - b; } }
+  else if (lvl === 2) { op = pick(["+", "−", "+"]); if (op === "+") { a = 12 + rnd(60); b = 5 + rnd(25); r = a + b; } else { a = 30 + rnd(70); b = 5 + rnd(25); r = a - b; } }
+  else { op = pick(["·", "+", "−"]); if (op === "·") { a = 2 + rnd(9); b = 2 + rnd(9); r = a * b; } else if (op === "+") { a = 25 + rnd(150); b = 15 + rnd(80); r = a + b; } else { a = 100 + rnd(150); b = 15 + rnd(90); r = a - b; } }
+  const term = `${a} ${op} ${b}`;
+  const wr = numOpts(r, lvl === 1 ? 3 : lvl === 2 ? 10 : 12, lvl === 1 ? 3 : 4).map(String);
+  return mk({ area: "rech", key: null, layout: "row", mic: true, q: `Rechnen Sie:<div class="term">${term} = ?</div>`.replace("Rechnen Sie", A("Rechnen Sie", "Rechne")), say: `${a} ${op === "+" ? "plus" : op === "−" ? "minus" : "mal"} ${b}. Wie viel ist das?` }, String(r), wr);
+}
+function tGeld(lvl) {
+  const w = pick(WAREN.filter(x => (lvl === 1 ? x.p % 50 === 0 : true)));
+  let total = w.p; const list = [w];
+  if (lvl === 3) { const w2 = pick(WAREN.filter(x => x !== w)); total += w2.p; list.push(w2); }
+  const pay = total < 500 ? 500 : total < 1000 ? 1000 : 2000, back = pay - total;
+  const step = lvl === 1 ? 50 : 10;
+  const wr = numOpts(back / step, lvl === 1 ? 3 : 8, 3, 1).map(v => euro(v * step));
+  return mk({ area: "rech", key: null, layout: "row", pic: `<div class="money">🛒 ${list.map(x => `<span>${esc(x.n)}: <b>${euro(x.p)}</b></span>`).join("")}<span>${A("Sie bezahlen", "Du bezahlst")} mit <b>${euro(pay)}</b></span></div>`,
+    q: A("Wie viel Geld bekommen Sie zurück?", "Wie viel Geld bekommst du zurück?"),
+    say: A("Sie kaufen ", "Du kaufst ") + list.map(x => `${x.n} für ${euroSay(x.p)}`).join(" und ") + A(". Sie bezahlen mit ", ". Du bezahlst mit ") + euroSay(pay) + A(". Wie viel Geld bekommen Sie zurück?", ". Wie viel Geld bekommst du zurück?"), ansSay: euroSay(back) }, euro(back), wr);
+}
+function tSumme(lvl) {
+  const n = lvl === 3 ? 3 : 2, ws = sample(WAREN.filter(x => (lvl === 1 ? x.p % 100 === 0 || x.p % 50 === 0 : true)), n);
+  const total = ws.reduce((s, x) => s + x.p, 0), step = lvl === 1 ? 50 : 10;
+  const wr = numOpts(total / step, lvl === 1 ? 3 : 6, 3, 1).map(v => euro(v * step));
+  return mk({ area: "rech", key: null, layout: "row", pic: `<div class="money">🧾 ${ws.map(x => `<span>${esc(x.n)}: <b>${euro(x.p)}</b></span>`).join("")}</div>`,
+    q: "Wie viel kostet das zusammen?", say: ws.map(x => `${x.n} für ${euroSay(x.p)}`).join(", ") + ". Wie viel kostet das zusammen?", ansSay: euroSay(total) }, euro(total), wr);
+}
+function uhrText(h, m) {
+  const H = x => ((x + 11) % 12) + 1;
+  if (m === 0) return `${H(h)} Uhr`;
+  if (m === 30) return `halb ${H(h + 1)}`;
+  if (m === 15) return `Viertel nach ${H(h)}`;
+  if (m === 45) return `Viertel vor ${H(h + 1)}`;
+  if (m < 30) return `${m} nach ${H(h)}`;
+  return `${60 - m} vor ${H(h + 1)}`;
+}
+function clockSvg(h, m) {
+  const ticks = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${50 + 40 * Math.sin(a)}" y1="${50 - 40 * Math.cos(a)}" x2="${50 + 45 * Math.sin(a)}" y2="${50 - 45 * Math.cos(a)}" stroke="#333" stroke-width="${i % 3 ? 1.5 : 3}"/>`; }).join("");
+  const nums = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${50 + 33 * Math.sin(a)}" y="${50 - 33 * Math.cos(a) + 3.6}" font-size="10" text-anchor="middle" font-weight="700" fill="#333">${i + 1}</text>`; }).join("");
+  const ha = ((h % 12) + m / 60) * Math.PI / 6, ma = m * Math.PI / 30;
+  return `<svg class="clock" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#333" stroke-width="3"/>${ticks}${nums}<line x1="50" y1="50" x2="${50 + 22 * Math.sin(ha)}" y2="${50 - 22 * Math.cos(ha)}" stroke="#222" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${50 + 36 * Math.sin(ma)}" y2="${50 - 36 * Math.cos(ma)}" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#222"/></svg>`;
+}
+function tUhr(lvl) {
+  const mins = [[0, 30], [0, 15, 30, 45], [5, 10, 20, 25, 35, 40, 50, 55, 15, 45]][lvl - 1];
+  const h = 1 + rnd(12), m = pick(mins), ok = uhrText(h, m);
+  const s = new Set([ok]); let g = 0;
+  while (s.size < 3 && g++ < 50) { const hh = rnd(3) ? h : (h % 12) + 1, mm = rnd(2) ? pick(mins) : m; const t = rnd(3) ? uhrText(hh, mm) : uhrText(Math.round(m / 5) % 12 || 12, (h % 12) * 5); s.add(t); }
+  return mk({ area: "rech", key: null, layout: "list", mic: true, pic: clockSvg(h, m), q: "Wie spät ist es?", say: "Wie spät ist es? Der kleine Zeiger zeigt die Stunden, der große rote Zeiger die Minuten." }, ok, [...s].filter(x => x !== ok));
+}
+
+/* ---------------- AUFMERKSAMKEIT ---------------- */
+function tAnders(lvl) {
+  const [same, odd] = pick(ANDERS[lvl - 1]), n = [9, 16, 20][lvl - 1], i = rnd(n);
+  const opts = Array.from({ length: n }, (_, k) => (k === i ? odd : same));
+  return { type: "choice", area: "auf", layout: "grid", cols: n === 9 ? 3 : 4, txt: lvl === 3, opts, a: i, ans: "",
+    q: A("Ein Bild ist anders. Finden Sie es!", "Ein Bild ist anders. Finde es!"), say: A("Ein Bild ist anders als die anderen. Tippen Sie es an.", "Ein Bild ist anders als die anderen. Tippe es an.") };
+}
+function tZaehlen(lvl) {
+  const [t, d] = sample(BILDER, 2);
+  const n = [3 + rnd(4), 5 + rnd(5), 7 + rnd(6)][lvl - 1], tot = [8, 14, 20][lvl - 1];
+  const extra = lvl === 3 ? sample(BILDER.filter(b => b !== t && b !== d), 1)[0] : null;
+  const arr = shuffle([...Array(n).fill(t.e), ...Array.from({ length: tot - n }, () => (extra && rnd(2) ? extra.e : d.e))]);
+  const wr = numOpts(n, 2, 3, 1).map(String);
+  return mk({ area: "auf", key: null, layout: "row", mic: true, pic: `<div class="egrid c${lvl === 1 ? 4 : 5} small">${arr.map(e => `<span>${e}</span>`).join("")}</div>`,
+    q: `Wie oft ${A("sehen Sie", "siehst du")} <span class="emo-in">${t.e}</span>?`, say: `Wie oft ${A("sehen Sie", "siehst du")} dieses Bild: ${t.n}?` }, String(n), wr);
+}
+function tTrail(lvl) {
+  const seq = lvl === 1 ? ["1", "2", "3", "4", "5", "6"] : lvl === 2 ? Array.from({ length: 10 }, (_, i) => String(i + 1)) : ["1", "A", "2", "B", "3", "C", "4", "D", "5", "E"];
+  return { type: "trail", area: "auf", seq,
+    q: lvl < 3 ? A("Tippen Sie die Zahlen der Reihe nach an: 1, 2, 3 …", "Tippe die Zahlen der Reihe nach an: 1, 2, 3 …") : A("Abwechselnd Zahl und Buchstabe: 1, A, 2, B …", "Abwechselnd Zahl und Buchstabe: 1, A, 2, B …"),
+    say: lvl < 3 ? A("Tippen Sie die Zahlen der Reihe nach an. Eins, zwei, drei und so weiter.", "Tippe die Zahlen der Reihe nach an. Eins, zwei, drei und so weiter.") : A("Tippen Sie abwechselnd eine Zahl und einen Buchstaben an. Eins, A, zwei, B und so weiter.", "Tippe abwechselnd eine Zahl und einen Buchstaben an. Eins, A, zwei, B und so weiter.") };
+}
+function tSuchen(lvl) {
+  const [t, d] = sample(BILDER, 2), tot = [9, 16, 20][lvl - 1], n = [3, 4, 5][lvl - 1];
+  const others = lvl === 1 ? [d] : sample(BILDER.filter(b => b !== t), lvl === 2 ? 2 : 3);
+  const pool = shuffle([...Array(n).fill(t), ...Array.from({ length: tot - n }, () => pick(others))]);
+  return { type: "merk", area: "auf", find: true, items: [t], pool, cols: tot === 9 ? 3 : 4,
+    q2: `${A("Tippen Sie", "Tippe")} alle <span class="emo-in">${t.e}</span> an!`, say2: `Gesucht ist: ${t.n}. ${A("Tippen Sie", "Tippe")} alle diese Bilder an.` };
+}
+
+/* ---------------- LOGIK ---------------- */
+function tReihe(lvl) {
+  let s;
+  const st = 1 + rnd(9);
+  if (lvl === 1) { const d = pick([1, 2, 10, 5]); s = Array.from({ length: 5 }, (_, i) => st * (d === 10 ? 10 : 1) + i * d); }
+  else if (lvl === 2) { const d = pick([3, 4, 5, -2, -3]); const a0 = d < 0 ? 30 + rnd(20) : st; s = Array.from({ length: 5 }, (_, i) => a0 + i * d); }
+  else { const k = rnd(3); if (k === 0) s = Array.from({ length: 5 }, (_, i) => (1 + rnd(1) + st % 3) * 2 ** i); else if (k === 1) { s = [st]; for (let i = 1; i < 5; i++) s.push(s[i - 1] + i); } else { const a = 2 + rnd(3), b = 1; s = [st]; for (let i = 1; i < 5; i++) s.push(s[i - 1] + (i % 2 ? a : -b)); } }
+  const ok = s.pop(), wr = numOpts(ok, 4, 3, 0).map(String);
+  return mk({ area: "log", key: null, layout: "row", mic: true, q: `Wie geht die Reihe weiter?<div class="term">${s.join(", ")}, ?</div>`, say: "Wie geht die Reihe weiter? " + s.join(", ") + ", und dann?" }, String(ok), wr);
+}
+function tMuster(lvl) {
+  const pats = lvl === 1 ? ["AB", "AAB", "ABB"] : lvl === 2 ? ["ABC", "AABB", "ABAC"] : ["ABCD", "AABC", "ABCB", "ABBC"];
+  const p = pick(pats), sym = sample(["🔴", "🔵", "🟡", "🟢", "⭐", "❤️", "🌙", "🍀", "🔶"], 4), L = p.length;
+  const len = L * 2 + 1 + rnd(L - 1), arr = Array.from({ length: len + 1 }, (_, i) => sym["ABCD".indexOf(p[i % L])]);
+  const ok = arr.pop(), wr = shuffle(sym.filter(x => x !== ok)).slice(0, 2);
+  return mk({ area: "log", key: null, layout: "row", emo: true, q: `Was kommt als Nächstes?<div class="pattern">${arr.join("")}<span class="gap">?</span></div>`, say: "Was kommt als Nächstes in der Reihe?" }, ok, wr);
+}
+function tAblauf(lvl) {
+  const [ab] = fresh(ABLAUF, a => "ab:" + a.n), n = [3, 4, 5][lvl - 1];
+  let steps = ab.s;
+  if (steps.length > n) { const keep = new Set(sample(steps.map((_, i) => i), n)); steps = steps.filter((_, i) => keep.has(i)); }
+  return { type: "order", area: "log", key: "ab:" + ab.n, title: ab.n, steps, ans: steps.join(", "),
+    q: `${esc(ab.n)}: ${A("Was kommt zuerst? Tippen Sie der Reihe nach.", "Was kommt zuerst? Tippe der Reihe nach.")}`, say: `${ab.n}. ${A("Bringen Sie alles in die richtige Reihenfolge. Was kommt zuerst?", "Bring alles in die richtige Reihenfolge. Was kommt zuerst?")}` };
+}
+function tPasst(lvl) {
+  const [g] = fresh(GRUPPEN.filter(g => g.n !== "Wochentage" && g.n !== "Monate"), g => "pn:" + g.n);
+  const m = sample(g.m, lvl === 1 ? 2 : 3);
+  const from = lvl === 3 ? GRUPPEN.find(x => x.n === g.nah) : pick(GRUPPEN.filter(x => x.n !== g.n && x.n !== g.nah));
+  const odd = pick(from.m.filter(x => !g.m.includes(x)));
+  return mk({ area: "log", key: "pn:" + g.n, layout: "list", mic: true, why: `Die anderen gehören zu: ${g.n}.`, q: "Was passt nicht dazu?", say: "Was passt nicht dazu?", sayOpts: true }, odd, m);
+}
+function tKal(lvl) {
+  const useM = lvl > 1 && rnd(2), L = useM ? MONATE : TAGE, i = rnd(L.length);
+  const d = lvl === 1 ? pick([1, -1]) : pick([1, -1, 2, -2]), ok = L[(i + d + L.length * 3) % L.length];
+  const word = useM ? "Monat" : "Tag";
+  const q = d === 1 ? `Welcher ${word} kommt nach ${L[i]}?` : d === -1 ? `Welcher ${word} kommt vor ${L[i]}?` : d === 2 ? `Welcher ${word} kommt zwei ${useM ? "Monate" : "Tage"} nach ${L[i]}?` : `Welcher ${word} war zwei ${useM ? "Monate" : "Tage"} vor ${L[i]}?`;
+  const wr = sample(L.filter(x => x !== ok && x !== L[i]), 2);
+  return mk({ area: "log", key: null, layout: "list", mic: true, q, say: q }, ok, wr);
+}
+
+/* ---------------- ERINNERUNGEN UND WISSEN ---------------- */
+function tQuiz(list, pre, area = "wis", title = "") {
+  const [r] = fresh(list, r => pre + r[0]); const [q, ok, ...wr] = r;
+  return mk({ area, key: pre + q, layout: "list", mic: true, q: (title ? `<div class="qtag">${title}</div>` : "") + esc(q), say: q }, ok, wr);
+}
+const tDamals = () => tQuiz(DAMALS_L, "da:", "wis", "🕰️ Damals");
+const tMaerchen = () => tQuiz(MAERCHEN_L, "mä:", "wis", "📖 Märchen");
+const tWissen = () => tQuiz(WISSEN_L, "wi:", "wis", "💡 Wissen");
+function tFoto() {
+  const ph = photos(); if (ph.length < 3) return null;
+  const [p] = fresh(ph, p => "fo:" + p.id);
+  const names = [...new Set(ph.map(x => x.name).filter(n => n && n !== p.name))];
+  if (names.length < 2) return null;
+  return mk({ area: "wis", key: "fo:" + p.id, layout: "list", mic: true, pic: `<img class="foto" src="${p.img}" alt="">`, q: A("Wer ist das?", "Wer ist das?") + (p.hint ? `<div class="qtag">${esc(p.hint)}</div>` : ""), say: "Wer ist das?" }, p.name, sample(names, 2));
+}
+
+/* ---------------- LIEDER UND GEDICHTE ---------------- */
+function tLied() {
+  const [r] = fresh(LIEDER_L, r => "li:" + r[1]); const [t, line, ok, ...wr] = r;
+  return mk({ area: "lied", key: "li:" + line, layout: "list", mic: true, q: `<div class="qtag">🎵 ${esc(t)}</div>Welches Wort fehlt?<div class="quote">${esc(line).replace("___", '<span class="gap">?</span>')}</div>`, say: "Welches Wort fehlt? " + line.replace("___", "…") }, ok, wr);
+}
+
+/* ---------------- Auswahl je Bereich ---------------- */
+const GEN = {
+  ged: [[tMemory, 2], [tMerk, 2], [tZahl, 2], [tChange, 2]],
+  spr: [[tSprich, 3], [tGegen, 2], [tBild, 2], [tSalat, 2], [tSatz, 2], [tOber, 1], [tPaar, 1]],
+  rech: [[tKopf, 3], [tGeld, 2], [tSumme, 2], [tUhr, 2]],
+  auf: [[tAnders, 3], [tZaehlen, 2], [tTrail, 2], [tSuchen, 2]],
+  log: [[tReihe, 2], [tMuster, 2], [tAblauf, 2], [tPasst, 2], [tKal, 1]],
+  wis: [[tDamals, 3], [tMaerchen, 1], [tWissen, 2], [tFoto, 2]],
+  lied: [[tLied, 1]]
+};
+const BIG = new Set(["memory", "merk", "trail", "order"]); // längere Aufgaben zählen wie zwei
+function genOne(area, lvl, avoid) {
+  for (let g = 0; g < 20; g++) {
+    const opts = GEN[area].filter(([f]) => !avoid || !avoid.has(f) || GEN[area].length < 2);
+    const tot = opts.reduce((s, [, w]) => s + w, 0); let r = Math.random() * tot, f = opts[0][0];
+    for (const [fn, w] of opts) { r -= w; if (r <= 0) { f = fn; break; } }
+    const t = f(lvl);
+    if (!t) continue;
+    if (avoid) avoid.add(f);
+    t.area = area; t.lvl = lvl;
+    if (t.key) markSeen(t.key);
+    return t;
+  }
+  return tKopf(lvl);
+}
+/* ein Block aus einem Bereich: n Punkte, große Aufgaben zählen 2 */
+function genBlock(area, n) {
+  const lvl = curLvl(area), out = [], used = new Set();
+  let pts = 0;
+  while (pts < n) {
+    const t = genOne(area, lvl, used);
+    if (used.size >= GEN[area].length) used.clear();
+    out.push(t); pts += BIG.has(t.type) ? 2 : 1;
+  }
+  return out;
+}
+
+/* ======================= AUSMALBILDER =======================
+   Eigene, einfache Strichzeichnungen auf einem Blatt 300 × 400.
+   Formen: ["c", x, y, r] Kreis · ["e", x, y, rx, ry] Ellipse · ["r", x, y, b, h] Rechteck ·
+           ["p", "x,y x,y …"] Vieleck (geschlossen) · ["l", "x,y x,y …"] Linie · ["d", "SVG-Pfad"] */
+function heartD(cx, cy, s) {
+  return `M${cx} ${cy + s * 0.9} C${cx - s * 1.4} ${cy - s * 0.1} ${cx - s * 0.6} ${cy - s * 1.1} ${cx} ${cy - s * 0.45} C${cx + s * 0.6} ${cy - s * 1.1} ${cx + s * 1.4} ${cy - s * 0.1} ${cx} ${cy + s * 0.9} Z`;
+}
+function starP(cx, cy, R, r, n = 5) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n, rr = i % 2 ? r : R; pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`); }
+  return ["p", pts.join(" ")];
+}
+function sunRays(cx, cy, r1, r2, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, w = Math.PI / n / 1.6;
+    const p = (ang, r) => `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`;
+    out.push(["p", `${p(a - w, r1)} ${p(a, r2)} ${p(a + w, r1)}`]);
+  }
+  return out;
+}
+const drop = (x, y) => ["d", `M${x} ${y} Q${x - 10} ${y + 20} ${x} ${y + 24} Q${x + 10} ${y + 20} ${x} ${y} Z`];
+
+const TPLS = [
+  { id: "haus", k: "dinge", n: "Haus", e: "🏠", s: [["r", 60, 170, 180, 170], ["p", "40,175 150,80 260,175"], ["r", 195, 95, 22, 48], ["r", 125, 260, 50, 80], ["c", 165, 300, 4], ["r", 80, 200, 40, 40], ["l", "100,200 100,240"], ["l", "80,220 120,220"], ["r", 180, 200, 40, 40], ["l", "200,200 200,240"], ["l", "180,220 220,220"], ["l", "10,340 290,340"], ["c", 255, 45, 25]] },
+  { id: "sonne", k: "dinge", n: "Sonne", e: "☀️", s: [...sunRays(150, 200, 78, 125, 12), ["c", 150, 200, 70], ["c", 125, 185, 8], ["c", 175, 185, 8], ["d", "M120 222 Q150 252 180 222"]] },
+  { id: "blume", k: "dinge", n: "Blume", e: "🌸", s: [...[0, 1, 2, 3, 4, 5].map(i => ["c", 150 + 48 * Math.cos(i * Math.PI / 3), 140 + 48 * Math.sin(i * Math.PI / 3), 28]), ["c", 150, 140, 25], ["d", "M150 188 Q145 260 150 312"], ["d", "M148 262 Q110 232 95 257 Q115 282 148 270 Z"], ["d", "M152 247 Q190 217 205 242 Q185 267 152 257 Z"], ["r", 92, 310, 116, 18], ["p", "100,328 200,328 188,385 112,385"]] },
+  { id: "baum", k: "dinge", n: "Baum", e: "🌳", s: [["p", "130,380 170,380 162,250 138,250"], ["c", 150, 150, 70], ["c", 95, 190, 50], ["c", 205, 190, 50], ["c", 150, 215, 55], ["c", 120, 150, 10], ["c", 180, 170, 10], ["c", 150, 110, 10], ["c", 110, 210, 10], ["c", 200, 215, 10], ["l", "20,380 280,380"]] },
+  { id: "auto", k: "fahr", n: "Auto", e: "🚗", s: [["d", "M30 250 L30 212 Q35 195 60 195 L95 195 L125 150 L200 150 L235 195 L262 200 Q275 205 275 220 L275 250 Z"], ["p", "105,195 132,162 160,162 160,195"], ["p", "170,195 170,162 196,162 222,195"], ["l", "165,200 165,245"], ["r", 258, 212, 12, 12], ["c", 85, 255, 28], ["c", 85, 255, 12], ["c", 220, 255, 28], ["c", 220, 255, 12], ["l", "10,285 290,285"]] },
+  { id: "fisch", k: "tiere", n: "Fisch", e: "🐟", s: [["p", "225,200 285,150 285,250"], ["p", "130,145 170,110 175,150"], ["p", "135,255 165,285 170,250"], ["e", 140, 200, 95, 60], ["d", "M110 160 Q125 200 110 240"], ["d", "M150 145 Q165 200 150 255"], ["d", "M190 150 Q205 200 190 250"], ["c", 82, 185, 12], ["c", 82, 185, 5], ["c", 40, 120, 10], ["c", 55, 88, 7], ["c", 35, 62, 12]] },
+  { id: "katze", k: "tiere", n: "Katze", e: "🐱", s: [["d", "M215 330 Q290 310 262 235"], ["e", 150, 300, 75, 80], ["p", "95,135 100,75 135,115"], ["p", "205,135 200,75 165,115"], ["c", 150, 170, 65], ["e", 125, 165, 10, 14], ["e", 175, 165, 10, 14], ["p", "142,190 158,190 150,200"], ["d", "M150 200 Q140 215 128 208"], ["d", "M150 200 Q160 215 172 208"], ["l", "60,185 112,194"], ["l", "60,205 112,203"], ["l", "240,185 188,194"], ["l", "240,205 188,203"], ["e", 120, 375, 22, 12], ["e", 180, 375, 22, 12]] },
+  { id: "schmetterling", k: "tiere", n: "Schmetterling", e: "🦋", s: [["e", 95, 150, 60, 55], ["e", 205, 150, 60, 55], ["e", 105, 255, 45, 48], ["e", 195, 255, 45, 48], ["c", 90, 145, 18], ["c", 210, 145, 18], ["c", 105, 260, 14], ["c", 195, 260, 14], ["e", 150, 205, 14, 85], ["c", 150, 110, 16], ["d", "M145 98 Q125 55 105 50"], ["d", "M155 98 Q175 55 195 50"]] },
+  { id: "herzen", k: "dinge", n: "Herzen", e: "❤️", s: [["d", heartD(150, 205, 100)], ["d", heartD(150, 215, 48)], ["d", heartD(55, 70, 30)], ["d", heartD(245, 75, 28)], ["d", heartD(60, 345, 25)], ["d", heartD(240, 345, 30)]] },
+  { id: "stern", k: "dinge", n: "Stern", e: "⭐", s: [starP(150, 205, 125, 52), ["c", 130, 200, 7], ["c", 170, 200, 7], ["d", "M130 225 Q150 243 170 225"], starP(40, 55, 25, 10), starP(260, 60, 25, 10), starP(50, 355, 22, 9), starP(255, 350, 25, 10)] },
+  { id: "rakete", k: "fahr", n: "Rakete", e: "🚀", s: [["p", "115,230 75,300 115,300"], ["p", "185,230 225,300 185,300"], ["d", "M115 300 L115 150 Q150 60 185 150 L185 300 Z"], ["c", 150, 170, 22], ["c", 150, 170, 13], ["l", "115,250 185,250"], ["p", "125,300 175,300 165,320 135,320"], ["d", "M135 320 Q150 385 165 320 Z"], starP(50, 80, 18, 7), starP(250, 120, 18, 7), starP(60, 220, 14, 6)] },
+  { id: "boot", k: "fahr", n: "Segelboot", e: "⛵", s: [["c", 255, 60, 25], ["l", "150,280 150,80"], ["p", "145,92 145,265 70,265"], ["p", "155,112 155,265 225,265"], ["p", "150,80 180,90 150,100"], ["p", "50,280 250,280 215,330 85,330"], ["d", "M10 345 Q35 330 60 345 T110 345 T160 345 T210 345 T260 345 T310 345"]] },
+  { id: "apfel", k: "essen", n: "Apfel", e: "🍎", s: [["d", "M150 120 C110 90 50 110 55 190 C60 290 120 340 150 315 C180 340 240 290 245 190 C250 110 190 90 150 120 Z"], ["d", "M150 120 Q148 85 160 65"], ["d", "M157 90 Q190 55 225 75 Q195 105 157 90 Z"], ["e", 100, 170, 12, 25]] },
+  { id: "ballons", k: "dinge", n: "Luftballons", e: "🎈", s: [["d", "M100 185 Q90 260 140 360"], ["d", "M200 175 Q215 260 155 360"], ["d", "M150 265 Q140 310 148 360"], ["e", 100, 130, 45, 55], ["e", 200, 120, 45, 55], ["e", 150, 210, 45, 55], ["p", "94,192 106,192 100,184"], ["p", "194,182 206,182 200,174"], ["p", "144,272 156,272 150,264"]] },
+  { id: "schneemann", k: "dinge", n: "Schneemann", e: "⛄", s: [["l", "100,190 45,150"], ["l", "200,190 255,150"], ["c", 150, 310, 75], ["c", 150, 195, 55], ["r", 112, 138, 76, 16], ["c", 150, 105, 40], ["r", 105, 62, 90, 10], ["r", 120, 15, 60, 47], ["c", 137, 98, 5], ["c", 163, 98, 5], ["p", "150,108 185,115 150,118"], ["c", 150, 180, 6], ["c", 150, 205, 6], ["c", 150, 290, 7], ["c", 150, 320, 7], ["l", "10,385 290,385"]] },
+  { id: "eis", k: "essen", n: "Eis", e: "🍦", s: [["p", "105,210 195,210 150,370"], ["l", "115,240 185,240"], ["l", "125,280 175,280"], ["l", "135,320 165,320"], ["c", 150, 180, 48], ["c", 150, 112, 42], ["c", 150, 62, 14], ["d", "M150 48 Q155 27 170 22"]] },
+  { id: "cupcake", k: "essen", n: "Cupcake", e: "🧁", s: [["p", "85,230 215,230 195,350 105,350"], ["l", "120,230 128,350"], ["l", "150,230 150,350"], ["l", "180,230 172,350"], ["d", "M75 230 Q70 190 105 185 Q105 140 150 140 Q195 140 195 185 Q230 190 225 230 Z"], ["c", 150, 125, 16]] },
+  { id: "eule", k: "tiere", n: "Eule Lumi", e: "🦉", s: [["r", 30, 355, 240, 18], ["p", "70,120 85,62 115,100"], ["p", "230,120 215,62 185,100"], ["e", 150, 220, 95, 130], ["e", 150, 265, 55, 72], ["d", "M58 200 Q30 270 85 320"], ["d", "M242 200 Q270 270 215 320"], ["c", 115, 170, 33], ["c", 185, 170, 33], ["c", 115, 170, 12], ["c", 185, 170, 12], ["p", "140,195 160,195 150,220"], ["e", 125, 352, 18, 8], ["e", 175, 352, 18, 8]] },
+  { id: "hund", k: "tiere", n: "Hund", e: "🐶", s: [["e", 70, 195, 28, 60], ["e", 230, 195, 28, 60], ["e", 150, 190, 85, 80], ["e", 185, 145, 18, 14], ["c", 120, 170, 10], ["c", 180, 170, 10], ["e", 150, 222, 40, 30], ["e", 150, 207, 14, 10], ["d", "M150 217 L150 233 M150 233 Q135 246 125 236 M150 233 Q165 246 175 236"], ["r", 95, 268, 110, 18], ["c", 150, 298, 12]] },
+  { id: "schildkroete", k: "tiere", n: "Schildkröte", e: "🐢", s: [["e", 95, 262, 20, 16], ["e", 205, 262, 20, 16], ["p", "60,235 35,245 60,252"], ["c", 262, 222, 25], ["c", 270, 214, 4], ["r", 55, 235, 190, 16], ["d", "M60 236 Q150 90 240 236 Z"], ["p", "150,155 175,172 175,205 150,220 125,205 125,172"], ["l", "150,155 150,118"], ["l", "175,172 205,150"], ["l", "175,205 215,222"], ["l", "125,205 85,222"], ["l", "125,172 95,150"]] },
+  { id: "pilz", k: "essen", n: "Pilz", e: "🍄", s: [["d", "M115 210 L110 330 Q150 345 190 330 L185 210 Z"], ["d", "M50 210 Q55 90 150 85 Q245 90 250 210 Z"], ["c", 100, 160, 15], ["c", 150, 130, 18], ["c", 200, 165, 15], ["c", 150, 185, 10], ["l", "40,340 260,340"], ["l", "60,340 65,320"], ["l", "75,340 82,318"], ["l", "225,340 230,318"], ["l", "240,340 248,322"]] },
+  { id: "regenbogen", k: "dinge", n: "Regenbogen", e: "🌈", s: [...[0, 1, 2, 3, 4, 5].map(i => { const r = 140 - i * 18; return ["d", `M${150 - r} 300 A${r} ${r} 0 0 1 ${150 + r} 300`]; }), ["l", "10,300 290,300"], ["c", 30, 300, 26], ["c", 60, 308, 24], ["c", 270, 300, 26], ["c", 240, 308, 24], ["c", 255, 60, 25]] },
+  { id: "burg", k: "dinge", n: "Burg", e: "🏰", s: [["r", 40, 140, 60, 230], ["r", 200, 140, 60, 230], ["r", 100, 190, 100, 180], ["p", "35,140 70,70 105,140"], ["p", "195,140 230,70 265,140"], ["l", "70,70 70,40"], ["p", "70,40 95,48 70,56"], ["l", "230,70 230,40"], ["p", "230,40 255,48 230,56"], ["l", "100,190 100,175 120,175 120,190 140,190 140,175 160,175 160,190 180,190 180,175 200,175 200,190"], ["d", "M125 370 L125 300 Q150 270 175 300 L175 370 Z"], ["r", 60, 180, 20, 30], ["r", 220, 180, 20, 30], ["r", 60, 250, 20, 30], ["r", 220, 250, 20, 30], ["l", "10,370 290,370"]] },
+  { id: "zug", k: "fahr", n: "Zug", e: "🚂", s: [["c", 95, 130, 15], ["c", 115, 100, 20], ["c", 145, 72, 25], ["r", 80, 160, 25, 40], ["r", 60, 200, 130, 70], ["r", 180, 150, 80, 120], ["r", 172, 140, 96, 14], ["r", 195, 165, 50, 35], ["p", "60,250 35,280 60,280"], ["c", 90, 285, 22], ["c", 150, 285, 22], ["c", 220, 285, 22], ["l", "10,310 290,310"]] },
+  { id: "schirm", k: "dinge", n: "Regenschirm", e: "☂️", s: [["d", "M150 200 L150 330 Q150 360 125 355 Q105 350 108 330"], ["d", "M40 200 Q150 60 260 200 Q232 180 205 200 Q178 180 150 200 Q122 180 95 200 Q68 180 40 200 Z"], ["d", "M95 200 Q115 135 150 115"], ["d", "M205 200 Q185 135 150 115"], drop(50, 250), drop(250, 260), drop(70, 330), drop(230, 340), drop(40, 60), drop(260, 50)] },
+  { id: "dino", k: "tiere", n: "Dino", e: "🦕", s: [["d", "M35 330 Q60 300 95 290 Q100 240 150 225 Q160 170 165 120 Q170 75 200 72 Q230 74 228 98 Q214 110 196 108 Q190 160 200 225 Q260 240 265 300 Q270 335 245 335 L245 365 L220 365 L218 335 L140 335 L138 365 L113 365 L110 335 Q70 335 35 330 Z"], ["c", 208, 88, 5], ["c", 150, 280, 15], ["c", 200, 285, 12], ["c", 175, 250, 9], ["c", 115, 305, 9], ["l", "10,365 290,365"]] },
+  { id: "vogel", k: "tiere", n: "Vogel", e: "🐦", s: [["p", "75,190 25,165 30,215"], ["l", "140,258 140,290"], ["l", "165,258 165,290"], ["e", 150, 200, 80, 60], ["c", 215, 150, 35], ["c", 225, 143, 6], ["p", "248,150 280,158 248,166"], ["d", "M110 192 Q150 150 185 197 Q150 232 110 192 Z"], ["r", 40, 290, 220, 14], ["d", "M220 297 Q250 270 270 290 Q245 310 220 297 Z"]] },
+  { id: "schnecke", k: "tiere", n: "Schnecke", e: "🐌", s: [["l", "258,214 250,165"], ["l", "272,214 285,168"], ["c", 250, 160, 7], ["c", 286, 163, 7], ["d", "M45 305 Q40 290 70 290 L230 290 Q240 230 255 210 Q282 205 286 232 Q286 262 272 305 Z"], ["c", 130, 215, 80], ["c", 130, 215, 55], ["c", 130, 215, 30], ["c", 130, 215, 10], ["c", 266, 228, 4], ["l", "10,305 290,305"]] },
+  { id: "krone", k: "dinge", n: "Krone", e: "👑", s: [["p", "50,300 50,140 100,210 150,110 200,210 250,140 250,300"], ["r", 50, 258, 200, 42], ["c", 100, 279, 12], ["c", 150, 279, 12], ["c", 200, 279, 12], ["c", 50, 130, 10], ["c", 150, 98, 12], ["c", 250, 130, 10], ["e", 150, 228, 12, 16]] },
+  { id: "roboter", k: "dinge", n: "Roboter", e: "🤖", s: [["l", "150,70 150,40"], ["c", 150, 32, 9], ["r", 95, 70, 110, 85], ["c", 125, 105, 14], ["c", 175, 105, 14], ["r", 120, 130, 60, 14], ["l", "135,130 135,144"], ["l", "150,130 150,144"], ["l", "165,130 165,144"], ["r", 138, 155, 24, 15], ["r", 45, 180, 35, 90], ["r", 220, 180, 35, 90], ["r", 80, 170, 140, 120], ["r", 105, 190, 90, 50], ["c", 120, 265, 8], ["c", 150, 265, 8], ["c", 180, 265, 8], ["r", 100, 290, 35, 65], ["r", 165, 290, 35, 65], ["r", 90, 355, 55, 18], ["r", 155, 355, 55, 18]] }
+];
+/* jede Form als SVG-Pfad (für Leinwand und Vorschaubild) */
+function shapeD(f) {
+  const n = v => +(+v).toFixed(1);
+  if (f[0] === "c") { const [, x, y, r] = f; return `M${n(x - r)} ${n(y)} A${n(r)} ${n(r)} 0 1 0 ${n(x + r)} ${n(y)} A${n(r)} ${n(r)} 0 1 0 ${n(x - r)} ${n(y)} Z`; }
+  if (f[0] === "e") { const [, x, y, rx, ry] = f; return `M${n(x - rx)} ${n(y)} A${rx} ${ry} 0 1 0 ${n(x + rx)} ${n(y)} A${rx} ${ry} 0 1 0 ${n(x - rx)} ${n(y)} Z`; }
+  if (f[0] === "r") { const [, x, y, w, h] = f; return `M${x} ${y} h${w} v${h} h${-w} Z`; }
+  if (f[0] === "p") return "M" + f[1].trim().split(/\s+/).join(" L") + " Z";
+  if (f[0] === "l") return "M" + f[1].trim().split(/\s+/).join(" L");
+  return f[1];
+}
+
+/* ---------- weitere Bilder (1.9) ---------- */
+function spikes(cx, cy, r1, r2, a0, a1, n) { // Zickzack-Rand (Igel-Stacheln)
+  const pts = [];
+  for (let i = 0; i <= n * 2; i++) { const a = (a0 + (a1 - a0) * i / (n * 2)) * Math.PI / 180, r = i % 2 ? r2 : r1; pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); }
+  return ["p", `${cx},${cy} ` + pts.join(" ")];
+}
+TPLS.push(
+  { id: "maus", k: "tiere", n: "Maus", e: "🐭", s: [["d", "M232 300 Q290 305 272 350 Q258 380 288 388"], ["e", 150, 285, 85, 65], ["e", 112, 348, 22, 10], ["e", 188, 348, 22, 10], ["c", 95, 145, 38], ["c", 205, 145, 38], ["c", 95, 145, 22], ["c", 205, 145, 22], ["c", 150, 195, 60], ["c", 130, 182, 7], ["c", 170, 182, 7], ["c", 150, 215, 9], ["l", "60,205 125,215"], ["l", "60,228 125,222"], ["l", "240,205 175,215"], ["l", "240,228 175,222"]] },
+  { id: "elefant", k: "tiere", n: "Elefant", e: "🐘", s: [["l", "262,240 285,280"], ["r", 85, 290, 40, 75], ["r", 135, 300, 35, 65], ["r", 190, 300, 35, 65], ["r", 230, 290, 40, 75], ["e", 165, 250, 105, 80], ["c", 85, 190, 62], ["d", "M48 225 Q20 285 38 335 Q48 352 64 340 Q52 295 76 245 Z"], ["d", "M100 140 Q178 118 172 205 Q166 262 104 240 Z"], ["c", 70, 178, 7], ["p", "62,240 38,262 72,252"]] },
+  { id: "loewe", k: "tiere", n: "Löwe", e: "🦁", s: [["e", 150, 330, 72, 55], ...[...Array(12)].map((_, i) => ["c", 150 + 86 * Math.cos(i * Math.PI / 6), 170 + 86 * Math.sin(i * Math.PI / 6), 32]), ["c", 150, 170, 90], ["c", 105, 118, 16], ["c", 195, 118, 16], ["c", 150, 178, 62], ["c", 128, 165, 7], ["c", 172, 165, 7], ["p", "138,188 162,188 150,202"], ["d", "M150 202 Q138 220 125 210 M150 202 Q162 220 175 210"]] },
+  { id: "giraffe", k: "tiere", n: "Giraffe", e: "🦒", s: [["l", "262,275 285,322"], ["r", 95, 300, 18, 85], ["r", 130, 305, 18, 80], ["r", 205, 305, 18, 80], ["r", 240, 300, 18, 85], ["e", 170, 285, 95, 50], ["p", "138,95 175,95 205,265 148,265"], ["l", "148,55 145,28"], ["c", 145, 24, 6], ["l", "168,55 170,28"], ["c", 170, 24, 6], ["p", "178,62 205,50 192,74"], ["e", 152, 80, 42, 28], ["c", 162, 72, 5], ["c", 125, 88, 3], ["c", 162, 140, 9], ["c", 178, 185, 10], ["c", 170, 228, 9], ["c", 140, 278, 12], ["c", 190, 292, 14], ["c", 228, 270, 10]] },
+  { id: "schwein", k: "tiere", n: "Schwein", e: "🐷", s: [["d", "M248 270 Q280 250 268 238 Q256 228 262 255"], ["r", 85, 325, 25, 50], ["r", 125, 335, 25, 45], ["r", 175, 335, 25, 45], ["r", 215, 325, 25, 50], ["e", 150, 280, 100, 75], ["p", "95,128 82,78 128,110"], ["p", "205,128 218,78 172,110"], ["c", 150, 175, 70], ["e", 150, 197, 32, 22], ["e", 140, 197, 5, 8], ["e", 160, 197, 5, 8], ["c", 125, 158, 7], ["c", 175, 158, 7]] },
+  { id: "baer", k: "tiere", n: "Teddybär", e: "🧸", s: [["e", 75, 280, 25, 45], ["e", 225, 280, 25, 45], ["e", 100, 370, 32, 22], ["e", 200, 370, 32, 22], ["e", 150, 300, 80, 85], ["e", 150, 310, 48, 55], ["c", 95, 105, 28], ["c", 205, 105, 28], ["c", 95, 105, 14], ["c", 205, 105, 14], ["c", 150, 160, 70], ["e", 150, 185, 30, 22], ["e", 150, 175, 12, 8], ["c", 125, 145, 7], ["c", 175, 145, 7], ["d", "M150 183 L150 195 Q140 205 132 198 M150 195 Q160 205 168 198"]] },
+  { id: "hase", k: "tiere", n: "Hase", e: "🐰", s: [["c", 220, 330, 15], ["e", 150, 320, 70, 65], ["e", 110, 382, 28, 12], ["e", 190, 382, 28, 12], ["e", 120, 100, 22, 70], ["e", 180, 100, 22, 70], ["e", 120, 100, 10, 50], ["e", 180, 100, 10, 50], ["c", 150, 200, 60], ["c", 130, 188, 7], ["c", 170, 188, 7], ["p", "143,208 157,208 150,217"], ["r", 143, 222, 14, 12], ["l", "70,205 130,212"], ["l", "70,222 130,218"], ["l", "230,205 170,212"], ["l", "230,222 170,218"]] },
+  { id: "frosch", k: "tiere", n: "Frosch", e: "🐸", s: [["e", 150, 368, 140, 25], ["e", 70, 330, 40, 25], ["e", 230, 330, 40, 25], ["e", 150, 280, 100, 75], ["e", 150, 300, 55, 45], ["e", 150, 200, 90, 55], ["c", 100, 145, 30], ["c", 200, 145, 30], ["c", 100, 145, 12], ["c", 200, 145, 12], ["d", "M95 212 Q150 252 205 212"]] },
+  { id: "pinguin", k: "tiere", n: "Pinguin", e: "🐧", s: [["r", 30, 370, 240, 20], ["e", 150, 220, 85, 140], ["e", 150, 245, 58, 110], ["d", "M68 190 Q30 260 76 300"], ["d", "M232 190 Q270 260 224 300"], ["c", 125, 140, 10], ["c", 175, 140, 10], ["p", "135,160 165,160 150,185"], ["e", 120, 362, 28, 10], ["e", 180, 362, 28, 10]] },
+  { id: "biene", k: "tiere", n: "Biene", e: "🐝", s: [["p", "242,212 278,220 242,228"], ["e", 120, 140, 45, 30], ["e", 185, 140, 45, 30], ["e", 155, 220, 95, 65], ["d", "M125 160 Q110 220 125 280"], ["d", "M165 156 Q150 220 165 284"], ["d", "M205 165 Q192 220 205 275"], ["d", "M45 182 Q28 142 12 136"], ["d", "M65 182 Q70 142 86 132"], ["c", 55, 215, 38], ["c", 45, 205, 6], ["d", "M35 228 Q47 238 60 230"]] },
+  { id: "marienkaefer", k: "tiere", n: "Marienkäfer", e: "🐞", s: [["l", "45,180 18,165"], ["l", "40,230 10,235"], ["l", "50,280 24,300"], ["l", "255,180 282,165"], ["l", "260,230 290,235"], ["l", "250,280 276,300"], ["d", "M130 82 Q110 47 95 42"], ["d", "M170 82 Q190 47 205 42"], ["c", 150, 115, 45], ["c", 150, 222, 110], ["l", "150,112 150,332"], ["c", 105, 180, 18], ["c", 195, 180, 18], ["c", 92, 255, 20], ["c", 208, 255, 20], ["c", 125, 305, 13], ["c", 175, 305, 13], ["c", 132, 100, 6], ["c", 168, 100, 6]] },
+  { id: "wal", k: "tiere", n: "Wal", e: "🐳", s: [["d", "M110 165 Q100 115 75 105 M110 165 Q115 115 140 100 M110 165 L110 108"], ["p", "238,215 292,158 288,232 248,245"], ["e", 140, 230, 115, 70], ["d", "M40 252 Q130 296 228 260"], ["e", 130, 262, 32, 14], ["c", 72, 215, 8], ["d", "M28 238 Q75 255 118 243"], ["d", "M10 340 Q35 325 60 340 T110 340 T160 340 T210 340 T260 340 T310 340"]] },
+  { id: "igel", k: "tiere", n: "Igel", e: "🦔", s: [spikes(150, 300, 115, 150, 180, 345, 11), ["d", "M40 300 Q40 190 150 182 Q240 186 255 300 Z"], ["e", 255, 282, 45, 32], ["c", 298, 286, 8], ["c", 262, 270, 5], ["e", 110, 305, 18, 10], ["e", 200, 305, 18, 10], ["c", 140, 230, 18], ["d", "M140 212 Q142 198 150 194"]] },
+  { id: "hubschrauber", k: "fahr", n: "Hubschrauber", e: "🚁", s: [["c", 285, 223, 18], ["r", 215, 215, 72, 16], ["e", 140, 230, 90, 60], ["d", "M78 232 Q88 182 140 178 L140 232 Z"], ["r", 135, 155, 10, 20], ["r", 30, 145, 230, 10], ["l", "110,288 110,302"], ["l", "180,288 180,302"], ["l", "80,302 210,302"]] },
+  { id: "flugzeug", k: "fahr", n: "Flugzeug", e: "✈️", s: [["c", 50, 340, 22], ["c", 78, 345, 20], ["c", 240, 60, 22], ["c", 266, 66, 18], ["p", "120,200 170,200 210,80 178,80"], ["p", "35,195 15,140 45,140 72,190"], ["e", 150, 200, 130, 32], ["p", "120,200 170,200 210,320 178,320"], ["c", 200, 195, 7], ["c", 175, 195, 7], ["c", 150, 195, 7], ["c", 125, 195, 7], ["c", 100, 195, 7], ["d", "M252 188 Q272 196 252 206"]] },
+  { id: "feuerwehr", k: "fahr", n: "Feuerwehrauto", e: "🚒", s: [["r", 30, 180, 172, 90], ["r", 200, 150, 75, 120], ["r", 215, 165, 45, 40], ["r", 225, 135, 25, 15], ["r", 40, 150, 150, 18], ["l", "60,150 60,168"], ["l", "85,150 85,168"], ["l", "110,150 110,168"], ["l", "135,150 135,168"], ["l", "160,150 160,168"], ["r", 60, 205, 50, 45], ["r", 270, 245, 15, 25], ["c", 80, 280, 26], ["c", 80, 280, 10], ["c", 225, 280, 26], ["c", 225, 280, 10], ["l", "10,306 290,306"]] },
+  { id: "traktor", k: "fahr", n: "Traktor", e: "🚜", s: [["r", 120, 210, 140, 60], ["p", "60,200 60,110 150,110 160,200"], ["p", "75,190 75,125 140,125 147,190"], ["r", 215, 150, 12, 60], ["c", 90, 280, 65], ["c", 90, 280, 25], ["c", 235, 300, 40], ["c", 235, 300, 15], ["l", "10,345 290,345"]] },
+  { id: "fahrrad", k: "fahr", n: "Fahrrad", e: "🚲", s: [["c", 80, 280, 55], ["c", 80, 280, 8], ["c", 220, 280, 55], ["c", 220, 280, 8], ["l", "80,280 140,280 115,195 80,280"], ["l", "115,195 205,195 140,280"], ["l", "205,195 220,280"], ["e", 112, 186, 22, 7], ["d", "M205 195 L200 170 Q215 160 232 168"], ["l", "140,280 152,302"]] },
+  { id: "kuchen", k: "essen", n: "Geburtstagskuchen", e: "🎂", s: [["e", 150, 352, 135, 18], ["r", 50, 250, 200, 95], ["r", 80, 175, 140, 75], ["d", "M50 255 Q75 285 100 255 Q125 285 150 255 Q175 285 200 255 Q225 285 250 255"], ["r", 105, 122, 14, 53], ["r", 143, 112, 14, 63], ["r", 181, 122, 14, 53], ["d", "M112 92 Q100 112 112 118 Q124 112 112 92 Z"], ["d", "M150 82 Q138 102 150 108 Q162 102 150 82 Z"], ["d", "M188 92 Q176 112 188 118 Q200 112 188 92 Z"]] },
+  { id: "erdbeere", k: "essen", n: "Erdbeere", e: "🍓", s: [["d", "M150 362 C60 332 40 200 75 152 C100 122 200 122 225 152 C260 200 240 332 150 362 Z"], ["p", "150,152 110,122 135,122 125,95 150,115 175,95 165,122 190,122"], ["l", "150,112 156,78"], ...[[110, 190], [150, 180], [190, 190], [95, 240], [130, 235], [170, 235], [205, 240], [115, 285], [150, 285], [185, 285], [150, 325]].map(([x, y]) => ["e", x, y, 4, 7])] },
+  { id: "kuerbis", k: "essen", n: "Kürbis", e: "🎃", s: [["p", "140,145 160,145 166,102 150,96"], ["e", 95, 240, 60, 95], ["e", 205, 240, 60, 95], ["e", 150, 240, 60, 105], ["p", "108,212 134,212 121,186"], ["p", "166,212 192,212 179,186"], ["p", "100,265 200,265 185,296 166,281 150,299 134,281 115,296"]] },
+  { id: "geschenk", k: "dinge", n: "Geschenk", e: "🎁", s: [["r", 60, 190, 180, 170], ["r", 50, 160, 200, 40], ["r", 135, 160, 30, 200], ["r", 60, 255, 180, 24], ["d", "M150 160 Q98 98 108 140 Q118 168 150 160 Z"], ["d", "M150 160 Q202 98 192 140 Q182 168 150 160 Z"], ["c", 150, 158, 12]] },
+  { id: "tannenbaum", k: "dinge", n: "Tannenbaum", e: "🎄", s: [["r", 130, 330, 40, 45], ["p", "150,175 258,312 42,312"], ["p", "150,100 236,218 64,218"], ["p", "150,45 214,132 86,132"], starP(150, 45, 25, 10), ["c", 112, 195, 10], ["c", 190, 185, 10], ["c", 150, 255, 11], ["c", 95, 290, 10], ["c", 205, 290, 10], ["c", 150, 152, 9], ["r", 40, 345, 50, 35], ["r", 210, 350, 45, 30]] },
+  { id: "leuchtturm", k: "dinge", n: "Leuchtturm", e: "🗼", s: [["l", "185,100 260,70"], ["l", "185,110 270,115"], ["d", "M20 380 Q60 350 100 372 Q150 345 200 372 Q240 350 280 380 Z"], ["p", "115,370 185,370 170,130 130,130"], ["l", "110,190 190,190"], ["l", "105,250 195,250"], ["l", "100,310 200,310"], ["d", "M140 370 L140 340 Q150 328 160 340 L160 370"], ["r", 115, 122, 70, 10], ["r", 125, 85, 50, 37], ["p", "115,85 150,52 185,85"]] }
+);
+/* Mandalas (kreisförmige Muster) */
+function petal(cx, cy, r0, r1, a, w) {
+  const P = (r, ang) => `${(cx + r * Math.cos(ang)).toFixed(1)} ${(cy + r * Math.sin(ang)).toFixed(1)}`, rm = (r0 + r1) / 2;
+  return ["d", `M${P(r0, a)} Q${P(rm, a - w)} ${P(r1, a)} Q${P(rm, a + w)} ${P(r0, a)} Z`];
+}
+function ring(cx, cy, r0, r1, n, w, off = 0) { return [...Array(n)].map((_, i) => petal(cx, cy, r0, r1, off + (i * 2 * Math.PI) / n, w)); }
+const MANDALA = [[8, 8, 6], [12, 6, 8], [6, 12, 6], [10, 10, 5], [16, 8, 8], [8, 16, 4], [14, 7, 7], [12, 12, 6], [9, 9, 9], [20, 10, 5]];
+MANDALA.forEach(([n1, n2, n3], i) => {
+  const cx = 150, cy = 200, dots = [...Array(n1)].map((_, k) => ["c", cx + 128 * Math.cos(((k + 0.5) * 2 * Math.PI) / n1), cy + 128 * Math.sin(((k + 0.5) * 2 * Math.PI) / n1), i % 2 ? 7 : 5]);
+  TPLS.push({ id: "mandala" + (i + 1), k: "mandala", n: "Mandala " + (i + 1), e: "🌀", s: [
+    ["c", cx, cy, 142], ...ring(cx, cy, 92, 140, n1, 2.6 / n1 * (i % 3 ? 1.6 : 2.2)), ...dots, ["c", cx, cy, 95],
+    ...(i % 2 ? [starP(cx, cy, 93, 60, n2)] : ring(cx, cy, 48, 95, n2, 2.6 / n2 * 1.8)), ["c", cx, cy, 50],
+    ...ring(cx, cy, 20, 50, n3, 2.6 / n3 * 1.6, Math.PI / n3), ["c", cx, cy, 20], ["c", cx, cy, 8]] });
+});
+/* Zahlen 1–10 mit passend vielen Dingen */
+function smallThing(kind, x, y, k = 1) {
+  const q = v => v * k;
+  if (kind === 0) return [["c", x, y, q(24)], ["d", `M${x - q(24)} ${y} Q${x} ${y + q(13)} ${x + q(24)} ${y}`]];
+  if (kind === 1) return [starP(x, y, q(27), q(11))];
+  if (kind === 2) return [["d", heartD(x, y, q(23))]];
+  if (kind === 3) return [...[0, 1, 2, 3, 4].map(m => ["c", x + q(13) * Math.cos(m * 1.2566 - 1.57), y + q(13) * Math.sin(m * 1.2566 - 1.57), q(11)]), ["c", x, y, q(8)]];
+  return [["l", `${x},${y + q(24)} ${x + q(4)},${y + q(40)}`], ["e", x, y, q(19), q(24)]];
+}
+for (let n = 1; n <= 10; n++) {
+  const things = [], cols = Math.min(n, 5), rows = Math.ceil(n / 5);
+  for (let k = 0; k < n; k++) { const r = Math.floor(k / 5), c = k % 5, inRow = r < rows - 1 ? 5 : n - r * 5; const big = n <= 4; things.push(...smallThing(n % 5, 150 + (c - (inRow - 1) / 2) * (big ? 72 : 56), 300 + r * 66 - (rows - 1) * 33, big ? 1.45 : 0.88)); }
+  void cols;
+  TPLS.push({ id: "zahl" + n, k: "zahlen", n: "Zahl " + n, e: String(n), s: [["g", String(n), 150, 125, 175], ...things] });
+}
+/* ABC: großer und kleiner Buchstabe */
+for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") TPLS.push({ id: "abc" + ch, k: "abc", n: ch + " " + ch.toLowerCase(), e: ch, s: [["g", ch + ch.toLowerCase(), 150, 200, 240], starP(40, 45, 18, 7), starP(262, 50, 16, 6), starP(45, 360, 14, 6), starP(258, 355, 18, 7)] });
+/* Fantasie-Paket: wird mit Punkten freigeschaltet (lock = Belohnung) */
+TPLS.push(
+  { id: "einhorn", k: "fantasie", lock: "tp_fantasie", n: "Einhorn", e: "🦄", s: [["d", "M248 250 Q292 262 280 312 Q270 342 292 362"], ["r", 95, 290, 18, 80], ["r", 125, 295, 18, 75], ["r", 190, 295, 18, 75], ["r", 220, 290, 18, 80], ["e", 160, 262, 92, 55], ["p", "92,140 140,132 178,240 122,255"], ["e", 100, 125, 48, 30], ["p", "122,100 132,72 142,102"], ["p", "112,98 138,30 150,104"], ["d", "M150 105 Q178 135 160 165 Q188 188 166 222 Q192 240 172 262"], ["c", 98, 116, 5], ["c", 62, 132, 3], ["l", "95,372 95,380"], ["c", 40, 60, 3], starP(260, 60, 18, 7), starP(40, 340, 14, 6)] },
+  { id: "drache", k: "fantasie", lock: "tp_fantasie", n: "Drache", e: "🐉", s: [["d", "M80 285 Q20 300 40 340 L22 356 L58 352 Q48 320 96 300 Z"], ["p", "128,215 88,105 122,140 146,112 162,150 180,132 178,215"], ["e", 110, 322, 24, 16], ["e", 190, 322, 24, 16], ["e", 150, 262, 82, 60], ["e", 138, 278, 46, 38], ["p", "188,232 212,138 246,148 224,248"], ["p", "232,108 242,80 252,110"], ["p", "214,112 218,86 232,112"], ["e", 242, 132, 42, 26], ["c", 250, 124, 5], ["c", 276, 136, 3], ["d", "M284 140 Q302 128 298 148 Q314 150 292 162 Z"], ["p", "120,205 128,190 136,205"], ["p", "146,201 154,186 162,201"], ["p", "172,206 180,191 188,206"]] },
+  { id: "weltall", k: "fantasie", lock: "tp_fantasie", n: "Weltall", e: "🪐", s: [["e", 150, 205, 125, 24], ["c", 150, 200, 70], ["d", "M25 205 Q150 252 275 205"], ["d", "M110 160 Q150 145 190 165"], ["c", 55, 62, 26], ["c", 48, 55, 6], ["c", 63, 70, 4], ["c", 250, 335, 28], ["c", 242, 328, 6], ["c", 258, 344, 5], ["p", "60,330 75,300 90,330"], ["r", 66, 330, 18, 30], ["p", "70,360 80,360 75,378"], starP(240, 60, 18, 7), starP(270, 120, 12, 5), starP(30, 260, 14, 6), starP(160, 345, 12, 5), starP(115, 60, 10, 4)] }
+);
+/* 1.15: weitere Bilder zum Freischalten */
+const MANDALA2 = [[7, 14, 7], [18, 9, 6], [11, 11, 11], [24, 12, 6], [6, 6, 12], [15, 10, 5], [13, 13, 13], [22, 11, 11], [5, 10, 5], [16, 16, 8]];
+MANDALA2.forEach(([n1, n2, n3], i) => {
+  const cx = 150, cy = 200;
+  TPLS.push({ id: "mandalaB" + (i + 1), k: "mandala", lock: "tp_mandala2", n: "Mandala " + (11 + i), e: "🌀", s: [
+    ["c", cx, cy, 145], ...ring(cx, cy, 108, 145, n1, 2.4 / n1 * 2, Math.PI / n1), ["c", cx, cy, 108],
+    ...(i % 3 === 0 ? [starP(cx, cy, 106, 72, n2)] : ring(cx, cy, 70, 108, n2, 2.4 / n2 * 1.7)), ["c", cx, cy, 72],
+    ...ring(cx, cy, 38, 72, n3, 2.4 / n3 * 1.5, i % 2 ? Math.PI / n3 : 0), ["c", cx, cy, 38],
+    ...(i % 2 ? [starP(cx, cy, 36, 16, 5 + (i % 4))] : ring(cx, cy, 12, 37, 6, 0.6)), ["c", cx, cy, 11]] });
+});
+for (let n = 11; n <= 20; n++) {
+  const dots = [];
+  for (let k = 0; k < n; k++) { const r = Math.floor(k / 5), c = k % 5; dots.push(["c", 150 + (c - 2) * 40 + (r % 2 ? 0 : 0), 268 + r * 32, 13]); }
+  TPLS.push({ id: "zahl" + n, k: "zahlen", lock: "tp_zahlen2", n: "Zahl " + n, e: String(n), s: [["g", String(n), 150, 125, 165], ...dots] });
+}
+/* Muster: Flächen zum bunten Ausmalen */
+const MUSTER = [
+  ["Kreise", () => { const o = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) { o.push(["c", 45 + x * 70, 50 + y * 75, 32]); o.push(["c", 45 + x * 70, 50 + y * 75, 16]); } return o; }],
+  ["Karos", () => { const o = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) o.push(["r", 15 + x * 45, 20 + y * 45, 45, 45]); return o; }],
+  ["Dreiecke", () => { const o = []; for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { const X = 15 + x * 45, Y = 25 + y * 60; o.push(["p", `${X},${Y + 60} ${X + 22.5},${Y} ${X + 45},${Y + 60}`]); } return o; }],
+  ["Waben", () => { const o = []; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) { const cx = 40 + x * 55 + (y % 2 ? 27 : 0), cy = 40 + y * 48, r = 30; o.push(["p", [0, 1, 2, 3, 4, 5].map(k => `${(cx + r * Math.cos(k * Math.PI / 3 + Math.PI / 6)).toFixed(1)},${(cy + r * Math.sin(k * Math.PI / 3 + Math.PI / 6)).toFixed(1)}`).join(" ")]); } return o; }],
+  ["Wellen", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 1; y < 9; y++) o.push(["d", `M15 ${20 + y * 40} Q50 ${y * 40} 85 ${20 + y * 40} T155 ${20 + y * 40} T225 ${20 + y * 40} T295 ${20 + y * 40}`]); return o; }],
+  ["Sterne", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) o.push(starP(50 + x * 67 + (y % 2 ? 20 : 0), 60 + y * 72, 30, 13)); return o; }],
+  ["Herzen", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) o.push(["d", heartD(50 + x * 67, 65 + y * 70, 24)]); return o; }],
+  ["Schachbrett-Kreise", () => { const o = [["r", 15, 20, 270, 360]]; for (let k = 1; k <= 6; k++) o.push(["c", 150, 200, k * 24]); o.push(["l", "15,200 285,200"], ["l", "150,20 150,380"], ["l", "15,20 285,380"], ["l", "285,20 15,380"]); return o; }],
+  ["Spirale", () => { const o = [["r", 15, 20, 270, 360]]; let d = "M150 200"; for (let a = 0; a < Math.PI * 9; a += 0.2) d += ` L${(150 + a * 4.6 * Math.cos(a)).toFixed(1)} ${(200 + a * 4.6 * Math.sin(a)).toFixed(1)}`; o.push(["d", d], ["l", "15,200 285,200"], ["l", "150,20 150,380"]); return o; }],
+  ["Fische", () => { const o = [["r", 15, 20, 270, 360]]; for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { const X = 60 + x * 90 + (y % 2 ? 25 : 0), Y = 60 + y * 70; o.push(["p", `${X + 28},${Y} ${X + 45},${Y - 14} ${X + 45},${Y + 14}`], ["e", X, Y, 32, 18], ["c", X - 16, Y - 4, 3]); } return o; }]
+];
+MUSTER.forEach(([n, f], i) => TPLS.push({ id: "muster" + (i + 1), k: "muster", lock: "tp_muster", n: "Muster: " + n, e: "🔷", s: f() }));
+const TPL_CATS = [["fantasie", "🦄 Fantasie"], ["tiere", "🐾 Tiere"], ["fahr", "🚗 Fahrzeuge"], ["essen", "🍓 Essen"], ["dinge", "🏠 Natur & Dinge"], ["mandala", "🌀 Mandalas"], ["zahlen", "🔢 Zahlen"], ["abc", "🔤 ABC"], ["muster", "🔷 Muster"]];
+
+/* Schrift-Umriss: Buchstaben/Zahlen aus glyphs.js als hohle Buchstaben (["g", Text, Mitte x, Mitte y, Höhe]) */
+function tplGlyphs(f) {
+  const [, text, cx, cy, hBox] = f;
+  const chars = [...text].filter(c => GLY[c]);
+  const w = chars.reduce((a, c) => a + GLY[c][0], 0) + 8 * (chars.length - 1);
+  const s = Math.min(hBox / 90, 235 / w), x0 = cx - (w * s) / 2, y0 = cy - (50 * s); // Mitte zwischen Oberlinie (10) und Unterlinie (92)
+  const out = []; let x = 0;
+  for (const c of chars) { for (const d of GLY[c].slice(1)) out.push({ d, tx: x0 + x * s, ty: y0, s }); x += GLY[c][0] + 8; }
+  return { parts: out, s, black: 12 + 10 / s, white: 12 };
+}
+
+const TPL_BY = Object.fromEntries(TPLS.map(t => [t.id, t]));
+/* geschlossene Formen werden weiß gefüllt, damit sie dahinterliegende Linien verdecken */
+const tplClosed = f => f[0] !== "g" && ("cerp".includes(f[0])) || (f[0] === "d" && /Z\s*$/i.test(f[1]));
+function tplSvg(t) {
+  const part = f => {
+    if (f[0] !== "g") return `<path d="${shapeD(f)}" fill="${tplClosed(f) ? "#fff" : "none"}"/>`;
+    const g = tplGlyphs(f), one = (col, wd) => g.parts.map(p => `<path transform="translate(${p.tx.toFixed(1)} ${p.ty.toFixed(1)}) scale(${p.s.toFixed(3)})" d="${p.d}" fill="none" stroke="${col}" stroke-width="${wd.toFixed(2)}"/>`).join("");
+    return one("#23324a", g.black) + one("#fff", g.white);
+  };
+  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="400" fill="#fff"/><g stroke="#23324a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${t.s.map(part).join("")}</g></svg>`;
+}
+/* Ausmalbild auf eine Leinwand zeichnen (Koordinaten 300 × 400 sind schon umgerechnet) */
+function tplDraw(c, t) {
+  c.lineJoin = c.lineCap = "round"; c.strokeStyle = "#23324a"; c.lineWidth = 5;
+  for (const f of t.s) {
+    if (f[0] === "g") {
+      const g = tplGlyphs(f);
+      for (const [col, wd] of [["#23324a", g.black], ["#ffffff", g.white]]) for (const p of g.parts) { c.save(); c.translate(p.tx, p.ty); c.scale(p.s, p.s); c.strokeStyle = col; c.lineWidth = wd; c.stroke(new Path2D(p.d)); c.restore(); }
+      c.strokeStyle = "#23324a"; c.lineWidth = 5; continue;
+    }
+    const p = new Path2D(shapeD(f));
+    if (tplClosed(f)) { c.fillStyle = "#fff"; c.fill(p); }
+    c.stroke(p);
+  }
+}
+
+/* ======================= AUSMALEN =======================
+   Bilder aus der Lern-App (../src/templates.js). Ausmalen durch Antippen einer Fläche – keine feinen Bewegungen nötig.
+   Gespeichert in localStorage „kopffit_mal“: { bildId: { f: { formNr: Farbe }, t: Zeit } } */
+const MAL_CATS = [["mandala", "🌀 Mandalas"], ["muster", "🔷 Muster"], ["tiere", "🐾 Tiere"], ["dinge", "🏠 Natur und Dinge"], ["essen", "🍎 Essen"], ["fahr", "🚗 Fahrzeuge"]];
+const MAL_SKIP = new Set(["regenbogen", "roboter", "dino", "eule"]);
+const MAL_TPLS = TPLS.filter(t => MAL_CATS.some(c => c[0] === t.k) && !MAL_SKIP.has(t.id) && !t.s.some(f => f[0] === "g"));
+const MAL_COLORS = ["#e53935", "#ff8a65", "#fb8c00", "#fdd835", "#fff59d", "#9ccc65", "#2e7d32", "#26a69a", "#4fc3f7", "#1e6fc1", "#3949ab", "#9575cd", "#d81b60", "#f8bbd0", "#a1887f", "#6d4c41", "#9e9e9e", "#ffffff"];
+let MAL_CAT = "mandala", MAL_COL = "#fb8c00", MAL = null, MAL_UNDO = [];
+const malLeave = null;
+function malLoad() { try { return JSON.parse(localStorage.getItem(MAL_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function malStore(o) { try { localStorage.setItem(MAL_KEY, JSON.stringify(o)); } catch (e) { toast("Der Speicher ist voll."); } }
+function malSvg(t, fills, live) {
+  const parts = t.s.map((f, i) => {
+    const closed = tplClosed(f);
+    return `<path d="${shapeD(f)}" fill="${closed ? fills[i] || "#fff" : "none"}"${closed && live ? ` data-fz="${i}"` : ' pointer-events="none"'}/>`;
+  }).join("");
+  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"${live ? ' class="malsvg"' : ""}><rect width="300" height="400" fill="#fff"/><g stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${parts}</g></svg>`;
+}
+function renderMalWahl() {
+  const saved = malLoad(), list = MAL_TPLS.filter(t => t.k === MAL_CAT);
+  app().innerHTML = `<div class="page">
+    <div class="bar"><button class="btn ghost sm" data-act="home">◀ Zurück</button><h1>🎨 Ausmalen</h1></div>
+    <p class="lead">${A("Suchen Sie sich ein Bild aus. Dann eine Farbe wählen und in eine Fläche tippen – fertig!", "Such dir ein Bild aus. Dann eine Farbe wählen und in eine Fläche tippen – fertig!")}</p>
+    <div class="cats">${MAL_CATS.map(([k, n]) => `<button class="${k === MAL_CAT ? "on" : ""}" data-malcat="${k}">${n}</button>`).join("")}</div>
+    <div class="malgrid">${list.map(t => `<button class="malthumb" data-mal="${t.id}">${malSvg(t, (saved[t.id] || {}).f || {}, false)}<small>${esc(t.n)}${saved[t.id] && Object.keys(saved[t.id].f).length ? " ✏️" : ""}</small></button>`).join("")}</div>
+  </div>`;
+}
+function openMal(id) { MAL = TPL_BY[id]; MAL_UNDO = []; if (VIEW.v === "malwahl") { VIEW = { v: "mal" }; render(); scrollTo(0, 0); } }
+function renderMal() {
+  if (!MAL) { VIEW = { v: "malwahl" }; return renderMalWahl(); }
+  const fills = (malLoad()[MAL.id] || {}).f || {};
+  app().innerHTML = `<div class="page mal">
+    <div class="bar"><button class="btn ghost sm" data-act="mal-back">◀ Bilder</button><h1>${esc(MAL.n)}</h1><button class="btn ghost sm" data-act="mal-undo">↩️ Zurück</button></div>
+    <div class="malbox">${malSvg(MAL, fills, true)}</div>
+    <div class="palette">${MAL_COLORS.map(c => `<button class="sw-col${c === MAL_COL ? " on" : ""}" data-col="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("")}</div>
+    <div class="row2"><button class="btn soft" data-act="mal-clear">🧽 Neu anfangen</button><button class="btn soft" data-act="mal-save">💾 Aufs Handy</button></div>
+  </div>`;
+  $(".malsvg").addEventListener("click", e => {
+    const p = e.target.closest("[data-fz]"); if (!p) return;
+    const i = p.dataset.fz, all = malLoad(), rec = (all[MAL.id] = all[MAL.id] || { f: {} });
+    if ((rec.f[i] || "#fff") === MAL_COL) return;
+    MAL_UNDO.push([i, rec.f[i]]);
+    if (MAL_COL === "#ffffff") delete rec.f[i]; else rec.f[i] = MAL_COL;
+    rec.t = Date.now(); malStore(all);
+    p.setAttribute("fill", MAL_COL);
+    tone([700], "sine", 0.05, 0.12, 0.04);
+  });
+}
+function malClick(ds) {
+  switch (ds.act) {
+    case "mal-back": MAL = null; VIEW = { v: "malwahl" }; render(); return true;
+    case "mal-undo": {
+      const u = MAL_UNDO.pop(); if (!u) { toast("Es gibt nichts zum Zurücknehmen."); return true; }
+      const all = malLoad(), rec = all[MAL.id] || { f: {} }; if (u[1]) rec.f[u[0]] = u[1]; else delete rec.f[u[0]];
+      all[MAL.id] = rec; malStore(all); renderMal(); return true;
+    }
+    case "mal-clear":
+      ask("Das Bild wieder ganz weiß machen?", "Ja, neu anfangen", "Nein", "🧽").then(ok => { if (!ok) return; const all = malLoad(); delete all[MAL.id]; malStore(all); MAL_UNDO = []; renderMal(); });
+      return true;
+    case "mal-save": malExport(); return true;
+  }
+  return false;
+}
+function malExport() {
+  const svg = malSvg(MAL, (malLoad()[MAL.id] || {}).f || {}, false), img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 900; c.height = 1200;
+    c.getContext("2d").drawImage(img, 0, 0, 900, 1200);
+    c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `Kopf-Fit-Bild-${dayStr()}.png`; document.body.appendChild(a); a.click(); a.remove(); toast("Bild gespeichert (im Ordner „Downloads“) ✔"); }, "image/png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+/* ======================= KOPF-FIT =======================
+   Gedächtnistraining für ältere Menschen. Speicher: localStorage „kopffit_v1“, Fotos „kopffit_fotos“, Ausmalbilder „kopffit_mal“.
+   Gleiche Internet-Adresse wie Lern-App, Vokabelheft, Schichtplaner → nur eigene Namen „kopffit_*“ benutzen! */
+"use strict";
+const APP_VER = "1.0";
+const STORE = "kopffit_v1", PHOTO_KEY = "kopffit_fotos", MAL_KEY = "kopffit_mal";
+const WEB_URL = "https://onkelstuka-droid.github.io/Lern-App-Klasse-1-6/kopf-fit/";
+
+/* ---------- Speicher ---------- */
+function loadS() {
+  let o = {};
+  try { const r = localStorage.getItem(STORE); if (r) o = JSON.parse(r) || {}; } catch (e) { o = {}; }
+  o.name = o.name || ""; o.anrede = o.anrede || "sie";
+  o.set = Object.assign({ size: 1, auto: true, opts: true, rate: 0.9, sfx: true, mic: true, diff: "auto", len: "normal", voice: "" }, o.set || {});
+  o.lvl = o.lvl || {}; o.hist = o.hist || {}; o.days = o.days || {}; o.garden = o.garden || []; o.stats = o.stats || {}; o.seen = o.seen || {};
+  return o;
+}
+let S = loadS();
+function save() {
+  const t = dayNum();
+  for (const k in S.seen) if (t - S.seen[k] > 40) delete S.seen[k];
+  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast("Speichern hat nicht geklappt."); }
+}
+const A = (sie, du) => (S.anrede === "du" ? du : sie);
+
+/* ---------- Datum ---------- */
+const pad2 = n => String(n).padStart(2, "0");
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+const dateLong = (d = new Date()) => `${TAGE[(d.getDay() + 6) % 7]}, ${d.getDate()}. ${MONATE[d.getMonth()]} ${d.getFullYear()}`;
+function season(d = new Date()) { const m = d.getMonth(); return m >= 2 && m <= 4 ? ["Frühling", "🌷"] : m >= 5 && m <= 7 ? ["Sommer", "☀️"] : m >= 8 && m <= 10 ? ["Herbst", "🍂"] : ["Winter", "❄️"]; }
+function hello() { const h = new Date().getHours(); return h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend"; }
+function trainStreak() { let n = 0, d = new Date(); if (!(S.days[dayStr(d)] || {}).done) d.setDate(d.getDate() - 1); while ((S.days[dayStr(d)] || {}).done) { n++; d.setDate(d.getDate() - 1); } return n; }
+
+/* ---------- kleine Helfer ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plain = s => String(s).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 3200); }
+function lev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function ask(msg, ok = "Ja", cancel = "Nein", icon = "🌷") {
+  return new Promise(res => {
+    const d = document.createElement("div");
+    d.className = "modal";
+    d.innerHTML = `<div class="modal-box"><div class="m-ico">${icon}</div><div class="m-msg">${msg}</div><div class="m-btns"><button class="btn ghost" data-m="0">${cancel}</button><button class="btn" data-m="1">${ok}</button></div></div>`;
+    d.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b || e.target === d) { e.stopPropagation(); d.remove(); res(!!b && b.dataset.m === "1"); } });
+    document.body.appendChild(d);
+  });
+}
+function applySize() { document.documentElement.style.setProperty("--fs", [1, 1.15, 1.3][S.set.size] || 1); }
+
+/* ======================= VORLESEN ======================= */
+let VOICES = [];
+function loadVoices() { try { VOICES = (speechSynthesis.getVoices() || []).filter(v => /^de/i.test(v.lang)); } catch (e) { VOICES = []; } }
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+function pickVoice() {
+  const own = S.set.voice && VOICES.find(v => v.name === S.set.voice);
+  if (own) return own;
+  const nice = v => /google|natural|enhanced|premium|neural/i.test(v.name), de = VOICES.filter(v => /de[-_]DE/i.test(v.lang));
+  return de.find(nice) || de[0] || VOICES.find(nice) || VOICES[0] || null;
+}
+function speechText(s) {
+  return plain(s).replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍]/gu, "")
+    .replace(/(\d),00 €/g, "$1 Euro").replace(/(\d),(\d\d) €/g, "$1 Euro $2").replace(/ €/g, " Euro").replace(/·/g, " mal ").replace(/ − /g, " minus ").replace(/ \+ /g, " plus ")
+    .replace(/„|“|"/g, "").replace(/…/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.?!])/g, "$1").replace(/,([,.?!])/g, "$1").replace(/([.?!]),/g, "$1").trim();
+}
+function say(text, rate = 1) {
+  if (!text || !("speechSynthesis" in window)) return;
+  const t = speechText(text);
+  if (!/[\p{L}\p{N}]/u.test(t)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t), v = pickVoice();
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : "de-DE"; u.rate = S.set.rate * rate; u.pitch = 1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const stopSay = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+
+/* ======================= SPRACHERKENNUNG (wie Lern-App/Vokabelheft) ======================= */
+function joinResults(results) {
+  const parts = [];
+  for (let i = 0; i < results.length; i++) {
+    const t = String(results[i][0].transcript || "").trim();
+    if (!t) continue;
+    const last = parts.length ? parts[parts.length - 1].toLowerCase() : "";
+    if (last && t.toLowerCase().startsWith(last)) parts[parts.length - 1] = t;
+    else if (last && last.endsWith(t.toLowerCase())) continue;
+    else parts.push(t);
+  }
+  return parts.join(" ");
+}
+function webDict() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  let rec = null;
+  const h = {};
+  return {
+    onPartial(fn) { h.p = fn; }, onFinal(fn) { h.f = fn; }, onState(fn) { h.s = fn; },
+    start() {
+      return new Promise((ok, no) => {
+        try {
+          let reason = "stopped", full = "";
+          rec = new SR(); rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 3;
+          rec.onstart = () => ok();
+          rec.onresult = e => { full = joinResults(e.results); const last = e.results[e.results.length - 1], alts = []; for (let i = 0; i < last.length; i++) alts.push(String(last[i].transcript || "")); h.alts = alts; h.p && h.p({ text: full }); };
+          rec.onerror = e => { reason = e.error === "not-allowed" || e.error === "service-not-allowed" ? "not_granted" : e.error === "no-speech" || e.error === "aborted" ? "stopped" : "upstream_error"; if (reason !== "stopped") no({ code: reason }); };
+          rec.onend = () => { rec = null; if (full) h.f && h.f({ text: full, alts: h.alts || [] }); h.s && h.s({ state: "idle", reason, heard: !!full }); };
+          rec.start();
+        } catch (e) { rec = null; no({ code: "unavailable" }); }
+      });
+    },
+    stop() { try { rec && rec.stop(); } catch (e) {} }
+  };
+}
+let DICT = null, MIC = null;
+function initDict() {
+  DICT = webDict();
+  if (!DICT) return;
+  DICT.onPartial(p => { const h = $("#heard"); if (h && MIC) h.innerHTML = `Ich höre: <b>${esc(p.text)}</b>`; });
+  DICT.onFinal(f => { if (MIC && MIC.onText) MIC.onText(f.text, f.alts); });
+  DICT.onState(s => {
+    document.querySelectorAll(".mic.on").forEach(b => b.classList.remove("on"));
+    if (MIC && !s.heard && s.reason === "stopped") { const h = $("#heard"); if (h) h.textContent = A("Ich habe nichts gehört. Bitte noch einmal auf 🎤 tippen und laut sprechen.", "Ich habe nichts gehört. Tippe nochmal auf 🎤 und sprich laut."); }
+    MIC = null;
+  });
+}
+async function listen(btn, onText) {
+  if (!DICT) return;
+  if (MIC) { DICT.stop(); return; }
+  stopSay();
+  MIC = { btn, onText };
+  btn.classList.add("on");
+  const h = $("#heard"); if (h) h.textContent = "Ich höre zu …";
+  try { await DICT.start(); }
+  catch (e) { btn.classList.remove("on"); MIC = null; toast(e && e.code === "not_granted" ? "Bitte das Mikrofon erlauben (Schloss-Symbol oben in der Adresszeile)." : "Die Spracherkennung klappt gerade nicht. Ist das Internet an?"); }
+}
+const ZW = { eins: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, zwanzig: 20, fünfundzwanzig: 25 };
+const normDe = s => String(s).toLowerCase().replace(/[.,!?;:"„“”'’…()]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim().split(" ").map(w => (ZW[w] != null ? String(ZW[w]) : w)).join(" ");
+const FILL = new Set("der die das den dem des ein eine einen einem ist es sind ich glaube äh ähm hm ja ok und mit aus im in um".split(" "));
+function speechMatch(heard, answers) {
+  const h = normDe(heard), toks = h.split(" ").filter(w => !FILL.has(w));
+  for (const a of answers) {
+    const v = normDe(a), vt = v.split(" ").filter(w => !FILL.has(w)).join(" ");
+    if (!v) continue;
+    if ((" " + h + " ").includes(" " + v + " ") || (vt && (" " + toks.join(" ") + " ").includes(" " + vt + " "))) return true;
+    if (!vt.includes(" ")) { for (const w of toks) { const tol = vt.length >= 9 ? 2 : vt.length >= 4 ? 1 : 0; if (lev(w, vt) <= tol) return true; } }
+    else if (lev(toks.join(" "), vt) <= Math.floor(vt.length / 6)) return true;
+  }
+  return false;
+}
+const NW = [["siebzehn", 17], ["sechzehn", 16], ["dreizehn", 13], ["vierzehn", 14], ["fünfzehn", 15], ["achtzehn", 18], ["neunzehn", 19], ["zwanzig", 20], ["dreißig", 30], ["dreissig", 30], ["vierzig", 40], ["fünfzig", 50], ["sechzig", 60], ["siebzig", 70], ["achtzig", 80], ["neunzig", 90], ["hundert", "H"], ["tausend", "T"], ["zwölf", 12], ["sieben", 7], ["sechs", 6], ["eins", 1], ["eine", 1], ["ein", 1], ["zwei", 2], ["zwo", 2], ["drei", 3], ["vier", 4], ["fünf", 5], ["acht", 8], ["neun", 9], ["zehn", 10], ["elf", 11], ["null", 0], ["und", "U"]];
+function wordsToInt(s) {
+  let total = 0, cur = 0, any = false, i = 0;
+  while (i < s.length) {
+    const m = NW.find(([w]) => s.startsWith(w, i));
+    if (!m) return null;
+    i += m[0].length; any = true;
+    const v = m[1];
+    if (v === "U") continue;
+    if (v === "H") cur = (cur || 1) * 100; else if (v === "T") { total += (cur || 1) * 1000; cur = 0; } else cur += v;
+  }
+  return any ? total + cur : null;
+}
+function parseSpokenNum(text) {
+  const s = normDe(text);
+  const dm = s.match(/\d+(?:[.,]\d+)?/);
+  if (dm) return Number(dm[0].replace(",", "."));
+  for (const w of s.split(" ")) { const n = wordsToInt(w); if (n !== null) return n; }
+  return null;
+}
+
+/* ---------- Töne (sanft) ---------- */
+let AC = null;
+function tone(notes, type = "sine", gap = 0.1, len = 0.3, vol = 0.09) {
+  if (!S.set.sfx) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime;
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * gap); g.gain.exponentialRampToValueAtTime(vol, t + i * gap + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + i * gap + len);
+      o.connect(g).connect(AC.destination); o.start(t + i * gap); o.stop(t + i * gap + len + 0.05);
+    });
+  } catch (e) {}
+}
+const okSound = () => tone([523, 659, 784]);
+const hintSound = () => tone([440, 392], "sine", 0.16, 0.35, 0.05);
+const doneSound = () => tone([523, 659, 784, 1047, 784, 1047], "sine", 0.14, 0.4, 0.07);
+
+/* ======================= STUFEN ======================= */
+function curLvl(area) {
+  if (S.set.diff !== "auto") return { leicht: 1, mittel: 2, schwer: 3 }[S.set.diff] || 1;
+  return S.lvl[area] || 1;
+}
+/* Ergebnis einer Aufgabe merken; Stufe passt sich an (8 von zuletzt 9 gleich richtig → schwerer, 3 von 6 falsch → leichter) */
+function record(t, ok) {
+  const st = (S.stats[t.area] = S.stats[t.area] || { n: 0, ok: 0 });
+  st.n++; if (ok) st.ok++;
+  const day = (S.days[dayStr()] = S.days[dayStr()] || { n: 0, ok: 0 });
+  day.n++; if (ok) day.ok++;
+  const h = (S.hist[t.area] = S.hist[t.area] || []);
+  h.push(ok ? 1 : 0); if (h.length > 12) h.shift();
+  let change = 0;
+  if (S.set.diff === "auto") {
+    const l = S.lvl[t.area] || 1, last9 = h.slice(-9), last6 = h.slice(-6);
+    if (l < 3 && last9.length >= 9 && last9.reduce((a, b) => a + b, 0) >= 8) { S.lvl[t.area] = l + 1; S.hist[t.area] = []; change = 1; }
+    else if (l > 1 && last6.length >= 6 && last6.reduce((a, b) => a + b, 0) <= 3) { S.lvl[t.area] = l - 1; S.hist[t.area] = []; change = -1; }
+  }
+  save();
+  return change;
+}
+
+/* ======================= FOTOS (freiwillig) ======================= */
+function photos() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || "[]") || []; } catch (e) { return []; } }
+function storePhotos(p) { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(p)); return true; } catch (e) { toast("Der Speicher ist voll – bitte ein Foto löschen."); return false; } }
+function shrinkImage(file, max = 560) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.78)); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(); };
+    img.src = url;
+  });
+}
+
+/* ======================= ANSICHTEN ======================= */
+let VIEW = { v: "home" };
+const app = () => $("#app");
+function go(v, extra = {}) {
+  stopSay();
+  if (VIEW.v === "home" && v !== "home") history.pushState({ k: 1 }, "");
+  VIEW = Object.assign({ v }, extra);
+  render(); scrollTo(0, 0);
+}
+function goHome() { if (history.state && history.state.k) history.back(); else { VIEW = { v: "home" }; render(); } }
+addEventListener("popstate", () => {
+  if (SES) { history.pushState({ k: 1 }, ""); quitSession(); return; }
+  if (MAL && malLeave) malLeave();
+  VIEW = { v: "home" }; render();
+});
+function render() {
+  applySize();
+  document.body.dataset.v = VIEW.v;
+  if (!S.started) return renderWelcome();
+  ({ home: renderHome, area: renderAreas, garden: renderGarden, set: renderSet, stats: renderStats, malwahl: renderMalWahl, mal: renderMal, result: renderResult }[VIEW.v] || renderHome)();
+}
+
+/* ---------- Willkommen ---------- */
+function renderWelcome() {
+  document.body.dataset.v = "welcome";
+  app().innerHTML = `<div class="page welcome">
+    <div class="logo">🌷</div><h1>Willkommen bei Kopf-Fit!</h1>
+    <p class="lead">Jeden Tag ein paar kleine Aufgaben – für einen wachen, fitten Kopf.</p>
+    <label class="lbl">Wie heißen Sie? <small>(Vorname, freiwillig)</small></label>
+    <input id="wName" class="inp" maxlength="30" autocomplete="off" value="${esc(S.name)}" placeholder="z. B. Erika">
+    <label class="lbl">Wie möchten Sie angesprochen werden?</label>
+    <div class="seg"><button class="${S.anrede === "sie" ? "on" : ""}" data-w-anr="sie">Mit „Sie“</button><button class="${S.anrede === "du" ? "on" : ""}" data-w-anr="du">Mit „Du“</button></div>
+    <label class="lbl">Schriftgröße</label>
+    <div class="seg">${["Normal", "Groß", "Sehr groß"].map((n, i) => `<button class="${S.set.size === i ? "on" : ""}" data-w-size="${i}" style="font-size:${[1, 1.15, 1.3][i]}em">${n}</button>`).join("")}</div>
+    <button class="btn big" data-act="w-go">Los geht's ▶</button>
+    <p class="note">Alles bleibt auf diesem Gerät. Keine Anmeldung, keine Werbung.</p>
+  </div>`;
+}
+
+/* ---------- Startseite ---------- */
+function weekHtml() {
+  const d = new Date(), mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return `<div class="week">${TAGE.map((t, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i); const k = dayStr(x), done = (S.days[k] || {}).done, today = k === dayStr(); return `<div class="wd${today ? " today" : ""}${done ? " done" : ""}"><span>${t.slice(0, 2)}</span><b>${done ? (S.garden.find(g => g.d === k) || {}).f || "🌼" : today ? "○" : "·"}</b></div>`; }).join("")}</div>`;
+}
+function greetText() { const [sn] = season(); return `${hello()}${S.name ? ", " + S.name : ""}! Heute ist ${dateLong()}. Es ist ${sn}.`; }
+function renderHome() {
+  const [sn, se] = season(), today = S.days[dayStr()] || {}, st = trainStreak();
+  app().innerHTML = `<div class="page home">
+    <header class="hello"><div><h1>${hello()}${S.name ? ", " + esc(S.name) : ""}!</h1><div class="date">${dateLong()} · ${se} ${sn}</div></div><button class="icon-btn" data-act="greet" aria-label="Vorlesen">🔊</button></header>
+    <button class="daily${today.done ? " done" : ""}" data-act="daily">
+      <span class="d-ico">${today.done ? "✅" : "☀️"}</span>
+      <span class="d-txt"><b>${today.done ? "Heute geschafft!" : "Heutiges Training"}</b><small>${today.done ? A("Noch eine Runde? Gerne!", "Noch eine Runde? Gerne!") : `${({ kurz: "ca. 5", normal: "ca. 10", lang: "ca. 15" })[S.set.len]} Minuten · ${A("Tippen Sie hier", "Tippe hier")}`}</small></span><span class="d-go">▶</span>
+    </button>
+    <section class="card"><div class="c-head"><b>Diese Woche</b>${st >= 2 ? `<span class="pill">🔥 ${st} Tage hintereinander</span>` : ""}</div>${weekHtml()}</section>
+    <h2>Frei üben</h2>
+    <div class="tiles">${AREAS.map(a => `<button class="tile" data-area="${a.id}" style="--c:${a.c}"><span class="t-ico">${a.i}</span><b>${a.n}</b><small>${a.d}</small></button>`).join("")}
+      <button class="tile" data-act="malwahl" style="--c:#4a8f3c"><span class="t-ico">🎨</span><b>Ausmalen</b><small>Zur Entspannung</small></button></div>
+    <div class="row2"><button class="btn soft" data-act="garden">🌷 Mein Garten <span class="pill">${S.garden.length}</span></button><button class="btn soft" data-act="set">⚙️ Einstellungen</button></div>
+  </div>`;
+}
+
+/* ---------- Bereiche (nur über Startseite) ---------- */
+function renderAreas() { renderHome(); }
+
+/* ---------- Garten ---------- */
+function renderGarden() {
+  const g = S.garden, n = g.length;
+  app().innerHTML = `<div class="page">
+    <div class="bar"><button class="btn ghost sm" data-act="home">◀ Zurück</button><h1>🌷 Mein Garten</h1></div>
+    <p class="lead">${n ? `Für jedes geschaffte Tagestraining wächst eine Blume. ${A("Ihr", "Dein")} Garten hat schon <b>${n}</b> ${n === 1 ? "Blume" : "Blumen"}.` : A("Noch ist der Garten leer. Nach jedem Tagestraining wächst hier eine Blume!", "Noch ist der Garten leer. Nach jedem Tagestraining wächst hier eine Blume!")}</p>
+    <div class="garden">${g.map((x, i) => `<span class="fl" title="${esc(x.d)}" style="animation-delay:${Math.min(i, 30) * 0.03}s">${x.f}</span>`).join("")}${Array.from({ length: Math.max(0, 28 - n) }, () => `<span class="fl empty">·</span>`).join("")}</div>
+    ${n >= 7 ? `<p class="center">🦋 ${n >= 30 ? "Ein wunderschöner, großer Garten!" : "Schon die Schmetterlinge kommen vorbei!"}</p>` : ""}
+  </div>`;
+}
+
+/* ======================= ÜBEN ======================= */
+let SES = null;
+const PRAISE = ["Richtig!", "Sehr gut!", "Prima!", "Wunderbar!", "Genau so ist es!", "Ausgezeichnet!", "Gut gemacht!", "Sehr schön!"];
+const FLOWERS = ["🌷", "🌻", "🌼", "🌸", "🌹", "🪻", "🌺", "💐"];
+function dailyPlan() {
+  const d = dayNum(), rot = ["wis", "lied", "auf", "log"];
+  if (S.set.len === "kurz") return [["ged", 2], ["spr", 2], ["rech", 2], [rot[d % 4], 2]];
+  if (S.set.len === "lang") return [["ged", 3], ["spr", 3], ["rech", 3], ["auf", 3], ["log", 3], ["wis", 3], ["lied", 2]];
+  return [["ged", 3], ["spr", 3], ["rech", 3], ["auf", 2], ["log", 3], [d % 2 ? "wis" : "lied", 3]];
+}
+function startDaily() {
+  const tasks = [];
+  for (const [a, n] of dailyPlan()) tasks.push(...genBlock(a, n));
+  save();
+  openSession({ mode: "daily", tasks });
+}
+function startArea(id) { const tasks = genBlock(id, 6); save(); openSession({ mode: "area", area: id, tasks }); }
+function openSession(o) {
+  history.pushState({ k: 2 }, "");
+  SES = Object.assign({ i: 0, res: [], up: [] }, o);
+  VIEW = { v: "task" }; document.body.dataset.v = "task";
+  showTask();
+}
+async function quitSession() {
+  const ok = await ask(A("Training beenden?<br><small>Was Sie geschafft haben, bleibt gespeichert.</small>", "Training beenden?<br><small>Was du geschafft hast, bleibt gespeichert.</small>"), "Ja, beenden", "Weiter üben", "⏸️");
+  if (!ok) return;
+  stopSay(); if (MIC && DICT) DICT.stop();
+  SES = null; VIEW = { v: "home" };
+  history.go(-1);
+  render();
+}
+const curT = () => SES.tasks[SES.i];
+function optsSpeech(t) {
+  if (!S.set.opts || t.layout === "grid" || t.layout === "big" || t.emo || !t.opts) return "";
+  const o = t.opts.map(x => plain(x));
+  return " " + o.slice(0, -1).join(", ") + " oder " + o[o.length - 1] + "?";
+}
+function showTask() {
+  const t = curT(), ar = AREA[t.area], n = SES.tasks.length;
+  t.wrong = 0; t.done = false;
+  const pre = t.type === "choice" && t.pre && !t.preDone;
+  app().innerHTML = `<div class="tv" style="--c:${ar.c}">
+    <div class="tv-top"><button class="icon-btn" data-act="quit" aria-label="Beenden">✖</button><div class="prog"><i style="width:${(SES.i / n) * 100}%"></i></div><span class="cnt">${SES.i + 1} von ${n}</span></div>
+    <div class="tv-area">${ar.i} ${ar.n}</div>
+    <div class="tv-q"><div class="q">${pre ? t.pre.q : t.type === "merk" && !t.find ? t.q : t.type === "merk" ? t.q2 : t.q}</div><button class="icon-btn spk" data-act="repeat" aria-label="Vorlesen">🔊</button></div>
+    <div class="tv-body" id="tb"></div>
+    <div class="tv-fb" id="fb"></div>
+  </div>`;
+  ({ choice: renderChoice, memory: renderMemory, merk: renderMerk, trail: renderTrail, order: renderOrder, scramble: renderScramble }[t.type])(t);
+  if (S.set.auto) speakTask();
+}
+function speakTask() {
+  const t = curT();
+  if (t.type === "choice" && t.pre && !t.preDone) return say(t.pre.say);
+  if (t.type === "merk") return say(t.find || t.phase2 ? t.say2 : t.say);
+  say(t.say + (t.type === "choice" ? optsSpeech(t) : ""));
+}
+function setFb(html, kind = "") { const f = $("#fb"); if (f) { f.className = "tv-fb show " + kind; f.innerHTML = html; } }
+/* Aufgabe geschafft */
+function solved(t, extra = "") {
+  if (t.done) return; t.done = true;
+  const ok = t.wrong === 0;
+  SES.res.push({ area: t.area, ok });
+  const ch = record(t, ok);
+  if (ch > 0) SES.up.push(t.area);
+  const p = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : t.wrong === 1 ? A("Richtig – gut, dass Sie es noch einmal versucht haben!", "Richtig – gut, dass du es noch einmal versucht hast!") : "Genau, so ist es!";
+  okSound();
+  const last = SES.i >= SES.tasks.length - 1;
+  setFb(`<div class="fb-txt">✔ ${p}${extra ? `<div class="fb-x">${extra}</div>` : ""}</div><button class="btn big" data-act="next">${last ? "Fertig ✔" : "Weiter ▶"}</button>`, "ok");
+  say(p + (extra ? " " + plain(extra) : ""));
+  const b = $("#fb .btn"); if (b) setTimeout(() => b.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+}
+function nextTask() {
+  stopSay();
+  if (SES.i < SES.tasks.length - 1) { SES.i++; showTask(); scrollTo(0, 0); return; }
+  const r = SES.res, mode = SES.mode, area = SES.area, up = SES.up;
+  let flower = null;
+  if (mode === "daily") {
+    const day = (S.days[dayStr()] = S.days[dayStr()] || { n: 0, ok: 0 });
+    if (!day.done) { day.done = true; flower = FLOWERS[S.garden.length % FLOWERS.length]; S.garden.push({ d: dayStr(), f: flower }); }
+  }
+  save();
+  SES = null;
+  history.replaceState({ k: 1 }, "");
+  VIEW = { v: "result", mode, area, n: r.length, ok: r.filter(x => x.ok).length, flower, up };
+  render(); scrollTo(0, 0);
+}
+function renderResult() {
+  const v = VIEW;
+  const upTxt = v.up.length ? `<p class="center small">⬆️ ${A("Das klappt so gut, dass es bei", "Das klappt so gut, dass es bei")} <b>${[...new Set(v.up)].map(a => AREA[a].n).join(", ")}</b> ab jetzt ein bisschen schwerer weitergeht.</p>` : "";
+  app().innerHTML = `<div class="page result">
+    <div class="r-big">${v.flower || "🌟"}</div>
+    <h1>${v.mode === "daily" ? "Geschafft für heute!" : "Gut gemacht!"}</h1>
+    <p class="lead">${A("Sie haben", "Du hast")} <b>${v.n} Aufgaben</b> gelöst${v.ok ? ` – <b>${v.ok}</b> davon gleich beim ersten Versuch` : ""}.</p>
+    ${v.flower ? `<p class="center">In ${A("Ihrem", "deinem")} Garten ist eine neue Blume gewachsen. Jetzt sind es <b>${S.garden.length}</b>.</p>` : ""}
+    ${upTxt}
+    ${v.mode === "daily" ? `<p class="center">${A("Bis morgen! Schön, dass Sie dabei waren.", "Bis morgen! Schön, dass du dabei warst.")}</p>` : ""}
+    <div class="col">
+      ${v.mode === "area" ? `<button class="btn big" data-area="${v.area}">🔁 Noch eine Runde</button>` : ""}
+      ${v.flower ? `<button class="btn soft" data-act="garden">🌷 Garten ansehen</button>` : ""}
+      <button class="btn ${v.mode === "area" ? "soft" : "big"}" data-act="home">🏠 Zur Startseite</button>
+    </div>
+  </div>`;
+  doneSound();
+  say((v.mode === "daily" ? "Geschafft für heute! " : "Gut gemacht! ") + A(`Sie haben ${v.n} Aufgaben gelöst.`, `Du hast ${v.n} Aufgaben gelöst.`) + (v.flower ? A(" In Ihrem Garten ist eine neue Blume gewachsen.", " In deinem Garten ist eine neue Blume gewachsen.") : ""));
+}
+
+/* ---------- Antippen (choice) ---------- */
+function renderChoice(t) {
+  const tb = $("#tb");
+  if (t.pre && !t.preDone) {
+    tb.innerHTML = `<div class="tv-pic">${t.pre.html}</div><button class="btn big" data-act="pre-ok">${t.pre.btn} ✔</button>`;
+    return;
+  }
+  const cls = t.layout === "grid" ? `opts grid c${t.cols || (t.opts.length > 6 ? 4 : t.opts.length > 4 ? 3 : 2)}${t.txt ? " txt" : ""}` : t.layout === "row" ? `opts row${t.emo ? " emo" : ""}` : t.layout === "big" ? "opts list bignums" : "opts list";
+  const canMic = t.mic && DICT && S.set.mic;
+  tb.innerHTML = `${t.pic ? `<div class="tv-pic">${t.pic}</div>` : ""}<div class="${cls}">${t.opts.map((o, i) => `<button class="opt" data-opt="${i}">${t.layout === "grid" || t.emo ? o : esc(o)}</button>`).join("")}</div>
+    ${canMic ? `<div class="microw"><button class="mic" data-act="mic">🎤 ${A("Antwort sagen", "Antwort sagen")}</button><div id="heard" class="heard"></div></div>` : ""}`;
+}
+function choose(i) {
+  const t = curT();
+  if (t.done) return;
+  const btns = document.querySelectorAll(".opt"), b = btns[i];
+  if (!b || b.classList.contains("no")) return;
+  if (i === t.a) { b.classList.add("yes"); document.querySelectorAll(".opt").forEach(x => x.classList.remove("show")); return solved(t, t.why || ""); }
+  t.wrong++;
+  b.classList.add("no"); b.classList.add("shake");
+  hintSound();
+  if (t.wrong === 1 && t.opts.length > 2) {
+    const m = A("Nicht ganz – versuchen Sie es noch einmal.", "Nicht ganz – versuch es noch einmal.");
+    setFb(`<div class="fb-txt">${m}</div>`, "hint"); say(m);
+  } else {
+    btns[t.a].classList.add("show");
+    const sol = t.layout === "grid" ? "" : plain(t.ans || t.opts[t.a]);
+    const m = sol ? `Die richtige Antwort ist: <b>${esc(sol)}</b>. ${A("Tippen Sie darauf.", "Tippe darauf.")}` : A("Das richtige Bild leuchtet jetzt grün. Tippen Sie darauf.", "Das richtige Bild leuchtet jetzt grün. Tippe darauf.");
+    setFb(`<div class="fb-txt">${m}</div>`, "hint"); say(plain(m).replace(sol, t.ansSay || sol));
+  }
+}
+function micAnswer(btn) {
+  const t = curT();
+  listen(btn, (text, alts) => {
+    const all = [text, ...(alts || [])];
+    let hit = -1;
+    t.opts.forEach((o, i) => {
+      if (hit >= 0) return;
+      const p = plain(o), num = /^[\d\s,€.]+$/.test(p) ? Number(p.replace(/[^\d,]/g, "").replace(",", ".")) : null;
+      if (num !== null && !isNaN(num)) { if (all.some(a => { const v = parseSpokenNum(a); return v !== null && Math.abs(v - num) < 0.001; })) hit = i; return; }
+      const accept = [p, ...((t.alt && t.alt[p]) || [])];
+      if (all.some(a => speechMatch(a, accept))) hit = i;
+    });
+    const h = $("#heard");
+    if (hit >= 0) { if (h) h.innerHTML = `Ich habe verstanden: <b>${esc(text)}</b>`; choose(hit); }
+    else if (h) h.innerHTML = `Ich habe „<b>${esc(text)}</b>“ verstanden. ${A("Bitte noch einmal sagen oder antippen.", "Sag es noch einmal oder tippe es an.")}`;
+  });
+}
+
+/* ---------- Memory ---------- */
+function renderMemory(t) {
+  const cards = shuffle([...t.cards, ...t.cards]);
+  t.st = { cards, open: [], got: new Set(), moves: 0, lock: false };
+  const cols = cards.length <= 6 ? 3 : cards.length <= 12 ? 4 : 4;
+  $("#tb").innerHTML = `<div class="memo c${cols}">${cards.map((e, i) => `<button class="mc" data-mc="${i}"><span class="f">${e}</span><span class="b">🌿</span></button>`).join("")}</div><div class="center small" id="mmoves"></div>`;
+}
+function memTap(i) {
+  const t = curT(), s = t.st;
+  if (s.lock || s.got.has(i) || s.open.includes(i) || t.done) return;
+  const el = document.querySelector(`[data-mc="${i}"]`); el.classList.add("up");
+  s.open.push(i);
+  if (s.open.length < 2) return;
+  s.moves++;
+  const [a, b] = s.open;
+  if (s.cards[a] === s.cards[b]) {
+    s.got.add(a); s.got.add(b); s.open = [];
+    [a, b].forEach(k => document.querySelector(`[data-mc="${k}"]`).classList.add("got"));
+    tone([660, 880], "sine", 0.08, 0.25, 0.06);
+    if (s.got.size === s.cards.length) { if (s.moves > t.cards.length * 2 + 1) t.wrong = 1; solved(t, `${A("Sie haben", "Du hast")} ${s.moves}-mal aufgedeckt.`); }
+  } else {
+    s.lock = true;
+    setTimeout(() => { [a, b].forEach(k => document.querySelector(`[data-mc="${k}"]`).classList.remove("up")); s.open = []; s.lock = false; }, 1300);
+  }
+}
+
+/* ---------- Merken und finden ---------- */
+function renderMerk(t) {
+  const tb = $("#tb");
+  if (!t.find && !t.phase2) {
+    tb.innerHTML = `<div class="list-note">${t.items.map(b => `<div class="ln"><span>${b.e}</span>${esc(b.n)}</div>`).join("")}</div><button class="btn big" data-act="merk-ok">${A("Ich habe es mir gemerkt", "Ich habe es mir gemerkt")} ✔</button>`;
+    return;
+  }
+  const want = new Set(t.items.map(b => b.e));
+  t.st = { got: new Set(), need: t.pool.map((b, i) => (want.has(b.e) ? i : -1)).filter(i => i >= 0) };
+  const cols = t.cols || (t.pool.length <= 6 ? 3 : t.pool.length <= 8 ? 4 : t.pool.length <= 10 ? 5 : 4);
+  tb.innerHTML = `<div class="opts grid c${cols}${t.find ? "" : " named"}">${t.pool.map((b, i) => `<button class="opt" data-mk="${i}">${b.e}${t.find ? "" : `<small>${esc(b.n)}</small>`}</button>`).join("")}</div>
+    <div class="center small" id="mkleft">${t.find ? "" : `Noch ${t.st.need.length} Sachen finden`}</div>`;
+}
+function merkTap(i) {
+  const t = curT(), s = t.st, b = document.querySelector(`[data-mk="${i}"]`);
+  if (t.done || s.got.has(i) || b.classList.contains("no")) return;
+  if (s.need.includes(i)) {
+    s.got.add(i); b.classList.add("yes"); b.classList.remove("show"); tone([660, 880], "sine", 0.08, 0.25, 0.06);
+    const left = s.need.length - s.got.size, l = $("#mkleft");
+    if (l && !t.find) l.textContent = left ? `Noch ${left} ${left === 1 ? "Sache" : "Sachen"} finden` : "";
+    if (!left) solved(t, t.find ? "" : "Alles gefunden!");
+    return;
+  }
+  t.wrong++; b.classList.add("no", "shake"); hintSound();
+  if (t.wrong >= 2) {
+    s.need.filter(k => !s.got.has(k)).forEach(k => document.querySelector(`[data-mk="${k}"]`).classList.add("show"));
+    const m = t.find ? A("Die richtigen Bilder leuchten jetzt grün.", "Die richtigen Bilder leuchten jetzt grün.") : A("Das war nicht dabei. Was noch fehlt, leuchtet jetzt grün – tippen Sie es an.", "Das war nicht dabei. Was noch fehlt, leuchtet jetzt grün – tipp es an.");
+    setFb(`<div class="fb-txt">${m}</div>`, "hint"); say(m);
+  } else {
+    const m = t.find ? "Nicht ganz – schauen Sie noch einmal genau hin.".replace("schauen Sie", A("schauen Sie", "schau")) : A("Das stand nicht auf dem Zettel. Versuchen Sie es weiter!", "Das stand nicht auf dem Zettel. Versuch es weiter!");
+    setFb(`<div class="fb-txt">${m}</div>`, "hint"); say(m);
+  }
+}
+
+/* ---------- Der Reihe nach antippen ---------- */
+function renderTrail(t) {
+  const n = t.seq.length, cols = n <= 6 ? 3 : 4, rowsN = Math.ceil(n * 1.4 / cols);
+  const cells = shuffle(Array.from({ length: cols * rowsN }, (_, i) => i)).slice(0, n);
+  t.st = { next: 0, wrongHere: 0, pos: cells.map(c => ({ x: ((c % cols) + 0.5 + (Math.random() - 0.5) * 0.18) / cols * 100, y: (Math.floor(c / cols) + 0.5 + (Math.random() - 0.5) * 0.18) / rowsN * 100 })) };
+  $("#tb").innerHTML = `<div class="trail" style="aspect-ratio:${cols}/${rowsN}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="tline" points="" /></svg>${t.seq.map((s, i) => `<button class="tr" data-tr="${i}" style="left:${t.st.pos[i].x}%;top:${t.st.pos[i].y}%">${s}</button>`).join("")}</div>`;
+}
+function trailTap(i) {
+  const t = curT(), s = t.st, b = document.querySelector(`[data-tr="${i}"]`);
+  if (t.done || i < s.next) return;
+  if (i === s.next) {
+    b.classList.add("yes"); b.classList.remove("show"); s.next++; s.wrongHere = 0;
+    $("#tline").setAttribute("points", s.pos.slice(0, s.next).map(p => `${p.x},${p.y}`).join(" "));
+    tone([520 + s.next * 30], "sine", 0.05, 0.18, 0.05);
+    const f = $("#fb"); if (f) f.className = "tv-fb";
+    if (s.next === t.seq.length) solved(t);
+    return;
+  }
+  t.wrong++; s.wrongHere++; b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 500); hintSound();
+  const m = `${A("Gesucht ist", "Gesucht ist")} jetzt: <b>${t.seq[s.next]}</b>`;
+  setFb(`<div class="fb-txt">${m}</div>`, "hint"); say("Gesucht ist jetzt: " + t.seq[s.next]);
+  if (s.wrongHere >= 2) document.querySelector(`[data-tr="${s.next}"]`).classList.add("show");
+}
+
+/* ---------- Ablauf ordnen ---------- */
+function renderOrder(t) {
+  t.st = { next: 0, wrongHere: 0, mix: shuffle(t.steps.map((_, i) => i)) };
+  $("#tb").innerHTML = `<ol class="slots">${t.steps.map((_, i) => `<li id="sl${i}"><span class="num">${i + 1}.</span><span class="sv">…</span></li>`).join("")}</ol>
+    <div class="opts list steps">${t.st.mix.map(k => `<button class="opt" data-ord="${k}">${esc(t.steps[k])}</button>`).join("")}</div>`;
+}
+function orderTap(k) {
+  const t = curT(), s = t.st, b = document.querySelector(`[data-ord="${k}"]`);
+  if (t.done || b.classList.contains("used")) return;
+  if (k === s.next) {
+    b.classList.add("used"); b.classList.remove("show");
+    const li = $("#sl" + k); li.classList.add("ok"); li.querySelector(".sv").textContent = t.steps[k];
+    s.next++; s.wrongHere = 0; tone([620, 780], "sine", 0.08, 0.22, 0.05);
+    const f = $("#fb"); if (f) f.className = "tv-fb";
+    if (s.next === t.steps.length) solved(t, "");
+    return;
+  }
+  t.wrong++; s.wrongHere++; b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 500); hintSound();
+  const m = s.wrongHere >= 2 ? A("Das kommt später. Der nächste Schritt leuchtet jetzt grün.", "Das kommt später. Der nächste Schritt leuchtet jetzt grün.") : A("Das kommt später. Was kommt davor?", "Das kommt später. Was kommt davor?");
+  if (s.wrongHere >= 2) document.querySelector(`[data-ord="${s.next}"]`).classList.add("show");
+  setFb(`<div class="fb-txt">${m}</div>`, "hint"); say(m);
+}
+
+/* ---------- Buchstabensalat ---------- */
+function renderScramble(t) {
+  t.st = { pos: 0, wrongHere: 0, used: new Set() };
+  $("#tb").innerHTML = `${t.pic ? `<div class="tv-pic"><div class="bigemo">${t.pic}</div></div>` : ""}
+    <div class="word">${[...t.word].map((_, i) => `<span id="wl${i}">&nbsp;</span>`).join("")}</div>
+    <div class="letters">${t.letters.map((c, i) => `<button class="lt" data-lt="${i}">${c}</button>`).join("")}</div>`;
+}
+function letterTap(i) {
+  const t = curT(), s = t.st, b = document.querySelector(`[data-lt="${i}"]`);
+  if (t.done || s.used.has(i)) return;
+  if (t.letters[i] === t.word[s.pos]) {
+    s.used.add(i); b.classList.add("used"); document.querySelectorAll(".lt.show").forEach(x => x.classList.remove("show"));
+    $("#wl" + s.pos).textContent = t.word[s.pos]; s.pos++; s.wrongHere = 0;
+    tone([600 + s.pos * 25], "sine", 0.05, 0.15, 0.05);
+    const f = $("#fb"); if (f) f.className = "tv-fb";
+    if (s.pos === t.word.length) { document.querySelector(".word").classList.add("ok"); solved(t, `Das Wort heißt: <b>${esc(t.ans)}</b>`); }
+    return;
+  }
+  t.wrong++; s.wrongHere++; b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 500); hintSound();
+  if (s.wrongHere >= 2) {
+    const k = t.letters.findIndex((c, j) => c === t.word[s.pos] && !s.used.has(j));
+    if (k >= 0) document.querySelector(`[data-lt="${k}"]`).classList.add("show");
+    setFb(`<div class="fb-txt">${A("Der nächste Buchstabe leuchtet jetzt grün.", "Der nächste Buchstabe leuchtet jetzt grün.")}</div>`, "hint");
+  } else {
+    const m = s.pos === 0 ? "Welcher Buchstabe steht am Anfang?" : "Welcher Buchstabe kommt als Nächstes?";
+    setFb(`<div class="fb-txt">${m}</div>`, "hint"); say(m);
+  }
+}
+
+/* ======================= EINSTELLUNGEN ======================= */
+const segBtns = (key, list, cur) => `<div class="seg">${list.map(([v, n]) => `<button class="${String(cur) === String(v) ? "on" : ""}" data-set="${key}" data-val="${v}">${n}</button>`).join("")}</div>`;
+const swBtn = (key, label) => `<button class="sw${S.set[key] ? " on" : ""}" data-sw="${key}"><span>${label}</span><i></i></button>`;
+function renderSet() {
+  const ph = photos();
+  app().innerHTML = `<div class="page set">
+    <div class="bar"><button class="btn ghost sm" data-act="home">◀ Zurück</button><h1>⚙️ Einstellungen</h1></div>
+    <section class="card"><h3>👤 Persönlich</h3>
+      <label class="lbl">Name</label><input id="sName" class="inp" maxlength="30" value="${esc(S.name)}" placeholder="Vorname">
+      <label class="lbl">Anrede</label>${segBtns("anrede", [["sie", "Sie"], ["du", "Du"]], S.anrede)}
+    </section>
+    <section class="card"><h3>👓 Anzeige und Ton</h3>
+      <label class="lbl">Schriftgröße</label>${segBtns("size", [[0, "Normal"], [1, "Groß"], [2, "Sehr groß"]], S.set.size)}
+      ${swBtn("auto", "Aufgaben automatisch vorlesen")}${swBtn("opts", "Antworten mit vorlesen")}${swBtn("sfx", "Töne")}${DICT ? swBtn("mic", "Antworten auch sprechen 🎤") : ""}
+      <label class="lbl">Sprechtempo</label>${segBtns("rate", [[0.75, "Langsam"], [0.9, "Normal"], [1.05, "Schneller"]], S.set.rate)}
+      ${VOICES.length > 1 ? `<label class="lbl">Stimme</label><select id="sVoice" class="inp"><option value="">Automatisch</option>${VOICES.map(v => `<option ${v.name === S.set.voice ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select>` : ""}
+      <button class="btn soft" data-act="test-voice">🔊 Probe hören</button>
+    </section>
+    <section class="card"><h3>☀️ Training</h3>
+      <label class="lbl">Länge des Tagestrainings</label>${segBtns("len", [["kurz", "Kurz (5 Min.)"], ["normal", "Normal (10 Min.)"], ["lang", "Lang (15 Min.)"]], S.set.len)}
+      <label class="lbl">Schwierigkeit</label>${segBtns("diff", [["auto", "Passt sich an"], ["leicht", "Leicht"], ["mittel", "Mittel"], ["schwer", "Schwer"]], S.set.diff)}
+      <p class="note">„Passt sich an“: Klappt es in einem Bereich sehr gut, wird es etwas schwerer – sonst leichter.</p>
+    </section>
+    <section class="card"><h3>📷 Eigene Fotos <small>(freiwillig)</small></h3>
+      <p class="note">Wer möchte, kann Fotos von Familie, Freunden oder Orten hinzufügen. Ab 3 Fotos mit Namen gibt es dann auch Fragen wie „Wer ist das?“. Ohne Fotos geht alles genauso.</p>
+      <div class="photos">${ph.map((p, i) => `<div class="ph"><img src="${p.img}" alt=""><b>${esc(p.name)}</b>${p.hint ? `<small>${esc(p.hint)}</small>` : ""}<button class="icon-btn sm" data-delph="${i}" aria-label="Löschen">🗑️</button></div>`).join("")}</div>
+      <div id="phForm" hidden class="phform"><img id="phPrev" alt=""><label class="lbl">Wer ist das? (Name)</label><input id="phName" class="inp" maxlength="30" placeholder="z. B. Tochter Anna"><label class="lbl">Hinweis (freiwillig)</label><input id="phHint" class="inp" maxlength="60" placeholder="z. B. Urlaub an der Ostsee"><div class="row2"><button class="btn ghost" data-act="ph-cancel">Abbrechen</button><button class="btn" data-act="ph-save">Speichern</button></div></div>
+      <label class="btn soft filebtn">➕ Foto hinzufügen<input type="file" accept="image/*" id="phFile" hidden></label>
+    </section>
+    <section class="card"><h3>📊 Übersicht für Angehörige</h3><button class="btn soft" data-act="stats">Trainingstage und Ergebnisse ansehen</button></section>
+    <section class="card"><h3>💾 Sicherung</h3><p class="note">Alles wird nur auf diesem Gerät gespeichert. Mit einer Sicherungsdatei kann man den Stand auf ein neues Handy mitnehmen.</p>
+      <div class="row2"><button class="btn soft" data-act="backup">💾 Sicherung speichern</button><label class="btn soft filebtn">📂 Sicherung laden<input type="file" accept=".json,application/json" id="restoreFile" hidden></label></div></section>
+    <section class="card"><h3>📲 App weitergeben</h3><p class="note">Kopf-Fit ist kostenlos und ohne Anmeldung. Einfach den Link schicken:</p><div class="linkbox">${WEB_URL}</div>
+      <div class="row2"><button class="btn soft" data-act="share-wa">💬 Per WhatsApp</button><button class="btn soft" data-act="share">📤 Anders teilen</button></div>
+      <p class="note">Tipp: In Chrome oben auf ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ – dann ist Kopf-Fit wie eine App auf dem Handy.</p></section>
+    <section class="card"><h3>ℹ️ Hinweis</h3><p class="note">Kopf-Fit ist ein Training zur geistigen Beschäftigung und macht Spaß – es ist kein Medizinprodukt und kein Test. Bei Fragen zum Gedächtnis hilft die Hausärztin oder der Hausarzt.</p>
+      <button class="btn ghost" data-act="reset">🔄 Alles zurücksetzen</button><p class="note center">Kopf-Fit ${APP_VER}</p></section>
+  </div>`;
+}
+function renderStats() {
+  const days = [], d = new Date(); d.setDate(d.getDate() - 27);
+  for (let i = 0; i < 28; i++) { days.push(new Date(d)); d.setDate(d.getDate() + 1); }
+  const done = days.filter(x => (S.days[dayStr(x)] || {}).done).length;
+  app().innerHTML = `<div class="page">
+    <div class="bar"><button class="btn ghost sm" data-act="set">◀ Zurück</button><h1>📊 Übersicht</h1></div>
+    <section class="card"><h3>Letzte 4 Wochen</h3><p class="note">${done} von 28 Tagen mit Tagestraining · ${S.garden.length} Trainings insgesamt</p>
+      <div class="cal">${TAGE.map(t => `<b>${t.slice(0, 2)}</b>`).join("")}${Array((days[0].getDay() + 6) % 7).fill("<span></span>").join("")}${days.map(x => { const s = S.days[dayStr(x)] || {}; return `<span class="${s.done ? "done" : s.n ? "some" : ""}" title="${dayStr(x)}">${x.getDate()}</span>`; }).join("")}</div>
+      <p class="note">🟩 Tagestraining geschafft · 🟨 nur etwas geübt</p></section>
+    <section class="card"><h3>Bereiche</h3><table class="tbl"><tr><th>Bereich</th><th>Stufe</th><th>Aufgaben</th><th>gleich richtig</th></tr>
+      ${AREAS.map(a => { const s = S.stats[a.id] || { n: 0, ok: 0 }; return `<tr><td>${a.i} ${a.n}</td><td>${"●".repeat(curLvl(a.id))}${"○".repeat(3 - curLvl(a.id))}</td><td>${s.n}</td><td>${s.n ? Math.round((s.ok / s.n) * 100) + " %" : "–"}</td></tr>`; }).join("")}</table>
+      <p class="note">„Gleich richtig“ = beim ersten Versuch. Schwankungen sind ganz normal und kein Grund zur Sorge – wichtig ist, dass regelmäßig geübt wird.</p></section>
+  </div>`;
+}
+function backup() {
+  const data = JSON.stringify({ app: "kopf-fit", v: APP_VER, at: new Date().toISOString(), S, photos: photos(), mal: malLoad() });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+  a.download = `Kopf-Fit-Sicherung-${dayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Sicherung gespeichert (im Ordner „Downloads“).");
+}
+function restore(file) {
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const o = JSON.parse(r.result);
+      if (o.app !== "kopf-fit" || !o.S) throw 0;
+      if (!(await ask("Sicherung laden?<br><small>Der jetzige Stand wird dabei ersetzt.</small>", "Ja, laden", "Nein", "📂"))) return;
+      localStorage.setItem(STORE, JSON.stringify(o.S));
+      if (o.photos) storePhotos(o.photos);
+      if (o.mal) malStore(o.mal);
+      S = loadS(); render(); toast("Sicherung geladen ✔");
+    } catch (e) { toast("Diese Datei ist keine Kopf-Fit-Sicherung."); }
+  };
+  r.readAsText(file);
+}
+const shareMsg = () => `Hallo! 👋 Hier ist „Kopf-Fit“ – ein kostenloses Gedächtnistraining mit kleinen täglichen Aufgaben (Sprichwörter, Lieder, Rechnen, Memory …), ohne Anmeldung und ohne Werbung:
+
+${WEB_URL}
+
+(In Chrome oben auf ⋮ → „App installieren“ oder „Zum Startbildschirm hinzufügen“, dann ist es wie eine App auf dem Handy.)`;
+function shareWhatsApp() {
+  const t = encodeURIComponent(shareMsg()), web = "https://wa.me/?text=" + t;
+  if (/Android/i.test(navigator.userAgent)) { location.href = `intent://send?text=${t}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`; return; }
+  window.open(web, "_blank");
+}
+async function shareApp() {
+  const text = shareMsg();
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Nachricht kopiert – jetzt z. B. in WhatsApp einfügen."); } catch (e) { toast("Bitte den Link oben lange drücken zum Kopieren."); }
+}
+
+/* ======================= KLICKS ======================= */
+let PH_NEW = null;
+document.addEventListener("click", async e => {
+  const el = e.target.closest("button, [data-act], label.filebtn");
+  if (!el || el.tagName === "LABEL") return;
+  const ds = el.dataset;
+  if (ds.opt !== undefined) return choose(Number(ds.opt));
+  if (ds.mc !== undefined) return memTap(Number(ds.mc));
+  if (ds.mk !== undefined) return merkTap(Number(ds.mk));
+  if (ds.tr !== undefined) return trailTap(Number(ds.tr));
+  if (ds.ord !== undefined) return orderTap(Number(ds.ord));
+  if (ds.lt !== undefined) return letterTap(Number(ds.lt));
+  if (ds.area) return startArea(ds.area);
+  if (ds.wAnr) { S.anrede = ds.wAnr; S.name = $("#wName").value.trim(); return renderWelcome(); }
+  if (ds.wSize !== undefined) { S.set.size = Number(ds.wSize); S.name = $("#wName").value.trim(); applySize(); return renderWelcome(); }
+  if (ds.set) {
+    const v = ds.val;
+    if (ds.set === "anrede") S.anrede = v; else S.set[ds.set] = ds.set === "size" || ds.set === "rate" ? Number(v) : v;
+    if (ds.set === "diff" && v === "auto") Object.keys(S.hist).forEach(k => (S.hist[k] = []));
+    save(); return renderSet();
+  }
+  if (ds.sw) { S.set[ds.sw] = !S.set[ds.sw]; save(); return renderSet(); }
+  if (ds.delph !== undefined) { if (await ask("Dieses Foto löschen?", "Löschen", "Nein", "🗑️")) { const p = photos(); p.splice(Number(ds.delph), 1); storePhotos(p); renderSet(); } return; }
+  if (ds.mal !== undefined) return openMal(ds.mal);
+  if (ds.malcat) { MAL_CAT = ds.malcat; return renderMalWahl(); }
+  if (ds.col) { MAL_COL = ds.col; document.querySelectorAll(".sw-col").forEach(b => b.classList.toggle("on", b.dataset.col === MAL_COL)); return; }
+  switch (ds.act) {
+    case "w-go": S.name = $("#wName").value.trim(); S.started = true; save(); render(); say(greetText() + A(" Schön, dass Sie da sind!", " Schön, dass du da bist!")); break;
+    case "greet": say(greetText()); break;
+    case "daily": startDaily(); break;
+    case "home": goHome(); break;
+    case "garden": if (VIEW.v === "result") { VIEW = { v: "garden" }; render(); } else go("garden"); break;
+    case "set": if (VIEW.v === "stats") { VIEW = { v: "set" }; render(); } else go("set"); break;
+    case "stats": VIEW = { v: "stats" }; render(); scrollTo(0, 0); break;
+    case "malwahl": go("malwahl"); break;
+    case "quit": quitSession(); break;
+    case "repeat": speakTask(); break;
+    case "next": nextTask(); break;
+    case "pre-ok": { const t = curT(); t.preDone = true; showTask(); break; }
+    case "merk-ok": { const t = curT(); t.phase2 = true; showTask(); break; }
+    case "mic": micAnswer(el); break;
+    case "test-voice": say(greetText()); break;
+    case "backup": backup(); break;
+    case "share-wa": shareWhatsApp(); break;
+    case "share": shareApp(); break;
+    case "ph-cancel": PH_NEW = null; $("#phForm").hidden = true; break;
+    case "ph-save": {
+      const name = $("#phName").value.trim();
+      if (!name) return toast("Bitte einen Namen eintragen.");
+      const p = photos(); p.push({ id: Date.now().toString(36), img: PH_NEW, name, hint: $("#phHint").value.trim() });
+      if (storePhotos(p)) { PH_NEW = null; renderSet(); toast("Foto gespeichert ✔"); }
+      break;
+    }
+    case "reset":
+      if (await ask("Wirklich alles zurücksetzen?<br><small>Garten, Fortschritt und Einstellungen sind dann weg. Fotos und Bilder bleiben.</small>", "Ja, zurücksetzen", "Nein", "🔄")) { localStorage.removeItem(STORE); S = loadS(); VIEW = { v: "home" }; render(); }
+      break;
+    default: if (malClick(ds, el)) return;
+  }
+});
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (el.id === "sName") { S.name = el.value.trim(); save(); }
+  if (el.id === "sVoice") { S.set.voice = el.value; save(); say("So klingt diese Stimme."); }
+  if (el.id === "restoreFile" && el.files[0]) restore(el.files[0]);
+  if (el.id === "phFile" && el.files[0]) {
+    if (photos().length >= 24) return toast("Höchstens 24 Fotos – bitte erst eines löschen.");
+    try { PH_NEW = await shrinkImage(el.files[0]); $("#phPrev").src = PH_NEW; $("#phForm").hidden = false; $("#phName").value = ""; $("#phHint").value = ""; $("#phName").focus(); }
+    catch (err) { toast("Das Foto konnte nicht geladen werden."); }
+    el.value = "";
+  }
+});
+document.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (b && AC && AC.state === "suspended") AC.resume(); void b; }, { passive: true });
+
+/* ---------- Start ---------- */
+initDict();
+history.replaceState(null, "");
+render();
+
+</script>
+</body></html>
