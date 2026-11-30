@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.22.0";
+const APP_VER = "1.22.1";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -561,10 +561,16 @@ ${APK_URL}
 🌐 Falls das nicht geht, einfach im Browser öffnen:
 ${WEB_URL}
 (In Chrome oben auf ⋮ → „App installieren“, dann ist sie wie eine App auf dem Startbildschirm.)`;
+/* 1.22.1 (Wunsch: nicht erst eine Internetseite, sondern gleich WhatsApp): direkt über whatsapp://send.
+   Browser auf Android: intent://-Link mit Ersatz-Seite wa.me, falls WhatsApp fehlt (macht Chrome selbst). */
 function shareWhatsApp() {
-  const url = "https://wa.me/?text=" + encodeURIComponent(shareMsg());
-  if (NATIVE) { if (typeof NATIVE.openUrl === "function") NATIVE.openUrl(url); else location.href = url; return; }
-  if (!window.open(url, "_blank")) location.href = url;
+  const t = encodeURIComponent(shareMsg()), web = "https://wa.me/?text=" + t, app = "whatsapp://send?text=" + t;
+  if (NATIVE) { if (typeof NATIVE.openUrl === "function") NATIVE.openUrl(app); else location.href = app; return; }
+  if (/Android/i.test(navigator.userAgent)) { location.href = `intent://send?text=${t}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`; return; }
+  let left = false; const hid = () => { if (document.hidden) left = true; };
+  document.addEventListener("visibilitychange", hid);
+  location.href = app;
+  setTimeout(() => { document.removeEventListener("visibilitychange", hid); if (!left && !document.hidden) window.open(web, "_blank"); }, 1500);
 }
 async function shareApp() {
   const text = shareMsg();
