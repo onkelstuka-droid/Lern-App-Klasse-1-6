@@ -666,3 +666,10 @@ body[data-season="winter"] .hz-roof span { position: relative; }
 body[data-season="winter"] .out .k-g .hz-in { filter: saturate(.6) brightness(1.06) drop-shadow(0 -.025em 0 #fff) drop-shadow(0 -.01em .01em #fff); }
 body[data-season="winter"] .out .k-g .cmp i { display: none; }
 body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue-rotate(-12deg); }
+
+/* Impressum (1.24) */
+.impr h4 { margin: 16px 0 4px; font-size: 18px; color: var(--sky); }
+.impr p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+.impr .impapp { display: flex; gap: 12px; align-items: center; background: var(--bg); border-radius: 16px; padding: 12px; }
+.impr .impapp .e { font-size: 44px; line-height: 1; }
+.impr .smeta { margin-top: 16px; text-align: center; color: var(--muted); font-size: 14px; }

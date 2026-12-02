@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.23.2";
+const APP_VER = "1.24.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -336,6 +336,7 @@ function render() {
   if (VIEW.v === "set") return renderSet();
   if (VIEW.v === "shop") return renderShop();
   if (VIEW.v === "house") return renderHouse();
+  if (VIEW.v === "impr") return renderImpr();
   renderHome();
 }
 
@@ -520,10 +521,29 @@ function renderSet() {
       <div class="share-links"><b>📱 Android-App zum Installieren:</b><span>${APK_URL}</span><b>🌐 Falls das nicht geht – im Browser:</b><span>${WEB_URL}</span></div>
       <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
     </div>
+    <div class="sec"><h3>ℹ️ Über die App</h3></div>
+    <button class="unit" data-go="impr" style="--c:var(--sky)"><span class="ic">ℹ️</span><span class="sp"><span class="n">Impressum</span><span class="muted">Idee, Umsetzung, Datenschutz</span></span><span style="font-size:22px">›</span></button>
     <p class="muted" style="text-align:center;margin-top:22px">Lern-App Klasse 1–6 · Version ${APP_VER}${NATIVE ? " · Android-App" : ""}</p>
   </div>`;
   $("#voiceSel").addEventListener("change", e => { G.set.voice = e.target.value; save(); say("Hallo! Ich bin Lumi, die Lern-Eule."); });
   $("#restoreFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) restore(f); });
+}
+/* Impressum (1.24, Wunsch: „so ein Impressum wie bei meinem Schichtplan“) */
+function renderImpr() {
+  app().innerHTML = `<div class="wrap">
+    <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">ℹ️ Impressum</div></div>
+    <div class="card impr">
+      <p class="impapp"><span class="e">🦉</span><span><b>Lern-App Klasse 1–6</b><br><span class="muted">Lernen mit Lumi, der Lern-Eule: Buchstaben, Zahlen, Rechnen, Schreiben, Lesen, Deutsch, Englisch, Welt und Natur und Formen – mit Sternen, Belohnungen, Spielen und Malen</span></span></p>
+      <h4>Idee und Konzept</h4><p><b>Hans-Jürgen Schlichting</b></p>
+      <h4>Umsetzung</h4><p>Programmiert und gestaltet von <b>Claude</b>, dem KI-Assistenten von Anthropic, nach der Idee und den Vorgaben von Hans-Jürgen Schlichting.</p>
+      <h4>Hinweise</h4><p>Die App ist ein privates, kostenloses Lern-Angebot für Kinder. Sie hat keine Werbung und keine Käufe – Punkte und Taler sind nur Spielgeld in der App. Die Aufgaben orientieren sich am Schulstoff der Klassen 1 bis 6, können aber je nach Bundesland und Schule abweichen. Sie ersetzt nicht den Unterricht. Alle Inhalte wurden sorgfältig erstellt, aber ohne Gewähr.</p>
+      <h4>Datenschutz</h4><p>Alle Daten (Namen der Kinder, Lernfortschritt, Punkte, Lumis Haus und gemalte Bilder) werden <b>nur auf diesem Gerät</b> gespeichert. Es gibt kein Benutzerkonto und keinen Server, der Daten sammelt.</p>
+      <p><b>Vorlesen und Sprechen:</b> Vorgelesen wird mit der Stimme des Handys. Wenn du auf 🎤 tippst, erkennt der Sprachdienst des Handys bzw. des Browsers (meist von Google) das Gesprochene – dafür kann die Aufnahme an diesen Dienst geschickt werden. Gespeichert wird in der App nur das erkannte Wort.</p>
+      <p>Sonst verlassen Daten das Gerät nur, wenn du es selbst antippst: beim Speichern einer Sicherung oder eines Bildes und beim Weiterschicken der App. Die App liegt bei GitHub Pages, die Schriftarten kommen von Google Fonts. Die Android-App fragt einmal am Tag bei GitHub nach, ob es eine neue Version gibt – dabei werden keine persönlichen Daten übertragen.</p>
+      <h4>Bilder, Klänge, Schrift</h4><p>Bilder und Symbole sind die Emojis deines Geräts. Ausmalbilder, Formen, Lumis Haus, Animationen und Klänge werden in der App selbst erzeugt. Schriften: Fredoka und Andika (SIL Open Font License).</p>
+      <p class="smeta">© ${new Date().getFullYear()} Hans-Jürgen Schlichting · Version ${APP_VER}</p>
+    </div>
+  </div>`;
 }
 function backup() {
   const json = JSON.stringify({ app: "lernapp-klasse-1-6", v: 1, date: new Date().toISOString(), G }, null, 1);
