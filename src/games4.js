@@ -60,11 +60,13 @@ function bdSetup() {
     <div class="card"><b>🗺️ Spielplan</b>${mpSeg([30, 42, 60], s.len, "len", v => (v === 30 ? "kurz" : v === 42 ? "normal" : "lang"))}</div>
     <div class="card"><b>📚 Aufgaben</b>${mpSeg(["rech", "mix"], s.topic, "top", v => (v === "rech" ? "➕ Rechnen" : "🎲 Alles gemischt"))}</div>
     <div class="card"><b>⏱️ Zeit pro Aufgabe</b>${mpSeg([0, 10, 20, 30], s.limit, "lim", v => (v ? v + " s" : "ohne"))}</div>
-    ${bdBunny() ? `<div class="card cr-rules"><b>So geht's</b>
+    ${bdBunny() ? `<div class="card"><b>🌳 Wer ist noch auf der Wiese?</b>${mpSeg(["1", "0"], s.fox !== false ? "1" : "0", "fox", v => (v === "1" ? "🦊 Mit Fuchs" : "Ohne Fuchs"))}${mpSeg(["1", "0"], s.hunt !== false ? "1" : "0", "hunt", v => (v === "1" ? "🧑‍🌾 Mit Jäger" : "Ohne Jäger"))}</div>
+    <div class="card cr-rules"><b>So geht's</b>
       <div>✅ <b>Richtig</b> → du darfst würfeln 🎲 und hoppelst so viele Felder.</div>
       <div>🐌 <b>Falsch</b> → du musst 1 Feld zurück.</div>
       <div>🥕 <b>Karotten</b> → wer draufkommt, sammelt sie ein. 🥕🥕🥕 = ein ganzes Beet!</div>
       <div>🕳️ <b>Hasenbau</b> → Abkürzung durch den Tunnel nach vorne!</div>
+      <div><span class="bn-hi bn-fx">${BN_FOX}</span> <b>Fuchs</b> → er schleicht sich an die Hasen heran (orange Felder). Landest du bei ihm: richtig = du trickst ihn aus und bekommst alle Karotten, die er geklaut hat. Falsch = er klaut dir 2 Karotten!</div>
       <div><span class="bn-hi">${BN_HUNTER}</span> <b>Jäger</b> → er läuft über die Wiese. Landest du bei ihm (rote Felder), schnell eine Aufgabe: richtig = verstecken, falsch = 3 Felder zurück und ein Dorn in der Pfote → 🏥 Hasenarzt.</div>
       <div>🍀 <b>Glücksklee</b> → nochmal würfeln!</div>
       <div>🏡 Wer zuerst bei der Hasenfamilie im Ziel ist, gewinnt.</div></div>
@@ -118,7 +120,7 @@ function bdStart() {
   const s = bdSet(), r = hrPlayers();
   for (let i = 1; i < r.n; i++) if (s.pick.slice(0, i).includes(s.pick[i])) s.pick[i] = bdFigs().find(id => !s.pick.slice(0, r.n).includes(id));
   save();
-  BD = { s, b: bdBunny() ? bnMakeBoard(s.len) : bdMakeBoard(s.len), pl: [...Array(r.n).keys()].map(i => ({ name: r.names[i], cls: r.cls[i], fig: s.pick[i], num: i + 1, c: HR_COLORS[i], pos: 0, ok: 0, all: 0, star: 0, car: 0 })), turn: 0, round: 1, tm: null, q: null, busy: false, hunter: bdBunny() ? Math.round(s.len * 0.3) : -1 };
+  BD = { s, b: bdBunny() ? bnMakeBoard(s.len) : bdMakeBoard(s.len), pl: [...Array(r.n).keys()].map(i => ({ name: r.names[i], cls: r.cls[i], fig: s.pick[i], num: i + 1, c: HR_COLORS[i], pos: 0, ok: 0, all: 0, star: 0, car: 0 })), turn: 0, round: 1, tm: null, q: null, busy: false, hunter: bdBunny() && s.hunt !== false ? Math.round(s.len * 0.3) : -1, fox: bdBunny() && s.fox !== false ? Math.round(s.len * 0.55) : -1, foxBag: 0 };
   bdDraw(); bdReady();
   say(bdBunny() ? "Los geht's mit dem Hasen-Abenteuer! Hoppel, hoppel!" : "Los geht's mit dem Würfel-Abenteuer!");
 }
@@ -147,7 +149,7 @@ function bdDraw() {
   });
   $("#gBody").innerHTML = `<div class="bd-scores" id="bdScores"></div><div class="bd-wrap" id="bdWrap"><div class="bd-board${bdBunny() ? " bn" : ""}" style="aspect-ratio:${BD_COLS}/${b.rows};grid-template-columns:repeat(${BD_COLS},1fr)">${cells.join("")}
     <svg class="bd-links" viewBox="0 0 ${W} ${H}" aria-hidden="true">${svg}</svg>
-    ${BD.hunter >= 0 ? `<div class="bd-hunt" id="bdHunt">${BN_HUNTER}</div>` : ""}${BD.pl.map((p, i) => `<div class="bd-tok" id="bdTok${i}" style="--c:${p.c}">${racerHtml(p.fig, p.num)}</div>`).join("")}</div></div>
+    ${BD.hunter >= 0 ? `<div class="bd-hunt" id="bdHunt">${BN_HUNTER}</div>` : ""}${BD.fox >= 0 ? `<div class="bd-hunt bd-fox" id="bdFox">${BN_FOX}<b class="bn-bag" id="bnBag"></b></div>` : ""}${BD.pl.map((p, i) => `<div class="bd-tok" id="bdTok${i}" style="--c:${p.c}">${racerHtml(p.fig, p.num)}</div>`).join("")}</div></div>
     <div id="bdPanel" class="hr-panel"></div>`;
   bdPlace(); bdScores();
 }
@@ -162,7 +164,7 @@ function bdPlace(only) { // Figuren auf ihre Felder setzen (mehrere auf einem Fe
     t.style.top = ((b.rows - 1 - r + 0.5) / b.rows) * 100 + off * 0.6 + "%";
     t.classList.toggle("on", i === BD.turn);
   });
-  if (BD.hunter >= 0) bnPlaceHunter();
+  if (bdBunny()) bnPlaceHunter();
 }
 function bdFollow(i) { const t = $("#bdTok" + i), w = $("#bdWrap"); if (t && w) { const y = t.offsetTop - w.clientHeight / 2; w.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } }
 function bdScores() {
@@ -179,8 +181,8 @@ function bdReady() {
 }
 function bdAsk(rescue) {
   const p = BD.pl[BD.turn], q = (BD.q = hrTask(p.cls, BD.s.topic, p.easy)), t = q.t, lim = BD.s.limit;
-  q.t0 = Date.now(); q.done = false; q.rescue = rescue === true; q.hunt = rescue === "hunt";
-  $("#bdPanel").innerHTML = `${q.rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : q.hunt ? `<div class="cr-note bn-note"><span class="bn-hi">${BN_HUNTER}</span> Der Jäger ist ganz nah! Richtig antworten – dann versteckst du dich schnell hinter dem Busch!</div>` : ""}
+  q.t0 = Date.now(); q.done = false; q.rescue = rescue === true; q.hunt = rescue === "hunt"; q.fox = rescue === "fox";
+  $("#bdPanel").innerHTML = `${q.rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : q.fox ? `<div class="cr-note bn-note"><span class="bn-hi bn-fx">${BN_FOX}</span> Der schlaue Fuchs will deine Karotten klauen! Richtig antworten – dann trickst du ihn aus${BD.foxBag ? ` und bekommst seine ${BD.foxBag} geklauten Karotten` : ""}!</div>` : q.hunt ? `<div class="cr-note bn-note"><span class="bn-hi">${BN_HUNTER}</span> Der Jäger ist ganz nah! Richtig antworten – dann versteckst du dich schnell hinter dem Busch!</div>` : ""}
     <div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span> <b>${esc(p.name)}</b><span class="sp"></span>${lim ? `<b id="hrSec">${lim}</b> s` : ""}</div>
     ${lim ? `<div class="hr-time"><i id="hrBar"></i></div>` : ""}
     <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
@@ -209,6 +211,7 @@ function bdAnswer(i) {
   document.querySelectorAll("#bdPanel .opt").forEach((b, k) => { b.disabled = true; if (String(q.opts[k]) === String(q.ans)) b.classList.add("good"); else if (k === i) b.classList.add("bad"); });
   const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); const x = $("#bdPanel .btn.wide:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   if (q.hunt) return bnHuntAnswer(ok, i, sol, lv, add);
+  if (q.fox) return bnFoxAnswer(ok, i, sol, lv, add);
   if (q.rescue) { // Rettungs-Aufgabe auf der Rutsche
     if (ok) { sfx(true); say("Puh! Festgehalten!"); add(`<div class="hr-msg ok">💪 Puh! Du hast dich festgehalten!${lv}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }
     else { tone([700, 600, 500, 400, 300, 220], "sine", 0.07, 0.12, 0.06); say("Huiii, runter!"); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} 🛝 Huiii – runter geht's! ${sol}${lv}</div>`); setTimeout(() => bdJump(BD.b.links[p.pos], "next"), 700); }
@@ -276,7 +279,7 @@ function bdLand(afterJump) {
 }
 function bdNext() {
   BD.turn++;
-  if (BD.turn >= BD.pl.length) { BD.turn = 0; BD.round++; if (BD.hunter >= 0) bnHunterMove(); }
+  if (BD.turn >= BD.pl.length) { BD.turn = 0; BD.round++; if (bdBunny()) bnHunterMove(); }
   bdReady();
 }
 function bdEnd() {
@@ -305,6 +308,7 @@ function bdOn(k) {
     if (cmd === "lim") { s.limit = Number(v); save(); return bdSetup(); }
     if (cmd === "top") { s.topic = v; save(); return bdSetup(); }
     if (cmd === "len") { s.len = Number(v); save(); return bdSetup(); }
+    if (cmd === "fox" || cmd === "hunt") { hrReadNames(); s[cmd] = v === "1"; save(); return bdSetup(); }
     if (cmd === "start") return bdStart();
     return;
   }

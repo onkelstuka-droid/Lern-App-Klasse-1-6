@@ -1,5 +1,6 @@
 /* ======================= 🐰 HASEN-ABENTEUER (1.29) =======================
    Wunsch: Gemeinschaftsspiel mit Hasen als Brettspiel – Jäger, Hasenbau als Abkürzung, Hasenarzt, Karotten sammeln.
+   1.29.1: 🦊 Fuchs schleicht sich vor die Hasen (orange Felder): richtig = ausgetrickst + seine Beute, falsch = klaut 2 Karotten.
    Läuft im Spielplan des Würfel-Abenteuers (games4.js, BD_MODE = "bunny", G.set.bunny). Hier: Hasen (selbst gezeichnet),
    Spielplan, Jäger, Hasenarzt.
    - 🥕 Karotten liegen auf Feldern (Karottenbeet = 3). Wer darauf landet, sammelt sie – dann sind sie weg (für alle).
@@ -60,6 +61,16 @@ const BN_HUNTER = `<svg viewBox="0 0 40 52" aria-hidden="true"><ellipse cx="20" 
   <rect x="13.5" y="11" width="5" height="4" rx="1.5" fill="#333"/><rect x="21.5" y="11" width="5" height="4" rx="1.5" fill="#333"/><path d="M18.5 13 h3" stroke="#333" stroke-width="1.2"/>
   <path d="M10 26 q-2 -10 4 -13 M30 26 q2 -10 -4 -13" stroke="#3f7a3a" stroke-width="3.4" stroke-linecap="round" fill="none"/>
   <ellipse cx="20" cy="7.5" rx="11" ry="2.4" fill="#2f5a2a"/><path d="M13 7.5 q7 -9 14 0 z" fill="#3f7a3a"/><path d="M25 5 q5 -6 8 -6 q-3 3 -6 7" fill="#d94f3a"/></svg>`;
+/* Fuchs (1.29.1, Wunsch: „noch einen Fuchs dazu“): sitzt, buschiger Schwanz mit weißer Spitze */
+const BN_FOX = `<svg viewBox="0 0 44 48" aria-hidden="true"><ellipse cx="22" cy="46" rx="14" ry="2" fill="#000" opacity=".2"/>
+  <path d="M10 44 C-2 42 0 24 10 24 C8 32 12 38 20 42 Z" fill="#e8742a"/><path d="M10 44 C4 44 1 38 3 33 C5 38 8 41 13 42 Z" fill="#fff"/>
+  <ellipse cx="21" cy="34" rx="10" ry="11" fill="#e8742a"/><path d="M17 26 q5 -2 9 0 l-1 16 h-7 z" fill="#fff"/>
+  <rect x="15" y="40" width="5" height="6" rx="2" fill="#3a2a20"/><rect x="23" y="40" width="5" height="6" rx="2" fill="#3a2a20"/>
+  <polygon points="13,9 15,-1 21,8" fill="#e8742a"/><polygon points="15,7 16,2 19,7" fill="#3a2a20"/><polygon points="24,8 30,-1 31,10" fill="#e8742a"/><polygon points="26,7 29.5,2 30,8" fill="#3a2a20"/>
+  <path d="M12 10 Q22 4 31 11 Q36 15 41 17 Q38 21 30 22 Q24 25 18 22 Q11 19 12 10 Z" fill="#e8742a"/>
+  <path d="M30 22 Q36 21 41 17 Q38 23 31 24 Q26 25 22 23 Z" fill="#fff"/><circle cx="41" cy="17" r="1.8" fill="#222"/>
+  <path d="M21 13 q3 -2 6 0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M14 13 q2.5 -1.6 5 0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <path d="M33 20 q2 1.5 4 1" stroke="#222" stroke-width=".7" fill="none"/></svg>`;
 /* Spielplan: Tunnel (vorwärts), Karotten, Glücksklee, Startplatz des Jägers */
 function bnMakeBoard(N) {
   const rowOf = f => Math.floor(f / BD_COLS), used = new Set([0, 1, N - 1, N - 2]), links = {}, kind = {}, car = {};
@@ -75,21 +86,34 @@ function bnMakeBoard(N) {
   free.slice(nk + nb).filter(() => Math.random() < 0.5).forEach(f => (car[f] = 1));
   return { N, rows: N / BD_COLS, links, kind, car, eaten: {} };
 }
-const bnNear = f => BD.hunter >= 0 && f > 0 && f < BD.b.N - 1 && Math.abs(f - BD.hunter) <= 1;
-function bnPlaceHunter() {
-  const t = $("#bdHunt"); if (!t) return;
-  const { c, r } = bdXY(BD.hunter);
-  t.style.left = ((c + 0.5) / BD_COLS) * 100 + "%";
-  t.style.top = ((BD.b.rows - 1 - r + 0.5) / BD.b.rows) * 100 + "%";
-  document.querySelectorAll(".bd-cell[data-f]").forEach(e => e.classList.toggle("hz", Math.abs(Number(e.dataset.f) - BD.hunter) <= 1 && Number(e.dataset.f) > 0 && Number(e.dataset.f) < BD.b.N - 1));
+const bnZone = (f, at) => at >= 0 && f > 0 && f < BD.b.N - 1 && Math.abs(f - at) <= 1;
+const bnNear = f => bnZone(f, BD.hunter);
+const bnFoxNear = f => bnZone(f, BD.fox);
+function bnPlaceHunter() { // Jäger + Fuchs setzen, Felder markieren (rot = Jäger, orange = Fuchs)
+  const put = (id, f) => { const t = $(id); if (!t || f < 0) return; const { c, r } = bdXY(f); t.style.left = ((c + 0.5) / BD_COLS) * 100 + "%"; t.style.top = ((BD.b.rows - 1 - r + 0.5) / BD.b.rows) * 100 + "%"; };
+  put("#bdHunt", BD.hunter); put("#bdFox", BD.fox);
+  const bag = $("#bnBag"); if (bag) { bag.textContent = BD.foxBag ? "🥕" + BD.foxBag : ""; bag.hidden = !BD.foxBag; }
+  document.querySelectorAll(".bd-cell[data-f]").forEach(e => { const f = Number(e.dataset.f), h = bnZone(f, BD.hunter); e.classList.toggle("hz", h); e.classList.toggle("fz", !h && bnZone(f, BD.fox)); });
+}
+const bnWalkFx = id => { const t = $(id); if (t) { t.classList.remove("walk"); void t.offsetWidth; t.classList.add("walk"); } };
+function bnFoxSneak() { // Fuchs schleicht sich vor einen Hasen (nicht zum Jäger, nicht in Start/Ziel)
+  const N = BD.b.N, cand = BD.pl.filter(p => p.pos < N - 4);
+  for (let k = 0; k < 30; k++) {
+    const p = cand.length ? pick(cand) : null, f = p ? p.pos + R(2, 5) : R(4, N - 4);
+    if (f > 1 && f < N - 2 && f !== BD.fox && (BD.hunter < 0 || Math.abs(f - BD.hunter) > 2) && BD.b.kind[f] !== "bau") { BD.fox = f; break; }
+  }
+  bnWalkFx("#bdFox");
 }
 function bnHunterMove() { // nach jeder vollen Runde
-  const N = BD.b.N, from = BD.hunter;
-  let to = from + R(2, 4);
-  BD.hmsg = "🧑‍🌾 Der Jäger ist weitergegangen. Pass auf die rot markierten Felder auf!";
-  if (to >= N - 3) { to = R(3, 7); BD.hmsg = "🧑‍🌾 Der Jäger ist zurück an den Anfang vom Wald gegangen."; }
-  BD.hunter = to;
-  const t = $("#bdHunt"); if (t) { t.classList.remove("walk"); void t.offsetWidth; t.classList.add("walk"); }
+  const N = BD.b.N, msgs = [];
+  if (BD.hunter >= 0) {
+    let to = BD.hunter + R(2, 4);
+    if (to >= N - 3) { to = R(3, 7); msgs.push("🧑‍🌾 Der Jäger ist zurück an den Anfang vom Wald gegangen."); }
+    else msgs.push("🧑‍🌾 Der Jäger ist weitergegangen – Vorsicht bei den roten Feldern!");
+    BD.hunter = to; bnWalkFx("#bdHunt");
+  }
+  if (BD.fox >= 0 && Math.random() < 0.6) { bnFoxSneak(); msgs.push(`🦊 Der Fuchs hat sich angeschlichen – Vorsicht bei den orangen Feldern!${BD.foxBag ? ` Er hat ${BD.foxBag} geklaute Karotten dabei.` : ""}`); }
+  BD.hmsg = msgs.join("<br>");
   bnPlaceHunter();
 }
 /* Landen: Karotten → Hasenbau → Jäger → Glücksklee */
@@ -111,6 +135,11 @@ function bnLand(p, afterJump, msg, next) {
     tone([300, 300, 300], "square", 0.12, 0.08, 0.05); say("Achtung, der Jäger!");
     return setTimeout(() => bdAsk("hunt"), 900);
   }
+  if (bnFoxNear(p.pos)) {
+    msg("🦊 Da ist der schlaue Fuchs!", "no");
+    tone([520, 660, 520], "triangle", 0.1, 0.08, 0.05); say("Achtung, der Fuchs!");
+    return setTimeout(() => bdAsk("fox"), 900);
+  }
   if (!afterJump && k === "klee") {
     document.querySelectorAll("#bdPanel .bd-rollbtn").forEach(e => e.remove());
     msg("🍀 Glücksklee! <b>Du darfst nochmal würfeln!</b>"); say("Glücksklee! Du darfst nochmal würfeln!");
@@ -128,6 +157,21 @@ function bnHuntAnswer(ok, i, sol, lv, add) {
   bdPlace(); bdScores(); setTimeout(() => { if (t) t.classList.remove("jump"); bdFollow(BD.turn); }, 900);
   tone([700, 600, 500, 400], "triangle", 0.06, 0.1, 0.06); say("Der Jäger hat dich gesehen! Schnell weg! Autsch, ein Dorn in der Pfote!");
   add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} Der Jäger hat dich gesehen – du flitzt 3 Felder zurück!<br>🌵 Autsch, ein Dorn in der Pfote! ${sol}${lv}</div><button class="btn orange wide" data-gk="doc">🏥 Zum Hasenarzt!</button>`);
+}
+function bnFoxAnswer(ok, i, sol, lv, add) {
+  const p = BD.pl[BD.turn], next = `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`;
+  if (ok) {
+    const got = BD.foxBag; p.car += got; BD.foxBag = 0; p.fox = (p.fox || 0) + 1;
+    sfx(true); if (got) confetti(14);
+    say(got ? `Ausgetrickst! Der Fuchs lässt ${got} Karotten fallen!` : "Ausgetrickst! Der Fuchs rennt weg!");
+    add(`<div class="hr-msg ok">🦊💨 Du hast den Fuchs ausgetrickst – er rennt weg!${got ? `<br>Er lässt seine geklauten Karotten fallen: <b>+${got} 🥕</b>` : ""}${lv}</div>${next}`);
+  } else {
+    const st = Math.min(2, p.car); p.car -= st; BD.foxBag += st;
+    tone([660, 520, 400], "triangle", 0.08, 0.1, 0.06);
+    say(st ? `Oh nein, der Fuchs hat dir ${st === 1 ? "eine Karotte" : "zwei Karotten"} geklaut!` : "Glück gehabt, du hast keine Karotten. Der Fuchs zieht ab.");
+    add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} ${st ? `🦊 Der Fuchs hat dir <b>${st} ${st === 1 ? "Karotte" : "Karotten"}</b> geklaut!<br>Wer ihn austrickst, bekommt sie wieder.` : "🦊 Glück gehabt – du hast keine Karotten. Der Fuchs zieht ab."} ${sol}${lv}</div>${next}`);
+  }
+  bdScores(); bnFoxSneak(); bnPlaceHunter(); // Fuchs läuft weg / mit der Beute davon
 }
 /* Hasenarzt: 4 Sachen antippen */
 const BN_DOC = [
