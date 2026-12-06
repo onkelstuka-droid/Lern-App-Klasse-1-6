@@ -11,6 +11,7 @@ function renderMulti() {
       ${t("horse", "🐎", "#c9772f", "Pferderennen", "Such dir dein Pferd aus – richtig antworten, dann galoppiert es los!")}
       ${t("car", "🏎️", "#e53935", "Autorennen", "Mit Schikanen, Turbo, Reifenplatzer und Boxenstopp")}
       ${t("cat", "🐈", "#f08a3c", "Katzenrennen", "Trockenfutter sammeln, Kratzbaum, Spielball – und manchmal zum Tierarzt")}
+      ${t("bunny", "🐰", "#8bc34a", "Hasen-Abenteuer", "Brettspiel: Karotten sammeln, Hasenbau-Tunnel, Vorsicht vor dem Jäger!")}
       ${t("board", "🎲", "#2eaa4f", "Würfel-Abenteuer", "Brettspiel mit Leitern, Rutschen und Schatzkisten")}
       ${t("mmemo", "🃏", "#8e5cf0", "Memory für mehrere", "Wer findet die meisten Paare? Bilder, Wörter, Reime, Rechnen, Englisch")}
     </div></div>`;
@@ -33,17 +34,19 @@ const mpTop = () => { const b = $("#gBody"); if (b) b.scrollTop = 0; };
    Rettungs-Aufgabe: richtig = festhalten. Schatzkiste: 🚀 3 vor, 🎲 nochmal würfeln oder ⭐ Stern.
    Wer zuerst im Ziel 🏆 ist, gewinnt. Figuren: alle Pferde, Autos und Tiere aus den Rennen. G.set.board. */
 const BD_COLS = 6;
-let BD = null, BD_PICK = -1;
-const bdFigs = () => [...HORSES.map(h => h.id), ...CARS.map(c => c.id), ...CATS.map(c => c.id), ...HR_ANIMALS];
+let BD = null, BD_PICK = -1, BD_MODE = "board"; // "board" = Würfel-Abenteuer, "bunny" = Hasen-Abenteuer (1.29, games6.js)
+const bdBunny = () => BD_MODE === "bunny";
+const bdFigs = () => (bdBunny() ? BUNNIES.map(b => b.id) : [...HORSES.map(h => h.id), ...CARS.map(c => c.id), ...CATS.map(c => c.id), ...BUNNIES.map(b => b.id), ...HR_ANIMALS]);
 function bdSet() {
-  const s = (G.set.board = G.set.board || {});
+  const key = bdBunny() ? "bunny" : "board", s = (G.set[key] = G.set[key] || {});
   s.len = s.len || 42; if (s.limit === undefined) s.limit = 0; s.topic = s.topic || "rech";
   s.pick = s.pick || [];
-  const all = bdFigs(), def = ["h-einhorn", "c-rot", "h-pony", "c-monster"];
+  const all = bdFigs(), def = bdBunny() ? ["b-schnuffel", "b-muemmel", "b-flecki", "b-karamell"] : ["h-einhorn", "c-rot", "h-pony", "c-monster"];
   for (let i = 0; i < 4; i++) if (!all.includes(s.pick[i])) s.pick[i] = def[i];
   return s;
 }
-function startBoard() { mpOpen("board", "🎲 Würfel-Abenteuer", bdOn); GAME.stop = () => { if (BD) { clearInterval(BD.tm); BD.dead = true; } }; bdSetup(); }
+function startBoard() { BD_MODE = "board"; mpOpen("board", "🎲 Würfel-Abenteuer", bdOn); GAME.stop = () => { if (BD) { clearInterval(BD.tm); BD.dead = true; } }; bdSetup(); }
+function startBunny() { BD_MODE = "bunny"; mpOpen("bunny", "🐰 Hasen-Abenteuer", bdOn); GAME.stop = () => { if (BD) { clearInterval(BD.tm); BD.dead = true; } }; bdSetup(); }
 function bdSetup() {
   const s = bdSet(), r = hrPlayers();
   if (BD) { clearInterval(BD.tm); BD.dead = true; }
@@ -57,29 +60,39 @@ function bdSetup() {
     <div class="card"><b>🗺️ Spielplan</b>${mpSeg([30, 42, 60], s.len, "len", v => (v === 30 ? "kurz" : v === 42 ? "normal" : "lang"))}</div>
     <div class="card"><b>📚 Aufgaben</b>${mpSeg(["rech", "mix"], s.topic, "top", v => (v === "rech" ? "➕ Rechnen" : "🎲 Alles gemischt"))}</div>
     <div class="card"><b>⏱️ Zeit pro Aufgabe</b>${mpSeg([0, 10, 20, 30], s.limit, "lim", v => (v ? v + " s" : "ohne"))}</div>
-    <div class="card cr-rules"><b>So geht's</b>
+    ${bdBunny() ? `<div class="card cr-rules"><b>So geht's</b>
+      <div>✅ <b>Richtig</b> → du darfst würfeln 🎲 und hoppelst so viele Felder.</div>
+      <div>🐌 <b>Falsch</b> → du musst 1 Feld zurück.</div>
+      <div>🥕 <b>Karotten</b> → wer draufkommt, sammelt sie ein. 🥕🥕🥕 = ein ganzes Beet!</div>
+      <div>🕳️ <b>Hasenbau</b> → Abkürzung durch den Tunnel nach vorne!</div>
+      <div><span class="bn-hi">${BN_HUNTER}</span> <b>Jäger</b> → er läuft über die Wiese. Landest du bei ihm (rote Felder), schnell eine Aufgabe: richtig = verstecken, falsch = 3 Felder zurück und ein Dorn in der Pfote → 🏥 Hasenarzt.</div>
+      <div>🍀 <b>Glücksklee</b> → nochmal würfeln!</div>
+      <div>🏡 Wer zuerst bei der Hasenfamilie im Ziel ist, gewinnt.</div></div>
+    <button class="btn green wide" data-gk="start">🐰 Spiel starten!</button></div>` : `<div class="card cr-rules"><b>So geht's</b>
       <div>✅ <b>Richtig</b> → du darfst würfeln 🎲 und ziehst so viele Felder.</div>
       <div>🐌 <b>Falsch</b> → du musst 1 Feld zurück.</div>
       <div>🪜 <b>Leiter</b> → hoch geht's!</div>
       <div>🛝 <b>Rutsche</b> → noch eine Aufgabe: richtig = du hältst dich fest, falsch = du rutschst runter.</div>
       <div>🎁 <b>Schatzkiste</b> → eine Überraschung!</div>
       <div>🏆 Wer zuerst im Ziel ist, gewinnt.</div></div>
-    <button class="btn green wide" data-gk="start">🎲 Spiel starten!</button></div>`;
+    <button class="btn green wide" data-gk="start">🎲 Spiel starten!</button></div>`}`;
 }
 function bdPicker(i) {
   hrReadNames();
   const s = bdSet(), r = hrPlayers();
   BD_PICK = i;
-  const card = id => { const k = s.pick.slice(0, r.n).findIndex((x, j) => j !== i && x === id), it = HORSE[id] || CAR[id];
+  const card = id => { const k = s.pick.slice(0, r.n).findIndex((x, j) => j !== i && x === id), it = HORSE[id] || CAR[id] || CAT[id] || BUNNY[id];
     return `<button class="hr-choice${s.pick[i] === id ? " on" : ""}${k >= 0 ? " taken" : ""}" data-gk="choose:${id}"${k >= 0 ? " disabled" : ""}><span class="hr-pic">${racerHtml(id, i + 1)}</span>${it ? `<b>${esc(it.n)}</b>` : ""}${k >= 0 ? `<em style="--c:${HR_COLORS[k]}">${esc(r.names[k])}</em>` : ""}</button>`; };
   $("#gBody").innerHTML = `<div class="hr-setup" style="--c:${HR_COLORS[i]}">
-    <div class="hr-pickhead"><button class="icon-btn" data-gk="pickback" aria-label="Zurück">⬅️</button><b>${esc(r.names[i])}, such dir deine Spielfigur aus!</b></div>
+    <div class="hr-pickhead"><button class="icon-btn" data-gk="pickback" aria-label="Zurück">⬅️</button><b>${esc(r.names[i])}, such dir ${bdBunny() ? "deinen Hasen" : "deine Spielfigur"} aus!</b></div>
+    ${bdBunny() ? `<div class="hr-grid">${BUNNIES.map(h => card(h.id)).join("")}</div></div>` : `
     <h3 class="hr-sub">🐎 Pferde</h3><div class="hr-grid">${HORSES.map(h => card(h.id)).join("")}</div>
     <h3 class="hr-sub">🏎️ Autos</h3><div class="hr-grid">${CARS.map(c => card(c.id)).join("")}</div>
     <h3 class="hr-sub">🐈 Katzen</h3><div class="hr-grid">${CATS.map(c => card(c.id)).join("")}</div>
-    <h3 class="hr-sub">🐾 Tiere</h3><div class="hr-grid small">${HR_ANIMALS.map(card).join("")}</div></div>`;
+    <h3 class="hr-sub">🐰 Hasen</h3><div class="hr-grid">${BUNNIES.map(c => card(c.id)).join("")}</div>
+    <h3 class="hr-sub">🐾 Tiere</h3><div class="hr-grid small">${HR_ANIMALS.map(card).join("")}</div></div>`}`;
   mpTop();
-  say(`${r.names[i]}, such dir deine Spielfigur aus!`);
+  say(`${r.names[i]}, such dir ${bdBunny() ? "deinen Hasen" : "deine Spielfigur"} aus!`);
 }
 /* Spielplan erzeugen: Leitern (unten → oben), Rutschen (oben → unten), Schatzkisten */
 function bdMakeBoard(N) {
@@ -105,22 +118,26 @@ function bdStart() {
   const s = bdSet(), r = hrPlayers();
   for (let i = 1; i < r.n; i++) if (s.pick.slice(0, i).includes(s.pick[i])) s.pick[i] = bdFigs().find(id => !s.pick.slice(0, r.n).includes(id));
   save();
-  BD = { s, b: bdMakeBoard(s.len), pl: [...Array(r.n).keys()].map(i => ({ name: r.names[i], cls: r.cls[i], fig: s.pick[i], num: i + 1, c: HR_COLORS[i], pos: 0, ok: 0, all: 0, star: 0 })), turn: 0, round: 1, tm: null, q: null, busy: false };
+  BD = { s, b: bdBunny() ? bnMakeBoard(s.len) : bdMakeBoard(s.len), pl: [...Array(r.n).keys()].map(i => ({ name: r.names[i], cls: r.cls[i], fig: s.pick[i], num: i + 1, c: HR_COLORS[i], pos: 0, ok: 0, all: 0, star: 0, car: 0 })), turn: 0, round: 1, tm: null, q: null, busy: false, hunter: bdBunny() ? Math.round(s.len * 0.3) : -1 };
   bdDraw(); bdReady();
-  say("Los geht's mit dem Würfel-Abenteuer!");
+  say(bdBunny() ? "Los geht's mit dem Hasen-Abenteuer! Hoppel, hoppel!" : "Los geht's mit dem Würfel-Abenteuer!");
 }
 function bdDraw() {
   const b = BD.b, cells = [];
   for (let vr = 0; vr < b.rows; vr++) for (let c = 0; c < BD_COLS; c++) {
     const r = b.rows - 1 - vr, f = r * BD_COLS + (r % 2 === 0 ? c : BD_COLS - 1 - c), k = b.kind[f];
-    const ic = f === 0 ? "🚩" : f === b.N - 1 ? "🏆" : k === "chest" ? "🎁" : "";
-    cells.push(`<div class="bd-cell${(r + c) % 2 ? " alt" : ""}${f === 0 ? " bd-start" : f === b.N - 1 ? " bd-goal" : ""}${k ? " " + k : ""}"><span class="bd-n">${f === 0 ? "Start" : f === b.N - 1 ? "Ziel" : f}</span>${ic ? `<span class="bd-ic">${ic}</span>` : ""}</div>`);
+    const bn = bdBunny(), cr = bn && b.car[f];
+    const ic = f === 0 ? (bn ? "🌼" : "🚩") : f === b.N - 1 ? (bn ? "🏡" : "🏆") : k === "chest" ? "🎁" : k === "klee" ? "🍀" : "";
+    cells.push(`<div class="bd-cell${(r + c) % 2 ? " alt" : ""}${f === 0 ? " bd-start" : f === b.N - 1 ? " bd-goal" : ""}${k ? " " + k : ""}" data-f="${f}"><span class="bd-n">${f === 0 ? "Start" : f === b.N - 1 ? "Ziel" : f}</span>${ic ? `<span class="bd-ic">${ic}</span>` : ""}${cr ? `<span class="bd-ic bn-car${cr > 1 ? " big" : ""}${b.eaten[f] ? " got" : ""}" id="bnC${f}">${cr > 1 ? "🥕🥕🥕" : "🥕"}</span>` : ""}</div>`);
   }
   const W = BD_COLS * 10, H = b.rows * 10, P = f => { const { c, r } = bdXY(f); return [c * 10 + 5, (b.rows - 1 - r) * 10 + 5]; };
   let svg = "";
   Object.entries(b.links).forEach(([a, to]) => {
     const [x1, y1] = P(+a), [x2, y2] = P(to);
-    if (b.kind[a] === "lad") {
+    if (b.kind[a] === "bau") { // Hasenbau-Tunnel: unterirdisch (gestrichelt), Löcher an beiden Enden
+      const mx = (x1 + x2) / 2 + (y2 - y1) * 0.2, my = (y1 + y2) / 2 - (x2 - x1) * 0.2, d = `M${x1} ${y1 + 2} Q${mx} ${my} ${x2} ${y2 + 2}`;
+      svg += `<g class="bn-tun"><path d="${d}" class="o"/><path d="${d}" class="i"/><ellipse cx="${x1}" cy="${y1 + 2}" rx="2.8" ry="1.6" class="h"/><ellipse cx="${x2}" cy="${y2 + 2}" rx="2.8" ry="1.6" class="h"/><path d="M${x1 - 2.8} ${y1 + 2} q2.8 -2.2 5.6 0" class="m"/><path d="M${x2 - 2.8} ${y2 + 2} q2.8 -2.2 5.6 0" class="m"/></g>`;
+    } else if (b.kind[a] === "lad") {
       const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = (-dy / L) * 1.7, ny = (dx / L) * 1.7, n = Math.max(2, Math.round(L / 3.2));
       svg += `<g class="bd-lad"><line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}"/>${[...Array(n).keys()].map(k => { const t = (k + 0.5) / n, x = x1 + dx * t, y = y1 + dy * t; return `<line x1="${x + nx}" y1="${y + ny}" x2="${x - nx}" y2="${y - ny}"/>`; }).join("")}</g>`;
     } else {
@@ -128,9 +145,9 @@ function bdDraw() {
       svg += `<g class="bd-sl"><path d="${d}" class="o"/><path d="${d}" class="i"/><circle cx="${x2}" cy="${y2}" r="1.6"/></g>`;
     }
   });
-  $("#gBody").innerHTML = `<div class="bd-scores" id="bdScores"></div><div class="bd-wrap" id="bdWrap"><div class="bd-board" style="aspect-ratio:${BD_COLS}/${b.rows};grid-template-columns:repeat(${BD_COLS},1fr)">${cells.join("")}
+  $("#gBody").innerHTML = `<div class="bd-scores" id="bdScores"></div><div class="bd-wrap" id="bdWrap"><div class="bd-board${bdBunny() ? " bn" : ""}" style="aspect-ratio:${BD_COLS}/${b.rows};grid-template-columns:repeat(${BD_COLS},1fr)">${cells.join("")}
     <svg class="bd-links" viewBox="0 0 ${W} ${H}" aria-hidden="true">${svg}</svg>
-    ${BD.pl.map((p, i) => `<div class="bd-tok" id="bdTok${i}" style="--c:${p.c}">${racerHtml(p.fig, p.num)}</div>`).join("")}</div></div>
+    ${BD.hunter >= 0 ? `<div class="bd-hunt" id="bdHunt">${BN_HUNTER}</div>` : ""}${BD.pl.map((p, i) => `<div class="bd-tok" id="bdTok${i}" style="--c:${p.c}">${racerHtml(p.fig, p.num)}</div>`).join("")}</div></div>
     <div id="bdPanel" class="hr-panel"></div>`;
   bdPlace(); bdScores();
 }
@@ -145,23 +162,25 @@ function bdPlace(only) { // Figuren auf ihre Felder setzen (mehrere auf einem Fe
     t.style.top = ((b.rows - 1 - r + 0.5) / b.rows) * 100 + off * 0.6 + "%";
     t.classList.toggle("on", i === BD.turn);
   });
+  if (BD.hunter >= 0) bnPlaceHunter();
 }
 function bdFollow(i) { const t = $("#bdTok" + i), w = $("#bdWrap"); if (t && w) { const y = t.offsetTop - w.clientHeight / 2; w.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } }
 function bdScores() {
   const el = $("#bdScores"); if (!el) return;
-  el.innerHTML = BD.pl.map((p, i) => `<span class="bd-sc${i === BD.turn ? " on" : ""}" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span><b>${esc(p.name)}</b><small>Feld ${p.pos}${p.star ? ` · ⭐${p.star}` : ""}</small></span>`).join("");
+  el.innerHTML = BD.pl.map((p, i) => `<span class="bd-sc${i === BD.turn ? " on" : ""}" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span><b>${esc(p.name)}</b><small>Feld ${p.pos}${p.star ? ` · ⭐${p.star}` : ""}${bdBunny() ? ` · 🥕${p.car}` : ""}</small></span>`).join("");
 }
 function bdReady() {
   const p = BD.pl[BD.turn];
   gInfo(`Runde ${BD.round}`); bdScores(); bdPlace(); bdFollow(BD.turn);
-  $("#bdPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.fig, p.num)}</div><div><div class="muted">${BD.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · Feld ${p.pos}${hrLvl(p)}</div></div></div>
+  $("#bdPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.fig, p.num)}</div><div><div class="muted">${BD.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · Feld ${p.pos}${hrLvl(p)}</div></div></div>${BD.hmsg ? `<div class="cr-note">${BD.hmsg}</div>` : ""}
     <button class="btn orange wide" data-gk="go">▶️ Aufgabe zeigen</button>`;
   if (BD.pl.length > 1) say(`${p.name} ist dran!`);
+  BD.hmsg = "";
 }
 function bdAsk(rescue) {
   const p = BD.pl[BD.turn], q = (BD.q = hrTask(p.cls, BD.s.topic, p.easy)), t = q.t, lim = BD.s.limit;
-  q.t0 = Date.now(); q.done = false; q.rescue = !!rescue;
-  $("#bdPanel").innerHTML = `${rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : ""}
+  q.t0 = Date.now(); q.done = false; q.rescue = rescue === true; q.hunt = rescue === "hunt";
+  $("#bdPanel").innerHTML = `${q.rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : q.hunt ? `<div class="cr-note bn-note"><span class="bn-hi">${BN_HUNTER}</span> Der Jäger ist ganz nah! Richtig antworten – dann versteckst du dich schnell hinter dem Busch!</div>` : ""}
     <div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span> <b>${esc(p.name)}</b><span class="sp"></span>${lim ? `<b id="hrSec">${lim}</b> s` : ""}</div>
     ${lim ? `<div class="hr-time"><i id="hrBar"></i></div>` : ""}
     <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
@@ -189,13 +208,14 @@ function bdAnswer(i) {
   const lv = hrAdapt(p, ok);
   document.querySelectorAll("#bdPanel .opt").forEach((b, k) => { b.disabled = true; if (String(q.opts[k]) === String(q.ans)) b.classList.add("good"); else if (k === i) b.classList.add("bad"); });
   const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); const x = $("#bdPanel .btn.wide:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  if (q.hunt) return bnHuntAnswer(ok, i, sol, lv, add);
   if (q.rescue) { // Rettungs-Aufgabe auf der Rutsche
     if (ok) { sfx(true); say("Puh! Festgehalten!"); add(`<div class="hr-msg ok">💪 Puh! Du hast dich festgehalten!${lv}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }
     else { tone([700, 600, 500, 400, 300, 220], "sine", 0.07, 0.12, 0.06); say("Huiii, runter!"); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} 🛝 Huiii – runter geht's! ${sol}${lv}</div>`); setTimeout(() => bdJump(BD.b.links[p.pos], "next"), 700); }
     return;
   }
   if (ok) { sfx(true); say(pick(["Richtig! Würfle!", "Super! Jetzt würfeln!", "Klasse! Würfle!"])); add(`<div class="hr-msg ok">🎉 Richtig! Jetzt darfst du würfeln!${lv}</div><button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Würfeln!</button>`); }
-  else { tone([220], "triangle", 0, 0.2, 0.08); const st = p.pos <= 0; say(st ? "Schade. Du bleibst am Start." : "Schade. Ein Feld zurück, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>${st ? "🐌 Du bleibst am Start." : "🐌 Du musst 1 Feld zurück."}${lv}</div><button class="btn green wide" data-gk="snail">${st ? "Weiter ➡️" : "🐌 1 Feld zurück"}</button>`); }
+  else { tone([220], "triangle", 0, 0.2, 0.08); const st = p.pos <= 0; say(st ? "Schade. Du bleibst am Start." : bdBunny() ? "Schade. Ein Feld zurück." : "Schade. Ein Feld zurück, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>${st ? "🐌 Du bleibst am Start." : "🐌 Du musst 1 Feld zurück."}${lv}</div><button class="btn green wide" data-gk="snail">${st ? "Weiter ➡️" : "🐌 1 Feld zurück"}</button>`); }
 }
 const BD_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const bdDie = n => [...Array(9).keys()].map(k => `<i${BD_PIPS[n].includes(k) ? ' class="p"' : ""}></i>`).join("");
@@ -232,15 +252,17 @@ function bdBack() { // falsch: 1 Feld zurück, ohne Leiter/Rutsche/Kiste
 }
 function bdJump(to, then) { // Leiter / Rutsche / Rakete
   const p = BD.pl[BD.turn], t = $("#bdTok" + BD.turn);
-  if (t) t.classList.add("jump");
+  const dig = bdBunny() && BD.b.kind[p.pos] === "bau" && to > p.pos;
+  if (t) t.classList.add("jump", ...(dig ? ["dig"] : []));
   p.pos = to; bdPlace(); bdScores();
-  setTimeout(() => { if (t) t.classList.remove("jump"); bdFollow(BD.turn); if (BD.dead) return; if (then === "next") $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); else bdLand(true); }, 900);
+  setTimeout(() => { if (t) t.classList.remove("jump", "dig"); bdFollow(BD.turn); if (BD.dead) return; if (then === "next") $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); else bdLand(true); }, 900);
 }
 function bdLand(afterJump) {
   const p = BD.pl[BD.turn], b = BD.b, k = b.kind[p.pos], msg = (h, cls = "ok") => $("#bdPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${cls}">${h}</div>`);
   BD.busy = false;
   const next = () => { $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); const x = $("#bdPanel .btn.green:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
-  if (p.pos >= b.N - 1) { msg(`🏆 <b>${esc(p.name)}</b> ist im Ziel!`); setTimeout(bdEnd, 900); return; }
+  if (p.pos >= b.N - 1) { msg(bdBunny() ? `🏡 <b>${esc(p.name)}</b> ist zu Hause bei der Hasenfamilie!` : `🏆 <b>${esc(p.name)}</b> ist im Ziel!`); setTimeout(bdEnd, 900); return; }
+  if (bdBunny()) return bnLand(p, afterJump, msg, next);
   if (!afterJump && k === "lad") { msg("🪜 Eine Leiter – hoch geht's!"); tone([392, 494, 587, 698, 784], "sine", 0.08, 0.14, 0.08); say("Eine Leiter! Hoch geht's!"); return bdJump(b.links[p.pos]); }
   if (!afterJump && k === "sl") { tone([500, 380], "triangle", 0.12, 0.2, 0.07); say("Oh, eine Rutsche!"); return setTimeout(() => bdAsk(true), 700); }
   if (!afterJump && k === "chest") {
@@ -254,17 +276,19 @@ function bdLand(afterJump) {
 }
 function bdNext() {
   BD.turn++;
-  if (BD.turn >= BD.pl.length) { BD.turn = 0; BD.round++; }
+  if (BD.turn >= BD.pl.length) { BD.turn = 0; BD.round++; if (BD.hunter >= 0) bnHunterMove(); }
   bdReady();
 }
 function bdEnd() {
   if (!BD || BD.over) return;
   BD.over = true;
-  const order = BD.pl.slice().sort((a, b) => b.pos - a.pos || b.star - a.star || b.ok - a.ok), w = order[0];
-  const text = BD.pl.length === 1 ? `Geschafft, ${w.name}! Im Ziel nach ${BD.round} Runden.` : `${w.name} gewinnt das Würfel-Abenteuer!`;
+  const bn = bdBunny(), order = BD.pl.slice().sort((a, b) => b.pos - a.pos || (bn ? b.car - a.car : b.star - a.star) || b.ok - a.ok), w = order[0];
+  const text = BD.pl.length === 1 ? `Geschafft, ${w.name}! Im Ziel nach ${BD.round} Runden.` : `${w.name} gewinnt das ${bn ? "Hasen" : "Würfel"}-Abenteuer!`;
+  const cmax = Math.max(...BD.pl.map(p => p.car)), cbest = BD.pl.filter(p => p.car === cmax);
   gInfo("🏆 Ziel");
   $("#bdPanel").innerHTML = `<div class="card hr-end"><div style="font-size:54px">🏆</div><b class="hr-wtext">${esc(text)}</b>
-    ${order.map((p, k) => `<div class="hr-row" style="--c:${p.c}"><span class="hr-med">${["🥇", "🥈", "🥉", "4."][k]}</span><span class="hr-ra">${racerHtml(p.fig, p.num)}</span><b class="sp">${esc(p.name)}</b><span class="muted">${p.pos >= BD.b.N - 1 ? "Ziel" : "Feld " + p.pos}${p.star ? ` · ⭐${p.star}` : ""} · ✅ ${p.ok}/${p.all}</span></div>`).join("")}
+    ${order.map((p, k) => `<div class="hr-row" style="--c:${p.c}"><span class="hr-med">${["🥇", "🥈", "🥉", "4."][k]}</span><span class="hr-ra">${racerHtml(p.fig, p.num)}</span><b class="sp">${esc(p.name)}</b><span class="muted">${p.pos >= BD.b.N - 1 ? "Ziel" : "Feld " + p.pos}${p.star ? ` · ⭐${p.star}` : ""}${bn ? ` · 🥕${p.car}` : ""} · ✅ ${p.ok}/${p.all}</span></div>`).join("")}
+    ${bn && cmax > 0 ? `<div class="cr-pitbest">🥕 Meiste Karotten: <b>${cbest.map(p => esc(p.name)).join(" und ")}</b> mit ${cmax}</div>` : ""}
     <div class="padbar"><button class="btn orange" data-gk="again">🔄 Nochmal</button><button class="btn ghost" data-gk="setup">⚙️ Ändern</button><button class="btn green" data-act="game-close">Fertig</button></div></div>`;
   $("#bdPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   confetti(40); fanfare(); say(text);
@@ -289,6 +313,7 @@ function bdOn(k) {
   if (cmd === "say" && BD.q) return say(BD.q.t.say || plain(BD.q.t.q));
   if (cmd === "roll") return bdRoll();
   if (cmd === "snail") return bdBack();
+  if (cmd === "doc") return v === "" ? bnDoc() : bnDocTap(Number(v));
   if (cmd === "next") { if (BD.busy || BD.over) return; return bdNext(); }
   if (cmd === "again") { clearInterval(BD.tm); BD.dead = true; return bdStart(); }
   if (cmd === "setup") return bdSetup();

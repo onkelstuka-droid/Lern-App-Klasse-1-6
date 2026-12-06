@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.28.1";
+const APP_VER = "1.29";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -1099,6 +1099,7 @@ document.addEventListener("click", e => {
   if (ds.act === "car") return startCar();
   if (ds.act === "cat") return startCat();
   if (ds.act === "board") return startBoard();
+  if (ds.act === "bunny") return startBunny();
   if (ds.act === "mmemo") return startMMemo();
   if (VIEW.v === "shop" && !SES && rewardClick(ds)) return;
   if (VIEW.v === "house" && !SES && houseClick(ds)) return;

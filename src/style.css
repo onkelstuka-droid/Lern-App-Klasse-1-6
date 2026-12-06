@@ -852,3 +852,33 @@ body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue
 .kt-tool span { font-size: 36px; line-height: 1.1; }
 .kt-tool small { font-size: 12px; font-weight: 700; line-height: 1.1; }
 .kt-tool.ok { border-color: var(--ok); background: var(--okbg); animation: none; }
+
+/* ===== Hasen-Abenteuer 1.29 ===== */
+.bd-board.bn { background: #7cc56b; }
+.bn .bd-cell { background: #d4f0b0; }
+.bn .bd-cell.alt { background: #c2e69a; }
+.bn .bd-cell.bd-start { background: #fff3b0; }
+.bn .bd-cell.bd-goal { background: #ffd8a8; }
+.bn .bd-cell.bau, .bn .bd-cell.bau2 { background: #e3c9a0; }
+.bn .bd-cell.klee { background: #b6f0c0; }
+.bn .bd-n { color: #4d7a35; }
+.bn .bd-cell.hz { background: #ffc9c0; box-shadow: inset 0 0 0 2px #e0533f; }
+.bn-car { font-size: 22px; transition: opacity .4s, scale .4s; }
+.bn-car.big { font-size: 13px; letter-spacing: -4px; }
+.bn-car.got { opacity: 0; scale: 1.8; }
+.bn-tun .o { fill: none; stroke: #8a5a30; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1.6 1.2; opacity: .6; }
+.bn-tun .i { display: none; }
+.bn-tun .h { fill: #3b2414; }
+.bn-tun .m { fill: none; stroke: #6b4423; stroke-width: 1.2; }
+.bd-hunt { position: absolute; width: 12%; aspect-ratio: 40 / 52; translate: -50% -60%; z-index: 2; transition: left .9s ease-in-out, top .9s ease-in-out; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.bd-hunt svg { width: 100%; height: 100%; display: block; }
+.bd-hunt.walk { animation: hwalk .3s 3; }
+@keyframes hwalk { 50% { rotate: 6deg; translate: -50% -66%; } }
+.bd-tok.dig { animation: dig .9s; }
+@keyframes dig { 0% { opacity: 1; scale: 1; } 25%, 75% { opacity: 0; scale: .3; } 100% { opacity: 1; scale: 1; } }
+.bn-hi { display: inline-flex; vertical-align: middle; }
+.bn-hi svg { width: 20px; height: 26px; }
+.bn-note { display: flex; gap: 8px; align-items: center; }
+.bn-note .bn-hi svg { width: 30px; height: 40px; }
+.bn-room { background: linear-gradient(#f2fbe8 0 62%, #d6ecc4 62%); }
+.kt-tool:disabled:not(.ok) { opacity: .45; animation: none; }

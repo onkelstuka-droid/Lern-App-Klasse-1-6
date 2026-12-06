@@ -108,9 +108,9 @@ function carSvg(c, num) {
   return `<svg class="cs" viewBox="0 -4 122 54" aria-hidden="true">${body}${numDisc}${wheels}</svg>`;
 }
 /* Ein Rennteilnehmer: gezeichnetes Pferd/Auto oder Tier-Emoji */
-const racerHtml = (id, num) => (HORSE[id] ? horseSvg(HORSE[id]) : CAR[id] ? carSvg(CAR[id], num) : CAT[id] ? catSvg(CAT[id]) : hrA(id));
-const racerName = id => (HORSE[id] ? HORSE[id].n : CAR[id] ? CAR[id].n : CAT[id] ? CAT[id].n : "");
-const racerSay = id => (HORSE[id] ? `dem Pferd ${HORSE[id].n}` : CAR[id] ? `dem Auto ${CAR[id].n}` : CAT[id] ? `der Katze ${CAT[id].n}` : "");
+const racerHtml = (id, num) => (HORSE[id] ? horseSvg(HORSE[id]) : CAR[id] ? carSvg(CAR[id], num) : CAT[id] ? catSvg(CAT[id]) : BUNNY[id] ? bunnySvg(BUNNY[id]) : hrA(id));
+const racerName = id => (HORSE[id] ? HORSE[id].n : CAR[id] ? CAR[id].n : CAT[id] ? CAT[id].n : BUNNY[id] ? BUNNY[id].n : "");
+const racerSay = id => (HORSE[id] ? `dem Pferd ${HORSE[id].n}` : CAR[id] ? `dem Auto ${CAR[id].n}` : CAT[id] ? `der Katze ${CAT[id].n}` : BUNNY[id] ? `dem Hasen ${BUNNY[id].n}` : "");
 
 /* ---------- Rennarten ---------- */
 const RACE_MODES = {
