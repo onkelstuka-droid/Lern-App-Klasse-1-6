@@ -1,4 +1,6 @@
-/* ======================= LUMIS HAUS (1.17) =======================
+/* ======================= LUMIS HAUS (1.17) – seit 1.30 ein Baumhaus =======================
+   1.30: Baumhaus mit 4 Etagen (Spielzimmer, Schlafzimmer, Bad, Wohnzimmer mit Küche) + 2 Gärten unten. Jedes Teil gehört in bestimmte Zimmer (ROOM_OF / KIND_ROOMS) –
+   gekauft und eingestellt wird nur, was ins Zimmer passt. Daten: D().house = {rooms:{<zimmer>:{items,lumi,wall,floor}}, lroom}.
    Wunsch: ein Haus für die Eule, Möbel kaufen und ins Haus stellen.
    Möbel/Tapeten/Böden sind Belohnungen wie im Shop (t: furn | wall | floor, gekauft mit Taler → D().owned, `free` = von Anfang an da).
    Einrichtung: D().house = {items:[{id,x,y,s,f}], lumi:{x,y,s,f}, wall, floor}  – x/y in % des Zimmers (Fußpunkt), s = Größe (% der Breite), f = gespiegelt. */
@@ -111,7 +113,25 @@ const HOUSE_ITEMS = [
   { id: "h_zelt", k: "o", e: "⛺", n: "Zelt", cost: 8 },
   { id: "h_fahrrad", k: "o", e: "🚲", n: "Fahrrad", cost: 8 },
   { id: "h_briefkasten", k: "o", e: "📫", n: "Briefkasten", cost: 5 },
-  { id: "h_holz", k: "o", e: "🪵", n: "Holzstapel", cost: 4 }
+  { id: "h_holz", k: "o", e: "🪵", n: "Holzstapel", cost: 4 },
+  // Baumhaus (1.30): Teile für Bad, Küche, Schlaf- und Spielzimmer
+  { id: "h_waschbecken", k: "m", e: "🚰", n: "Waschbecken", cost: 8 },
+  { id: "h_waage", k: "m", e: "⚖️", n: "Waage", cost: 5 },
+  { id: "h_seife", k: "d", e: "🧼", n: "Seife", cost: 3 },
+  { id: "h_zahnbuerste", k: "d", e: "🪥", n: "Zahnbürste", cost: 3 },
+  { id: "h_duschgel", k: "d", e: "🧴", n: "Duschgel", cost: 3 },
+  { id: "h_schwamm", k: "d", e: "🧽", n: "Schwamm", cost: 3 },
+  { id: "h_badeente", k: "s", e: "🦆", n: "Badeente", cost: 4 },
+  { id: "h_herd", k: "m", e: "🍳", n: "Herd mit Pfanne", cost: 10 },
+  { id: "h_kuehlschrank", k: "m", e: "🧊", n: "Kühlschrank", cost: 10 },
+  { id: "h_esstisch", k: "m", e: "🍽️", n: "Esstisch", cost: 8 },
+  { id: "h_kamin", k: "m", e: "🔥", n: "Kamin", cost: 12 },
+  { id: "h_topf", k: "e", e: "🍲", n: "Suppe", cost: 5 },
+  { id: "h_kaffee", k: "e", e: "☕", n: "Kaffee", cost: 4 },
+  { id: "h_wecker", k: "d", e: "⏰", n: "Wecker", cost: 4 },
+  { id: "h_pferd", k: "s", e: "🐴", n: "Schaukelpferd", cost: 8 },
+  { id: "h_klotz", k: "s", e: "🧱", n: "Bauklötze", cost: 4 },
+  { id: "h_staffelei", k: "s", e: "🎨", n: "Mal-Ecke", cost: 8 }
 ].map(r => Object.assign(r, { t: "furn" }));
 const HOUSE_WALLS = [
   { id: "w_creme", n: "Creme", css: "#fff4d6", free: true },
@@ -128,7 +148,7 @@ const HOUSE_FLOORS = [
   { id: "fl_teppich", n: "Blauer Teppich", css: "radial-gradient(#9cc6ff 2px,transparent 2.5px) 0 0/14px 14px,#6aa6f5", cost: 6 },
   { id: "fl_rosa", n: "Rosa Teppich", css: "radial-gradient(#ffe0ef 2px,transparent 2.5px) 0 0/14px 14px,#ffa8cc", cost: 6 },
   { id: "fl_gras", n: "Wiese", css: "radial-gradient(#9be08d 2px,transparent 2.5px) 0 0/10px 12px,#6cc25e", cost: 8 },
-  { id: "fl_fliesen", n: "Fliesen", css: "conic-gradient(#fff 25%,#d4dde8 0 50%,#fff 0 75%,#d4dde8 0) 0 0/36px 36px", cost: 8 },
+  { id: "fl_fliesen", n: "Fliesen", free: true, css: "conic-gradient(#fff 25%,#d4dde8 0 50%,#fff 0 75%,#d4dde8 0) 0 0/36px 36px", cost: 8 },
   { id: "fl_stein", n: "Steinboden", css: "repeating-linear-gradient(90deg,#b9b4ad 0 40px,#8d8780 40px 42px),#b9b4ad", cost: 8 }
 ].map(r => Object.assign(r, { t: "floor", e: "🟫" }));
 [...HOUSE_ITEMS, ...HOUSE_WALLS, ...HOUSE_FLOORS].forEach(r => { REWARDS.push(r); RW[r.id] = r; });
@@ -145,23 +165,70 @@ const HOUSE_CATS = [["m", "🛋️ Möbel"], ["f", "🪟 Fenster"], ["d", "🪴 
 const GARDEN_CATS = [["g", "🌲 Bäume und Pflanzen"], ["t", "🐾 Tiere"], ["x", "🎄 Weihnachten"], ["o", "⛺ Garten-Sachen"]];
 const hArt = r => r.art || (r.anim ? `<span class="${r.anim}">${r.e}</span>` : r.e);
 
-/* Zwei Orte (1.19): drinnen (items, lumi) und Garten (gitems, glumi). Lumi geht mit, wohin man schaut. */
+/* ---------- Zimmer (1.30) ---------- */
+const HROOMS = [
+  { id: "spiel", n: "Spielzimmer", e: "🧸", sh: "Spielen" },
+  { id: "schlaf", n: "Schlafzimmer", e: "🛏️", sh: "Schlafen" },
+  { id: "bad", n: "Bad", e: "🛁", sh: "Bad" },
+  { id: "wohn", n: "Wohnzimmer & Küche", e: "🛋️", sh: "Wohnen" },
+  { id: "garten", n: "Garten", e: "🌳", sh: "Garten", out: true },
+  { id: "wiese", n: "Wiese", e: "🌻", sh: "Wiese", out: true }
+];
+const HRM = Object.fromEntries(HROOMS.map(r => [r.id, r]));
+const HR_IN = ["spiel", "schlaf", "bad", "wohn"], HR_OUT = ["garten", "wiese"];
+/* In welche Zimmer passt ein Teil? Erst die Einzelregeln, sonst nach Art (k). */
+const ROOM_OF = {
+  h_bett: ["schlaf"], h_koffer: ["schlaf"], h_wecker: ["schlaf"], h_schrank: ["schlaf", "wohn"], h_nest: ["schlaf", "spiel"],
+  h_sofa: ["wohn"], h_stuhl: ["wohn", "spiel"], h_tv: ["wohn", "spiel"], h_pc: ["wohn", "spiel"], h_klavier: ["wohn", "spiel"],
+  h_herd: ["wohn"], h_kuehlschrank: ["wohn"], h_esstisch: ["wohn"], h_kamin: ["wohn"], h_baum: ["wohn"],
+  h_wanne: ["bad"], h_dusche: ["bad"], h_klo: ["bad"], h_waschbecken: ["bad"], h_waage: ["bad"], h_seife: ["bad"], h_zahnbuerste: ["bad"], h_duschgel: ["bad"], h_schwamm: ["bad"], h_badeente: ["bad"],
+  h_spiegel: ["bad", "schlaf"], h_fisch: ["wohn", "bad", "spiel"],
+  h_teddy: ["spiel", "schlaf"], h_puppe: ["spiel", "schlaf"], h_ball: ["spiel", "garten", "wiese"], h_rutsche: ["spiel", "garten", "wiese"], h_karussell: ["spiel", "garten", "wiese"],
+  h_katze: HR_IN.concat(HR_OUT), h_hund: HR_IN.concat(HR_OUT), h_hase: HR_IN.concat(HR_OUT), h_vogel: HR_IN.concat(HR_OUT),
+  h_igel: HR_OUT, h_eichhorn: HR_OUT, h_huhn: HR_OUT, h_frosch: HR_OUT, h_schnecke: HR_OUT, h_pony: HR_OUT, h_falter: HR_OUT, h_biene: HR_OUT
+};
+const KIND_ROOMS = { m: HR_IN, f: HR_IN, d: HR_IN, s: ["spiel"], e: ["wohn"], t: HR_IN.concat(HR_OUT), g: HR_OUT, x: HR_OUT, o: HR_OUT };
+const roomsOf = r => ROOM_OF[r.id] || KIND_ROOMS[r.k] || HR_IN;
+const roomList = r => roomsOf(r).map(id => HRM[id].sh).join(" / ");
+
 let HSEL = null; // ausgewähltes Teil: Zahl (Platz in der Liste) oder "lumi"
-let HSCENE = "in";
+let HSCENE = "tree"; // "tree" = ganzer Baum, sonst die Nummer eines Zimmers (HROOMS)
+const hIndoor = () => HSCENE !== "tree" && !(HRM[HSCENE] && HRM[HSCENE].out);
+function hNewRoom(id, o) { return Object.assign({ items: [], lumi: { x: HRM[id].out ? 48 : 40, y: 96, s: 20 }, wall: "w_creme", floor: id === "bad" ? "fl_fliesen" : "fl_holz" }, o); }
 function houseData() {
   const d = D();
-  if (!d.house) d.house = { items: [{ id: "h_fenster", x: 50, y: 46, s: 24 }, { id: "h_bett", x: 72, y: 95, s: 26 }, { id: "h_pflanze", x: 12, y: 97, s: 15 }], lumi: { x: 38, y: 96, s: 20 }, wall: "w_creme", floor: "fl_holz" };
-  const h = d.house;
-  if (!h.gitems) h.gitems = [{ id: "h_tanne", x: 22, y: 90, s: 34 }, { id: "h_obstbaum", x: 74, y: 93, s: 36 }];
-  if (!h.glumi) h.glumi = { x: 48, y: 97, s: 20 };
-  h.items = h.items.filter(it => RW[it.id] && owns(it.id));
-  h.gitems = h.gitems.filter(it => RW[it.id] && owns(it.id));
-  if (!owns(h.wall)) h.wall = "w_creme";
-  if (!owns(h.floor)) h.floor = "fl_holz";
+  let h = d.house;
+  if (!h || !h.rooms) { // neu, oder altes Haus (bis 1.29): jedes Teil kommt in ein Zimmer, in das es passt
+    const old = h || {};
+    h = d.house = { rooms: {}, lroom: "wohn" };
+    HROOMS.forEach(r => (h.rooms[r.id] = hNewRoom(r.id)));
+    if (!old.items && !old.gitems) {
+      h.rooms.wohn.items = [{ id: "h_fenster", x: 50, y: 46, s: 24 }, { id: "h_pflanze", x: 12, y: 97, s: 15 }];
+      h.rooms.schlaf.items = [{ id: "h_bett", x: 60, y: 95, s: 26 }];
+      h.rooms.garten.items = [{ id: "h_tanne", x: 22, y: 90, s: 34 }, { id: "h_obstbaum", x: 74, y: 93, s: 36 }];
+    } else {
+      if (RW[old.wall]) h.rooms.wohn.wall = old.wall;
+      if (RW[old.floor]) h.rooms.wohn.floor = old.floor;
+      if (old.lumi) h.rooms.wohn.lumi = old.lumi;
+      if (old.glumi) h.rooms.garten.lumi = old.glumi;
+      const put = (it, out) => { const r = RW[it.id]; if (!r) return; const rs = roomsOf(r).filter(x => !!HRM[x].out === out); h.rooms[rs.includes(out ? "garten" : "wohn") ? (out ? "garten" : "wohn") : rs[0] || (out ? "garten" : "wohn")].items.push(it); };
+      (old.items || []).forEach(it => put(it, false));
+      (old.gitems || []).forEach(it => put(it, true));
+    }
+  }
+  if (!h.lroom || !HRM[h.lroom]) h.lroom = "wohn";
+  HROOMS.forEach(r => {
+    const o = h.rooms[r.id] || (h.rooms[r.id] = hNewRoom(r.id));
+    if (!o.lumi) o.lumi = hNewRoom(r.id).lumi;
+    o.items = (o.items || []).filter(it => RW[it.id] && owns(it.id) && roomsOf(RW[it.id]).includes(r.id));
+    if (!RW[o.wall] || !owns(o.wall)) o.wall = "w_creme";
+    if (!RW[o.floor] || !owns(o.floor)) o.floor = "fl_holz";
+  });
   return h;
 }
-const hList = h => (HSCENE === "out" ? h.gitems : h.items);
-const hPart = (h, k) => (k === "lumi" ? (HSCENE === "out" ? h.glumi : h.lumi) : hList(h)[k]);
+const hRoom = h => h.rooms[HSCENE];
+const hList = h => hRoom(h).items;
+const hPart = (h, k) => (k === "lumi" ? hRoom(h).lumi : hList(h)[k]);
 /* Räumlich (1.18): Zimmer mit Perspektive. Rückwand-Unterkante liegt bei 74 % der Höhe, Fluchtpunkt bei 35 %.
    Auf dem Boden werden Teile nach hinten kleiner, an der Rückwand haben sie die Größe der Wand (0,6). */
 const HZ_BACK = 74, HZ_EYE = 35;
@@ -171,8 +238,7 @@ const hzTf = () => ""; // Drehen/Umdrehen auf Wunsch wieder entfernt (1.20) – 
 function hItemHtml(h, k) {
   const it = hPart(h, k), lu = k === "lumi";
   if (!it) return "";
-  const tf = hzTf(it);
-  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}${lu ? "" : " k-" + RW[it.id].k}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in"${tf ? ` style="transform:${tf}"` : ""}>${lu ? lumi() : hArt(RW[it.id])}</span></div>`;
+  return `<div class="hz-it${HSEL === k ? " sel" : ""}${it.y >= HZ_BACK ? " fl" : ""}${lu ? "" : " k-" + RW[it.id].k}" data-hk="${k}" style="left:${it.x}%;top:${it.y}%;font-size:${hzSize(it)};z-index:${Math.round(it.y) + (lu ? 1 : 0)}"><span class="hz-in">${lu ? lumi() : hArt(RW[it.id])}</span></div>`;
 }
 function hBar(h) {
   if (HSEL === null || !hPart(h, HSEL)) return `<div class="muted" style="text-align:center;padding:10px 4px">👆 Tippe auf ein Teil und schieb es mit dem Finger an einen anderen Platz.</div>`;
@@ -182,33 +248,57 @@ function hBar(h) {
     <button class="btn ghost" data-hz="big" aria-label="größer">➕</button>
     ${HSEL === "lumi" ? "" : `<button class="btn ghost" data-hz="away">📦 Weg</button>`}</div>`;
 }
-function hWhere(h, id) { return h.items.some(it => it.id === id) ? "in" : h.gitems.some(it => it.id === id) ? "out" : null; }
+function hWhere(h, id) { const r = HROOMS.find(x => h.rooms[x.id].items.some(it => it.id === id)); return r ? r.id : null; }
 function hCard(r, h) {
   const sw = r.t === "furn" ? `<span class="rw-e">${hArt(r)}</span>` : `<span class="hz-sw" style="background:${r.css}"></span>`;
   const has = owns(r.id);
   let st, act;
   if (!has) { st = `🪙 ${r.cost}`; act = `data-hbuy="${r.id}"`; }
-  else if (r.t === "furn") { const w = hWhere(h, r.id); st = !w ? (HSCENE === "out" ? "➕ rausstellen" : "➕ reinstellen") : w === HSCENE ? (w === "out" ? "✅ im Garten" : "✅ im Haus") : w === "out" ? "🌳 im Garten – holen" : "🏠 im Haus – holen"; act = `data-hput="${r.id}"`; }
-  else { const on = h[r.t] === r.id; st = on ? "✅ an" : "nehmen"; act = `data-hput="${r.id}"`; }
+  else if (r.t === "furn") { const w = hWhere(h, r.id); st = !w ? "➕ reinstellen" : w === HSCENE ? "✅ hier" : `${HRM[w].e} ${HRM[w].sh} – holen`; act = `data-hput="${r.id}"`; }
+  else { const on = hRoom(h)[r.t] === r.id; st = on ? "✅ an" : "nehmen"; act = `data-hput="${r.id}"`; }
   return `<button class="rw ${has ? "has" : "buy"}" ${act}>${sw}<span class="rw-n">${esc(r.n)}</span><span class="rw-s">${st}</span></button>`;
+}
+/* Ganzer Baum: 4 Hütten übereinander im Baum, unten die zwei Gärten. Antippen = hineingehen. */
+function hMiniItems(o, owl) {
+  return o.items.map(it => `<i style="left:${it.x}%;top:${it.y}%">${RW[it.id].e}</i>`).join("") + (owl ? `<i class="owl" style="left:${o.lumi.x}%;top:${o.lumi.y}%">🦉</i>` : "");
+}
+function treeHtml(h) {
+  const cab = id => {
+    const o = h.rooms[id], R = HRM[id];
+    return `<button class="tr-cab ${id}" data-hgo="${id}" style="--wall:${RW[o.wall].css};--floor:${RW[o.floor].css}" aria-label="${R.n}"><span class="tr-mini">${hMiniItems(o, h.lroom === id)}</span><b class="tr-name">${R.e} ${R.n}</b></button>`;
+  };
+  const gd = id => `<button class="tr-gd ${id}" data-hgo="${id}"><span class="tr-gdin">${hMiniItems(h.rooms[id], h.lroom === id)}</span><b>${HRM[id].e} ${HRM[id].n}</b></button>`;
+  return `<div class="tr-wrap"><div class="tr-sky"><div class="tr-crown"></div><div class="tr-trunk"></div><div class="tr-roots"></div>
+    ${["spiel", "schlaf", "bad", "wohn"].map(cab).join("")}</div>
+    <div class="tr-ground">${gd("garten")}${gd("wiese")}</div></div>`;
 }
 function renderHouse() {
   applySeason();
-  const d = D(), h = houseData(), out = HSCENE === "out";
-  if (HSEL !== null && !hPart(h, HSEL)) HSEL = null;
+  const d = D(), h = houseData();
+  if (HSCENE !== "tree" && !HRM[HSCENE]) HSCENE = "tree";
+  const tree = HSCENE === "tree", R = HRM[HSCENE], out = !tree && !!R.out;
+  if (!tree && HSEL !== null && !hPart(h, HSEL)) HSEL = null;
+  const tabs = `<div class="hz-tabs">${[["tree", "🌳", "Baum"]].concat(HROOMS.map(r => [r.id, r.e, r.sh])).map(([id, e, n]) => `<button class="hz-tab${HSCENE === id ? " on" : ""}" data-hgo="${id}" aria-label="${id === "tree" ? "Ganzer Baum" : HRM[id].n}"><span>${e}</span><small>${n}</small></button>`).join("")}</div>`;
+  const head = `<div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">${tree ? "🌳 Lumis Baumhaus" : `${R.e} ${R.n}`}</div><span class="pill">🪙 ${d.coins}</span></div>`;
+  if (tree) {
+    app().innerHTML = `<div class="wrap">${head}${tabs}${treeHtml(h)}
+      <div class="muted" style="margin:10px 2px">Das ist Lumis Baumhaus! 🦉 Tippe ein Zimmer an, um hineinzugehen. Unten im Baum liegen der Garten und die Wiese. Jedes Zimmer hat eigene Sachen zum Kaufen – die Dusche gibt es im Bad, den Herd in der Küche.</div></div>`;
+    return;
+  }
+  const o = hRoom(h);
+  h.lroom = HSCENE;
   const sec = (title, list) => `<div class="sec"><h3>${title}</h3></div><div class="rw-grid">${list.map(r => hCard(r, h)).join("")}</div>`;
   const faces = out
     ? `<div class="hz-f hz-back"></div><div class="hz-f hz-left"></div><div class="hz-f hz-right"></div><div class="hz-f hz-floor"></div>`
-    : `<div class="hz-f hz-back" style="background:${RW[h.wall].css}"></div><div class="hz-f hz-left" style="background:${RW[h.wall].css}"></div><div class="hz-f hz-right" style="background:${RW[h.wall].css}"></div><div class="hz-f hz-ceil"></div><div class="hz-f hz-floor" style="background:${RW[h.floor].css}"></div>`;
-  app().innerHTML = `<div class="wrap">
-    <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">${out ? "🌳 Lumis Garten" : "🏠 Lumis Haus"}</div><span class="pill">🪙 ${d.coins}</span></div>
-    <div class="hz-house${out ? " out" : ""}">${out ? "" : `<div class="hz-roof"><span>🦉</span></div>`}
-      <div class="hz-room${out ? " out" : ""}" id="hzRoom"><div class="hz-box">${faces}</div>
-        ${out ? seasonGardenDeco() : ""}${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}
-        ${out ? `<button class="hz-go l" data-hgo="in">⬅️ 🏠<small>Ins Haus</small></button>` : `<button class="hz-go r" data-hgo="out">🌳 ➡️<small>In den Garten</small></button>`}</div></div>
+    : `<div class="hz-f hz-back" style="background:${RW[o.wall].css}"></div><div class="hz-f hz-left" style="background:${RW[o.wall].css}"></div><div class="hz-f hz-right" style="background:${RW[o.wall].css}"></div><div class="hz-f hz-ceil"></div><div class="hz-f hz-floor" style="background:${RW[o.floor].css}"></div>`;
+  const shop = (out ? GARDEN_CATS : HOUSE_CATS).map(([k, t]) => { const L = HOUSE_ITEMS.filter(r => r.k === k && roomsOf(r).includes(HSCENE)); return L.length ? sec(t, L) : ""; }).join("");
+  app().innerHTML = `<div class="wrap">${head}${tabs}
+    <div class="hz-house${out ? " out" : ""}">${out ? "" : `<div class="hz-sign">${R.e} ${R.n}</div>`}
+      <div class="hz-room${out ? " out" : " ind"}" id="hzRoom"><div class="hz-box">${faces}</div>
+        ${out ? seasonGardenDeco() : ""}${hList(h).map((_, i) => hItemHtml(h, i)).join("")}${hItemHtml(h, "lumi")}</div></div>
     <div id="hzBar">${hBar(h)}</div>
-    <div class="muted" style="margin:6px 2px">${out ? "Das ist Lumis Garten! Kaufe Bäume, Tiere und Weihnachts-Schmuck." : "Kaufe Möbel mit deinen Talern 🪙 und richte Lumis Haus ein. Rechts geht es raus in den Garten 🌳."} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>
-    ${(out ? GARDEN_CATS : HOUSE_CATS).map(([k, t]) => sec(t, HOUSE_ITEMS.filter(r => r.k === k))).join("")}
+    <div class="muted" style="margin:6px 2px">${out ? `Das ist Lumis ${R.n}! Hier gibt es Bäume, Tiere und Garten-Sachen.` : `Im ${R.n} gibt es nur Sachen, die hier hineinpassen.`} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>
+    ${shop}
     ${out ? "" : sec("🎨 Tapeten", HOUSE_WALLS) + sec("🟫 Fußböden", HOUSE_FLOORS)}
   </div>`;
   initHouseDrag();
@@ -223,9 +313,9 @@ function initHouseDrag() {
   if (!room) return;
   let drag = null;
   room.addEventListener("pointerdown", e => {
-    if (e.target.closest(".hz-go")) return;
     const el = e.target.closest(".hz-it");
     if (!el) { hSelect(null); return; }
+    if (el.classList.contains("hz-deco")) return;
     e.preventDefault();
     const h = D().house, k = el.dataset.hk === "lumi" ? "lumi" : Number(el.dataset.hk), it = hPart(h, k), R = room.getBoundingClientRect();
     hSelect(k);
@@ -247,7 +337,13 @@ function initHouseDrag() {
 }
 function houseClick(ds) {
   const d = D(), h = houseData();
-  if (ds.hgo) { HSCENE = ds.hgo; HSEL = null; tone(ds.hgo === "out" ? [523, 659, 784] : [784, 659, 523], "sine", 0.07, 0.15, 0.06); renderHouse(); $("#hzRoom").scrollIntoView({ block: "center" }); return true; }
+  if (ds.hgo) {
+    HSCENE = ds.hgo; HSEL = null;
+    if (HRM[ds.hgo]) { h.lroom = ds.hgo; save(); }
+    tone(HSCENE === "tree" ? [784, 659, 523] : [523, 659, 784], "sine", 0.07, 0.15, 0.06);
+    renderHouse(); window.scrollTo(0, 0); return true;
+  }
+  if (HSCENE === "tree") return false;
   if (ds.hz) {
     const it = hPart(h, HSEL);
     if (!it) return true;
@@ -256,17 +352,18 @@ function houseClick(ds) {
     if (ds.hz === "away") { hList(h).splice(HSEL, 1); HSEL = null; save(); tone([523, 392], "sine", 0.08, 0.15, 0.08); renderHouse(); return true; }
     save(); tone([880], "sine", 0, 0.08, 0.05);
     const el = document.querySelector(`.hz-it[data-hk="${HSEL}"]`);
-    if (el) { el.style.fontSize = hzSize(it); el.firstElementChild.style.transform = hzTf(it); }
+    if (el) { el.style.fontSize = hzSize(it); }
     return true;
   }
   if (ds.hput) {
     const r = RW[ds.hput];
     if (r.t === "furn") {
+      if (!roomsOf(r).includes(HSCENE)) { toast(`${r.n} passt hier nicht hin. Es gehört: ${roomList(r)}.`); return true; }
       const w = hWhere(h, r.id);
       if (w === HSCENE) { hSelect(hList(h).findIndex(it => it.id === r.id)); $("#hzRoom").scrollIntoView({ behavior: "smooth", block: "center" }); return true; }
-      if (w) { const L = w === "out" ? h.gitems : h.items; L.splice(L.findIndex(it => it.id === r.id), 1); } // aus dem anderen Ort holen
+      if (w) { const L = h.rooms[w].items; L.splice(L.findIndex(it => it.id === r.id), 1); } // aus dem anderen Zimmer holen
       housePlace(h, r);
-    } else { h[r.t] = r.id; save(); tone([660, 880], "sine", 0.06, 0.15, 0.06); renderHouse(); }
+    } else { hRoom(h)[r.t] = r.id; save(); tone([660, 880], "sine", 0.06, 0.15, 0.06); renderHouse(); }
     return true;
   }
   if (ds.hbuy) {
@@ -278,7 +375,7 @@ function houseClick(ds) {
       d.coins -= r.cost; d.owned.push(r.id);
       confetti(16); tone([523, 659, 784, 1047]);
       toast(`🎉 ${r.n} gehört jetzt Lumi!`);
-      if (r.t === "furn") housePlace(h, r); else { h[r.t] = r.id; save(); renderHouse(); }
+      if (r.t === "furn") housePlace(h, r); else { hRoom(h)[r.t] = r.id; save(); renderHouse(); }
     });
     return true;
   }

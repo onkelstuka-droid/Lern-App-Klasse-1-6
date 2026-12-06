@@ -76,7 +76,7 @@ function applySeason() {
   if (s) { bd.dataset.season = s.id; if (s.xmas) bd.dataset.xmas = "1"; else delete bd.dataset.xmas; }
   else { delete bd.dataset.season; delete bd.dataset.xmas; }
   // Beim Malen und drinnen in Lumis Haus fällt nichts
-  const off = typeof VIEW !== "undefined" && (VIEW.v === "paint" || (VIEW.v === "house" && typeof HSCENE !== "undefined" && HSCENE === "in"));
+  const off = typeof VIEW !== "undefined" && (VIEW.v === "paint" || (VIEW.v === "house" && typeof hIndoor === "function" && hIndoor()));
   if (off) bd.dataset.fxoff = "1"; else delete bd.dataset.fxoff;
   seasonLayers(s);
 }
