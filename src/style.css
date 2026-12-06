@@ -800,3 +800,8 @@ body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue
 .mm-front.calc { font-size: 17px; font-weight: 700; }
 .mm-front.num { font-size: 26px; font-weight: 700; color: #1e6fe0; }
 #mmMsg { min-height: 30px; margin: 10px 0; font-size: 19px; }
+
+/* 1.27 */
+.hr-easy { color: #168650; font-weight: 700; }
+.pf-row .pf-del { background: #ffe3e3; }
+.pf-row:first-child { gap: 4px; }

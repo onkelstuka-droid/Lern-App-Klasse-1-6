@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.26";
+const APP_VER = "1.27";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -309,6 +309,15 @@ function confetti(n = 26) {
 /* ======================= NAVIGATION (Zurück-Taste des Handys) ======================= */
 let VIEW = { v: "home" };
 const STACK = [];
+/* Handy-Knöpfe (Navigationsleiste) ausblenden – in Spielen und beim Malen im ganzen Bildschirm (1.27).
+   App: Brücke immersive(); Browser/installierte Web-App: Vollbild. */
+function immersive(on) {
+  try {
+    if (NATIVE && NATIVE.immersive) return NATIVE.immersive(!!on);
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+}
 function pushLayer(close) { STACK.push(close); history.pushState({ n: STACK.length }, ""); }
 function back() { if (STACK.length) history.back(); else { VIEW = { v: "home" }; render(); } }
 addEventListener("popstate", () => { const c = STACK.pop(); if (c) c(); });

@@ -43,8 +43,8 @@ function renderPaint() {
   if (PAINT_FULL) {
     app().innerHTML = `<div class="pf">
       <div class="pf-bar">
-        <div class="pf-row"><button class="tool wide" data-act="paint-small">✖ Klein</button>${modes.replace(/ Pinsel| Füllen| Schwamm/g, "")}${sizes}<button class="tool" data-act="paint-undo" aria-label="Rückgängig">↩️</button><button class="tool" data-act="paint-save" aria-label="Speichern">💾</button></div>
-        <div class="pf-row">${colors}${stamps}</div>
+        <div class="pf-row"><button class="tool" data-act="paint-small" aria-label="Klein">✖</button>${modes.replace(/ Pinsel| Füllen/g, "").replace(" Schwamm", " Radierer")}<button class="tool pf-del" data-act="paint-clear" aria-label="Alles löschen">🗑️</button><button class="tool" data-act="paint-undo" aria-label="Rückgängig">↩️</button><button class="tool" data-act="paint-save" aria-label="Speichern">💾</button></div>
+        <div class="pf-row">${sizes}${colors}${stamps}</div>
         <div class="muted pf-hint" id="paintHint"></div>
       </div>
       <canvas class="paint full" id="paintCv"></canvas>
@@ -83,7 +83,7 @@ function paintSync() {
   document.querySelectorAll("[data-width]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "erase") && Number(b.dataset.width) === PNT.w));
   document.querySelectorAll("[data-stamp]").forEach(b => b.setAttribute("aria-pressed", m === "stamp" && b.dataset.stamp === PNT.stamp));
   const h = $("#paintHint");
-  if (h) h.innerHTML = m === "erase" ? "🧽 Schwamm: Wische über das, was weg soll." : m === "fill" ? "🪣 Füllen: Farbe wählen und in eine Fläche tippen." : m === "stamp" ? `<div class="row" style="flex-wrap:wrap"><span class="sp">Tippe ins Bild, um ${PNT.stamp} zu stempeln. Stempel antippen = verschieben, mit zwei Fingern größer ziehen.</span><button class="tool" data-act="stamp-smaller" aria-label="kleiner">➖</button><button class="tool" data-act="stamp-bigger" aria-label="größer">➕</button></div>` : "🖌️ Pinsel: Farbe und Größe wählen und losmalen.";
+  if (h) h.innerHTML = m === "erase" ? "🧽 Radierer: Wische über das, was weg soll. ↩️ = letzten Schritt weg, 🗑️ = alles weg." : m === "fill" ? "🪣 Füllen: Farbe wählen und in eine Fläche tippen." : m === "stamp" ? `<div class="row" style="flex-wrap:wrap"><span class="sp">Tippe ins Bild, um ${PNT.stamp} zu stempeln. Stempel antippen = verschieben, mit zwei Fingern größer ziehen.</span><button class="tool" data-act="stamp-smaller" aria-label="kleiner">➖</button><button class="tool" data-act="stamp-bigger" aria-label="größer">➕</button><button class="tool wide" data-act="stamp-del">🗑️ Stempel weg</button></div>` : "🖌️ Pinsel: Farbe und Größe wählen und losmalen.";
   if (PAINT && PAINT.draw) PAINT.draw();
 }
 
@@ -237,6 +237,7 @@ function initPaint() {
   };
   V.draw = draw; V.resize = size;
   V.undo = () => { const s = doc.shapes.pop(); if (s && !s.stamp) rebuild(); V.sel = null; draw(); };
+  V.delSel = () => { const s = doc.shapes[V.sel]; if (!s || !s.stamp) return toast("Tippe zuerst auf einen Stempel im Bild – dann 🗑️."); doc.shapes.splice(V.sel, 1); V.sel = null; tone([400, 300], "sine", 0.08, 0.1, 0.05); draw(); };
   V.scaleSel = f => { const s = doc.shapes[V.sel]; if (!s || !s.stamp) return toast("Tippe zuerst auf einen Stempel im Bild."); s.s = Math.max(0.3, Math.min(5, (s.s || 1) * f)); draw(); };
 
   const ptrs = new Map();
@@ -320,8 +321,7 @@ let TPL_CAT = "tiere";
 function paintFull(on) {
   PAINT_FULL = on;
   try {
-    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    immersive(on);
   } catch (e) {}
   document.body.classList.toggle("noscroll", on);
   renderPaint();
@@ -434,6 +434,7 @@ function paintClick(ds, el, act) {
     case "paint-small": back(); return true;
     case "stamp-bigger": if (PAINT) PAINT.scaleSel(1.25); return true;
     case "stamp-smaller": if (PAINT) PAINT.scaleSel(0.8); return true;
+    case "stamp-del": if (PAINT) PAINT.delSel(); return true;
   }
   return false;
 }

@@ -811,6 +811,11 @@ body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue
 .mm-front.calc { font-size: 17px; font-weight: 700; }
 .mm-front.num { font-size: 26px; font-weight: 700; color: #1e6fe0; }
 #mmMsg { min-height: 30px; margin: 10px 0; font-size: 19px; }
+
+/* 1.27 */
+.hr-easy { color: #168650; font-weight: 700; }
+.pf-row .pf-del { background: #ffe3e3; }
+.pf-row:first-child { gap: 4px; }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -1673,7 +1678,7 @@ U("z_rom", "zahl", 5, "🏛️", "Römische Zahlen", T10(() => { const n = R(1, 
 U("z_teil", "zahl", 5, "🔍", "Teiler und Vielfache", T10(() => { const k = R(0, 2); if (k === 0) { const d = R(2, 9), n = Math.random() < 0.5 ? d * R(3, 12) : R(20, 99); return C(`Ist ${n} durch ${d} teilbar?`, n % d ? "nein" : "ja", [n % d ? "ja" : "nein"], { ot: "word", max: 2, hint: n % d ? `${n} : ${d} geht nicht auf.` : `${n} : ${d} = ${n / d}` }); } if (k === 1) { const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48]), divs = [...Array(n)].map((_, i) => i + 1).filter(i => n % i === 0 && i > 1 && i < n), nd = [...Array(n)].map((_, i) => i + 1).filter(i => n % i && i > 1); return C(`Welche Zahl ist ein Teiler von ${n}?`, pick(divs), sample(nd, 3), { ot: "big" }); } const m = R(3, 9), v = m * R(3, 12); return C(`Welche Zahl ist ein Vielfaches von ${m}?`, v, nearNums(v, () => v + R(-6, 6)).filter(x => x % m), { ot: "big", hint: `Vielfache von ${m}: ${m}, ${m * 2}, ${m * 3}, …` }); }));
 U("z_dez", "zahl", 6, "🔸", "Dezimalzahlen", T10(() => { const k = R(0, 2); if (k === 0) return cmpTask(1, 99, R(1, 2)); if (k === 1) { const n = R(101, 999) / 100; return N(`Runde ${fmtN(n)} auf Zehntel.`, Math.round(n * 10) / 10, { dec: true, hint: "Schau auf die Hundertstel-Ziffer." }); } const ns = [R(1, 9) / 10, R(10, 99) / 100, R(1, 9) / 10 + R(1, 9) / 100, R(101, 199) / 1000 * 10].map(x => Math.round(x * 1000) / 1000); const mx = Math.max(...ns); return C("Welche Zahl ist am größten?", fmtN(mx), ns.filter(x => x !== mx).map(fmtN), { ot: "big", hint: "Vergleiche Stelle für Stelle: erst Einer, dann Zehntel, dann Hundertstel." }); }));
 U("z_prim", "zahl", 6, "💎", "Primzahlen", T10(() => { if (Math.random() < 0.5) { const n = R(2, 60); return C(`Ist ${n} eine Primzahl?`, isPrime(n) ? "ja" : "nein", [isPrime(n) ? "nein" : "ja"], { ot: "word", max: 2, hint: "Primzahlen kann man nur durch 1 und sich selbst teilen: 2, 3, 5, 7, 11, 13 …" }); } const p = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]); return C("Welche Zahl ist eine Primzahl?", p, sample([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 21, 22, 25, 27, 33, 35, 39, 49, 51], 3), { ot: "big" }); }));
-U("z_ggt", "zahl", 6, "🤝", "ggT und kgV", T10(() => { const g = R(2, 6), a = g * R(2, 7), b = g * R(2, 7); if (a === b) return null; return Math.random() < 0.5 ? N(`ggT von ${a} und ${b} = ?`, gcd(a, b), { hint: "Größter gemeinsamer Teiler: die größte Zahl, durch die beide teilbar sind." }) : N(`kgV von ${a / g} und ${b / g} = ?`, lcm(a / g, b / g), { hint: "Kleinstes gemeinsames Vielfaches: die kleinste Zahl in beiden Einmaleins-Reihen." }); }));
+U("z_ggt", "zahl", 6, "🤝", "ggT und kgV", T10(() => { const g = R(2, 6), a = g * R(2, 7), b = g * R(2, 7); if (a === b) return null; return Math.random() < 0.5 ? N(`Was ist die größte Zahl, durch die man ${a} und ${b} teilen kann? (ggT)`, gcd(a, b), { say: `Was ist die größte Zahl, durch die man ${a} und ${b} teilen kann?`, hint: "ggT = größter gemeinsamer Teiler: die größte Zahl, durch die beide teilbar sind." }) : N(`Was ist die kleinste Zahl, die durch ${a / g} und durch ${b / g} teilbar ist? (kgV)`, lcm(a / g, b / g), { say: `Was ist die kleinste Zahl, die man durch ${a / g} und durch ${b / g} teilen kann?`, hint: "kgV = kleinstes gemeinsames Vielfaches: die kleinste Zahl in beiden Einmaleins-Reihen." }); }));
 
 /* --- Rechnen --- */
 U("r_p10", "rech", 1, "🍎", "Plus bis 10", T10(i => { const a = R(0, 8), b = R(1, 10 - a); return calc(a, "+", b, i < 5 ? { vis: V.pics(a, "+", b, pick(EMO)) } : {}); }));
@@ -1759,7 +1764,7 @@ function sachTask(cls, max) {
   }
   if (cls === 3) {
     const kind = k % 5;
-    if (kind === 0) { const a = R(120, 500), b = R(100, 1000 - a); return textTask(`Ein Fahrrad kostet ${a} €, ein Helm ${b - b % 5} €. Wie viel kostet beides zusammen?`, a + b - b % 5, `${a} + ${b - b % 5} = ${a + b - b % 5}`, { vis: V.emo("🚲") }); }
+    if (kind === 0) { const a = R(180, 650), b = R(25, 95); return textTask(`Ein Fahrrad kostet ${a} €, ein Helm ${b - b % 5} €. Wie viel kostet beides zusammen?`, a + b - b % 5, `${a} + ${b - b % 5} = ${a + b - b % 5}`, { vis: V.emo("🚲") }); }
     if (kind === 1) { const kinder = R(20, 30), plaetze = pick([4, 5, 6]); const autos = Math.ceil(kinder / plaetze); return textTask(`${kinder} Kinder fahren zum Ausflug. In jedes Auto passen ${plaetze} Kinder. Wie viele Autos braucht man mindestens?`, autos, `${kinder} : ${plaetze} = ${Math.floor(kinder / plaetze)} Rest ${kinder % plaetze}${kinder % plaetze ? " → für den Rest braucht man noch ein Auto" : ""}. Also ${autos} Autos.`, { vis: V.emo("🚗") }); }
     if (kind === 2) { const h = R(2, 9), p = R(2, 6), z = pick([20, 50]); if (h * p >= z) return null; return textTask(`${n} kauft ${h} Hefte zu je ${p} €. ${Er} bezahlt mit einem ${z}-€-Schein. Wie viel Geld bekommt ${er} zurück?`, z - h * p, `${h} · ${p} = ${h * p} €, ${z} − ${h * p} = ${z - h * p} €`, { vis: V.emo("💶") }); }
     if (kind === 3) { const r = R(3, 9), j = R(4, 9); return textTask(`Im Garten stehen ${r} Reihen mit je ${j} Blumen. Wie viele Blumen sind es?`, r * j, `${r} · ${j} = ${r * j}`, { vis: V.emo("🌷") }); }
@@ -2515,6 +2520,8 @@ for (let k = 2; k <= 6; k++) U("le_text" + k, "lesen", k, ["", "", "🐕", "🏞
 
 /* ======================= WELT UND NATUR ======================= */
 const SPICS = pairsOf(SEASON_PICS), BODYL = pairsOf(BODY), BAB = BABIES.split(",").map(x => x.split("|")), TGR = TIERE_GR.split(",").map(x => x.split("|"));
+const VON_L = { Saarland: "dem Saarland", Niederlande: "den Niederlanden", Schweiz: "der Schweiz", Ukraine: "der Ukraine", Slowakei: "der Slowakei", USA: "den USA", Philippinen: "den Philippinen", "Türkei": "der Türkei" };
+const vonL = l => VON_L[l] || l; // „die Hauptstadt von den Philippinen“ statt „von Philippinen“
 const BL = pairsOf(LAENDER_DE), KT = KONT_TIERE.split(",").map(x => x.split("|"));
 const LEU = LAENDER_EU.split(",").map(x => x.split("|")), LWE = LAENDER_WELT.split(",").map(x => x.split("|"));
 const ringAt = (L, i) => L[(i + L.length) % L.length];
@@ -2537,14 +2544,14 @@ U("sa_himmel", "welt", 3, "🧭", "Himmelsrichtungen", T10(() => { if (Math.rand
 U("sa_tiere", "welt", 3, "🦎", "Tiergruppen und Pflanzen", T10(() => { if (Math.random() < 0.6) { const [e, t, g] = pick(TGR); return C(`Zu welcher Tiergruppe gehört: ${t}?`, g, sample(TIERGRUPPEN.filter(x => x !== g), 3), { vis: V.emo(e, t), ot: "word", key: "TG:" + t, hint: t === "Delfin" || t === "Wal" || t === "Fledermaus" ? `${t}e säugen ihre Jungen mit Milch – also Säugetiere!` : undefined }); } return qTasks(NATUR3, 1)[0]; }));
 U("sa_wasser", "welt", 3, "💧", "Wasser und Wetter", () => qTasks(WASSER));
 U("sa_gesund", "welt", 3, "🥦", "Gesund leben und Müll trennen", () => qTasks(GESUND));
-U("sa_bl", "welt", 4, "🏛️", "Bundesländer und Hauptstädte", T10(() => { const i = R(0, BL.length - 1), [l, h] = BL[i], o = sample(BL.filter((_, k) => k !== i), 3); return Math.random() < 0.6 || l === h ? C(`Was ist die Hauptstadt von ${l}?`, h, o.map(x => x[1]), { ot: "word", key: "BL:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[0]), { ot: "word", key: "BL:" + l }); }));
+U("sa_bl", "welt", 4, "🏛️", "Bundesländer und Hauptstädte", T10(() => { const i = R(0, BL.length - 1), [l, h] = BL[i], o = sample(BL.filter((_, k) => k !== i), 3); return Math.random() < 0.6 || l === h ? C(`Was ist die Hauptstadt von ${vonL(l)}?`, h, o.map(x => x[1]), { ot: "word", key: "BL:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[0]), { ot: "word", key: "BL:" + l }); }));
 U("sa_de", "welt", 4, "🇩🇪", "Deutschland: Flüsse, Berge, Nachbarn", () => qTasks(DEUTSCHLAND));
 U("sa_strom", "welt", 4, "🧲", "Strom und Magnete", () => qTasks(STROM));
 U("sa_koerper4", "welt", 4, "🫀", "Unser Körper", () => qTasks(KOERPER4));
 U("sa_kont", "welt", 5, "🌎", "Kontinente und Ozeane", T10(() => { const r = R(0, 2); if (r === 0) return qTasks(KONT_Q, 1)[0]; if (r === 1) { const [e, t, k] = pick(KT); return C(`Auf welchem Kontinent lebt das Tier in freier Natur? (${t})`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(e, t), ot: "word", key: "KT:" + t }); } const [f, l, , k] = pick(LWE.filter(x => x[3] !== "-")); return C(`Auf welchem Kontinent liegt ${l}?`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(f), ot: "word", key: "KL:" + l }); }));
-U("sa_europa", "welt", 5, "🇪🇺", "Europa: Länder und Hauptstädte", T10(() => { const i = R(0, LEU.length - 1), [f, l, h] = LEU[i], o = sample(LEU.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${l}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "EU:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[1]), { ot: "word", key: "EU:" + l }); }));
+U("sa_europa", "welt", 5, "🇪🇺", "Europa: Länder und Hauptstädte", T10(() => { const i = R(0, LEU.length - 1), [f, l, h] = LEU[i], o = sample(LEU.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${vonL(l)}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "EU:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[1]), { ot: "word", key: "EU:" + l }); }));
 U("sa_flagge", "welt", 5, "🏳️", "Flaggen erkennen", T10(() => { const L = Math.random() < 0.7 ? LEU : LWE, i = R(0, L.length - 1), [f, l] = L[i]; return C("Zu welchem Land gehört diese Flagge?", l, sample(L.filter((_, k) => k !== i), 3).map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "FL:" + l }); }));
-U("sa_welt", "welt", 6, "🗺️", "Länder der Welt", T10(() => { const i = R(0, LWE.length - 1), [f, l, h] = LWE[i], o = sample(LWE.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${l}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "WL:" + l }) : C("Zu welchem Land gehört diese Flagge?", l, o.map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "WF:" + l }); }));
+U("sa_welt", "welt", 6, "🗺️", "Länder der Welt", T10(() => { const i = R(0, LWE.length - 1), [f, l, h] = LWE[i], o = sample(LWE.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${vonL(l)}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "WL:" + l }) : C("Zu welchem Land gehört diese Flagge?", l, o.map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "WF:" + l }); }));
 U("sa_erde", "welt", 6, "🪐", "Erde, Klima und Planeten", () => qTasks(ERDE));
 const SCALES = [[25000, 250, "m"], [50000, 500, "m"], [100000, 1, "km"], [1000000, 10, "km"]];
 U("sa_karte", "welt", 6, "🗺️", "Karten lesen und Maßstab", T10(() => { if (Math.random() < 0.5) return qTasks(KARTE, 1)[0]; const [s, v, u] = pick(SCALES), cm = R(2, 9); return N(`Maßstab 1 : ${fmtN(s)}. Auf der Karte sind es ${cm} cm. Wie viele ${u === "m" ? "Meter" : "Kilometer"} sind das in echt?`, cm * v, { hint: `1 cm auf der Karte = ${fmtN(v)} ${u} in echt.`, say: `Maßstab 1 zu ${s}. Auf der Karte sind es ${cm} Zentimeter. Wie viele ${u === "m" ? "Meter" : "Kilometer"} sind das in echt?` }); }));
@@ -2908,8 +2915,8 @@ function renderPaint() {
   if (PAINT_FULL) {
     app().innerHTML = `<div class="pf">
       <div class="pf-bar">
-        <div class="pf-row"><button class="tool wide" data-act="paint-small">✖ Klein</button>${modes.replace(/ Pinsel| Füllen| Schwamm/g, "")}${sizes}<button class="tool" data-act="paint-undo" aria-label="Rückgängig">↩️</button><button class="tool" data-act="paint-save" aria-label="Speichern">💾</button></div>
-        <div class="pf-row">${colors}${stamps}</div>
+        <div class="pf-row"><button class="tool" data-act="paint-small" aria-label="Klein">✖</button>${modes.replace(/ Pinsel| Füllen/g, "").replace(" Schwamm", " Radierer")}<button class="tool pf-del" data-act="paint-clear" aria-label="Alles löschen">🗑️</button><button class="tool" data-act="paint-undo" aria-label="Rückgängig">↩️</button><button class="tool" data-act="paint-save" aria-label="Speichern">💾</button></div>
+        <div class="pf-row">${sizes}${colors}${stamps}</div>
         <div class="muted pf-hint" id="paintHint"></div>
       </div>
       <canvas class="paint full" id="paintCv"></canvas>
@@ -2948,7 +2955,7 @@ function paintSync() {
   document.querySelectorAll("[data-width]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "erase") && Number(b.dataset.width) === PNT.w));
   document.querySelectorAll("[data-stamp]").forEach(b => b.setAttribute("aria-pressed", m === "stamp" && b.dataset.stamp === PNT.stamp));
   const h = $("#paintHint");
-  if (h) h.innerHTML = m === "erase" ? "🧽 Schwamm: Wische über das, was weg soll." : m === "fill" ? "🪣 Füllen: Farbe wählen und in eine Fläche tippen." : m === "stamp" ? `<div class="row" style="flex-wrap:wrap"><span class="sp">Tippe ins Bild, um ${PNT.stamp} zu stempeln. Stempel antippen = verschieben, mit zwei Fingern größer ziehen.</span><button class="tool" data-act="stamp-smaller" aria-label="kleiner">➖</button><button class="tool" data-act="stamp-bigger" aria-label="größer">➕</button></div>` : "🖌️ Pinsel: Farbe und Größe wählen und losmalen.";
+  if (h) h.innerHTML = m === "erase" ? "🧽 Radierer: Wische über das, was weg soll. ↩️ = letzten Schritt weg, 🗑️ = alles weg." : m === "fill" ? "🪣 Füllen: Farbe wählen und in eine Fläche tippen." : m === "stamp" ? `<div class="row" style="flex-wrap:wrap"><span class="sp">Tippe ins Bild, um ${PNT.stamp} zu stempeln. Stempel antippen = verschieben, mit zwei Fingern größer ziehen.</span><button class="tool" data-act="stamp-smaller" aria-label="kleiner">➖</button><button class="tool" data-act="stamp-bigger" aria-label="größer">➕</button><button class="tool wide" data-act="stamp-del">🗑️ Stempel weg</button></div>` : "🖌️ Pinsel: Farbe und Größe wählen und losmalen.";
   if (PAINT && PAINT.draw) PAINT.draw();
 }
 
@@ -3102,6 +3109,7 @@ function initPaint() {
   };
   V.draw = draw; V.resize = size;
   V.undo = () => { const s = doc.shapes.pop(); if (s && !s.stamp) rebuild(); V.sel = null; draw(); };
+  V.delSel = () => { const s = doc.shapes[V.sel]; if (!s || !s.stamp) return toast("Tippe zuerst auf einen Stempel im Bild – dann 🗑️."); doc.shapes.splice(V.sel, 1); V.sel = null; tone([400, 300], "sine", 0.08, 0.1, 0.05); draw(); };
   V.scaleSel = f => { const s = doc.shapes[V.sel]; if (!s || !s.stamp) return toast("Tippe zuerst auf einen Stempel im Bild."); s.s = Math.max(0.3, Math.min(5, (s.s || 1) * f)); draw(); };
 
   const ptrs = new Map();
@@ -3185,8 +3193,7 @@ let TPL_CAT = "tiere";
 function paintFull(on) {
   PAINT_FULL = on;
   try {
-    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    immersive(on);
   } catch (e) {}
   document.body.classList.toggle("noscroll", on);
   renderPaint();
@@ -3299,6 +3306,7 @@ function paintClick(ds, el, act) {
     case "paint-small": back(); return true;
     case "stamp-bigger": if (PAINT) PAINT.scaleSel(1.25); return true;
     case "stamp-smaller": if (PAINT) PAINT.scaleSel(0.8); return true;
+    case "stamp-del": if (PAINT) PAINT.delSel(); return true;
   }
   return false;
 }
@@ -3859,13 +3867,30 @@ function startGame(id, again) {
   let el = $("#game");
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
-  if (!again) pushLayer(() => closeGame());
+  if (!again) pushLayer(gameBack);
+  immersive(true);
   GAME = { id, el, stop: null, on: null };
   const def = GAME_DEFS[id];
   el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RW[id].e} ${def.n}</b><span class="pill" id="gInfo"></span><span class="pill">🪙 ${d.coins}</span></div><div class="g-body" id="gBody"></div>`;
   def.f()($("#gBody"));
 }
+/* Zurück-Taste des Handys während eines Spiels (1.27): nicht einfach rausgehen, sondern fragen.
+   Wunsch: „aus Versehen zurück ins Menü und konnten nicht weiterspielen“. ✖ oben beendet ohne Frage. */
+function gameRunning() {
+  if (!GAME || GAME.quit) return false;
+  if (GAME.id === "horse" || GAME.id === "car") return !!HR && !HR.ended;
+  if (GAME.id === "board") return !!BD && !BD.over;
+  if (GAME.id === "mmemo") return !!MM && MM.cards.some(c => c.got < 0);
+  return !GAME.over;
+}
+function gameBack() {
+  if (!gameRunning()) return closeGame();
+  pushLayer(gameBack); // Spiel bleibt offen
+  if (document.querySelector(".modal")) return;
+  ask("Wollt ihr das Spiel wirklich beenden?<br><small>Dann ist der Spielstand weg.</small>", "Ja, beenden", "▶️ Weiterspielen", "🏁").then(ok => { if (ok && GAME) { GAME.quit = true; back(); } });
+}
 function closeGame() {
+  immersive(false);
   if (GAME && GAME.stop) GAME.stop();
   const el = $("#game"); if (el) el.remove();
   GAME = null; document.body.classList.remove("noscroll");
@@ -4514,7 +4539,7 @@ function startRace(mode) {
   let el = $("#game");
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
-  pushLayer(() => closeGame());
+  pushLayer(gameBack); immersive(true);
   GAME = { id: mode, el, stop: null, on: null };
   el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RACE_MODES[mode].t}</b><span class="pill" id="gInfo"></span></div><div class="g-body hr-body hr-${mode}" id="gBody"></div>`;
   GAME.on = hrOn;
@@ -4573,8 +4598,20 @@ function hrReadNames() {
   save();
 }
 /* ---------- Aufgaben (wie Rechen-Rennen / Wahr oder falsch) ---------- */
-function hrTask(cls, topic) {
-  const units = UNITS.filter(u => u.cls === cls && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
+/* Schwierigkeit passt sich an (1.27, Wunsch: Aufgaben besser anpassen): 2-mal hintereinander falsch → leichtere Aufgaben
+   (aus der Klasse davor, in Klasse 1 nur die ersten Lektionen), 3-mal hintereinander richtig → wieder normal.
+   Schriftliches Rechnen (große Zahlen) kommt in Spielen mit Zeit nicht vor. */
+const HR_NO_GAME = ["r_schr", "r_mult", "r_div4", "r_divr"];
+const HR_EASY1 = ["z_10", "z_nach", "z_vgl", "r_p10", "r_m10", "r_zer", "b_g0", "b_gk", "d_reim", "en_farb", "en_tier", "sa_jz", "sa_tage", "fo_form", "fo_ecken"];
+function hrAdapt(p, ok) {
+  if (ok) { p.miss = 0; if (p.easy && (p.hit = (p.hit || 0) + 1) >= 3) { p.easy = false; p.hit = 0; return `<br>💪 Super, ${esc(p.name)}! Ab jetzt wieder normale Aufgaben.`; } }
+  else { p.hit = 0; if (!p.easy && (p.miss = (p.miss || 0) + 1) >= 2) { p.easy = true; p.miss = 0; return `<br>🐢 Ab jetzt kommen für ${esc(p.name)} etwas leichtere Aufgaben.`; } }
+  return "";
+}
+const hrLvl = p => (p.easy ? ` · <span class="hr-easy">🐢 leichter</span>` : "");
+function hrTask(cls, topic, easy) {
+  const c = easy && cls > 1 ? cls - 1 : cls;
+  const units = UNITS.filter(u => u.cls === c && !HR_NO_GAME.includes(u.id) && (!easy || cls > 1 || HR_EASY1.includes(u.id)) && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
   for (let k = 0; k < 60 && units.length; k++) {
     let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
     const t = pick(ts);
@@ -4653,14 +4690,14 @@ function hrReady() {
   const p = HR.pl[HR.turn];
   gInfo(`Runde ${HR.round}`);
   const note = HR_MODE === "car" ? (p.atChi ? `<div class="cr-note">🚧 Du stehst vor der Schikane! Richtig antworten, dann kommst du durch die Kurve.</div>` : p.streak === 2 ? `<div class="cr-note">⚡ Noch eine richtig – dann gibt es Turbo!</div>` : "") : "";
-  $("#hrPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.an, p.num)}</div><div><div class="muted">${HR.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · ${HR.s.limit} Sekunden</div></div></div>${note}
+  $("#hrPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.an, p.num)}</div><div><div class="muted">${HR.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · ${HR.s.limit} Sekunden${hrLvl(p)}</div></div></div>${note}
     <button class="btn orange wide" data-gk="go">▶️ Los!</button>`;
   if (HR.pl.length > 1) say(`${p.name} ist dran!${p.atChi ? " Achtung, Schikane!" : ""}`);
   else if (p.atChi) say("Achtung, Schikane!");
 }
 function hrAsk() {
   const p = HR.pl[HR.turn];
-  const q = (HR.q = hrTask(p.cls, HR.s.topic));
+  const q = (HR.q = hrTask(p.cls, HR.s.topic, p.easy));
   q.t0 = Date.now(); q.done = false;
   const t = q.t;
   $("#hrPanel").innerHTML = `<div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.an, p.num)}</span> <b>${esc(p.name)}</b>${p.atChi ? " 🚧" : ""}<span class="sp"></span><b id="hrSec">${HR.s.limit}</b> s</div>
@@ -4731,6 +4768,7 @@ function hrAnswer(i) {
       tone([220], "triangle", 0, 0.2, 0.08);
     }
   }
+  msg += hrAdapt(p, ok);
   hrMove(fx);
   $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${ok ? "ok" : "no"}">${msg}</div>${btn}`);
   const nx = $("#hrPanel .btn.wide"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -4782,6 +4820,7 @@ function hrNext() {
   hrMove(); hrReady();
 }
 function hrEnd() {
+  HR.ended = true;
   const order = HR.pl.slice().sort((a, b) => b.pos - a.pos || b.ok - a.ok);
   let place = 0;
   const rows = order.map((p, k) => { if (k === 0 || p.pos !== order[k - 1].pos || p.ok !== order[k - 1].ok) place = k; return { p, place }; });
@@ -4822,7 +4861,7 @@ function hrOn(k) {
   if (cmd === "pit") return hrPit();
   if (cmd === "tyre") return hrTyre(Number(v));
   if (cmd === "next") return hrNext();
-  if (cmd === "again") { HR.pl.forEach(p => Object.assign(p, { pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0 })); HR.turn = 0; HR.round = 1; HR.pit = null; hrDraw(); hrReady(); say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : "Auf die Plätze, fertig, los!"); return; }
+  if (cmd === "again") { HR.pl.forEach(p => Object.assign(p, { pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0, easy: false, miss: 0, hit: 0 })); HR.turn = 0; HR.round = 1; HR.pit = null; HR.ended = false; hrDraw(); hrReady(); say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : "Auf die Plätze, fertig, los!"); return; }
   if (cmd === "setup") return hrSetup();
 }
 
@@ -4848,7 +4887,7 @@ function mpOpen(id, title, on) {
   let el = $("#game");
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
-  pushLayer(() => closeGame());
+  pushLayer(gameBack); immersive(true);
   GAME = { id, el, stop: null, on };
   el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${title}</b><span class="pill" id="gInfo"></span></div><div class="g-body hr-body" id="gBody"></div>`;
 }
@@ -4980,12 +5019,12 @@ function bdScores() {
 function bdReady() {
   const p = BD.pl[BD.turn];
   gInfo(`Runde ${BD.round}`); bdScores(); bdPlace(); bdFollow(BD.turn);
-  $("#bdPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.fig, p.num)}</div><div><div class="muted">${BD.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · Feld ${p.pos}</div></div></div>
+  $("#bdPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.fig, p.num)}</div><div><div class="muted">${BD.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · Feld ${p.pos}${hrLvl(p)}</div></div></div>
     <button class="btn orange wide" data-gk="go">▶️ Aufgabe zeigen</button>`;
   if (BD.pl.length > 1) say(`${p.name} ist dran!`);
 }
 function bdAsk(rescue) {
-  const p = BD.pl[BD.turn], q = (BD.q = hrTask(p.cls, BD.s.topic)), t = q.t, lim = BD.s.limit;
+  const p = BD.pl[BD.turn], q = (BD.q = hrTask(p.cls, BD.s.topic, p.easy)), t = q.t, lim = BD.s.limit;
   q.t0 = Date.now(); q.done = false; q.rescue = !!rescue;
   $("#bdPanel").innerHTML = `${rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : ""}
     <div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span> <b>${esc(p.name)}</b><span class="sp"></span>${lim ? `<b id="hrSec">${lim}</b> s` : ""}</div>
@@ -5012,15 +5051,16 @@ function bdAnswer(i) {
   q.done = true; clearInterval(BD.tm);
   const p = BD.pl[BD.turn], ok = i >= 0 && String(q.opts[i]) === String(q.ans);
   p.all++; if (ok) p.ok++;
+  const lv = hrAdapt(p, ok);
   document.querySelectorAll("#bdPanel .opt").forEach((b, k) => { b.disabled = true; if (String(q.opts[k]) === String(q.ans)) b.classList.add("good"); else if (k === i) b.classList.add("bad"); });
   const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); const x = $("#bdPanel .btn.wide:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   if (q.rescue) { // Rettungs-Aufgabe auf der Rutsche
-    if (ok) { sfx(true); say("Puh! Festgehalten!"); add(`<div class="hr-msg ok">💪 Puh! Du hast dich festgehalten!</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }
-    else { tone([700, 600, 500, 400, 300, 220], "sine", 0.07, 0.12, 0.06); say("Huiii, runter!"); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} 🛝 Huiii – runter geht's! ${sol}</div>`); setTimeout(() => bdJump(BD.b.links[p.pos], "next"), 700); }
+    if (ok) { sfx(true); say("Puh! Festgehalten!"); add(`<div class="hr-msg ok">💪 Puh! Du hast dich festgehalten!${lv}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }
+    else { tone([700, 600, 500, 400, 300, 220], "sine", 0.07, 0.12, 0.06); say("Huiii, runter!"); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} 🛝 Huiii – runter geht's! ${sol}${lv}</div>`); setTimeout(() => bdJump(BD.b.links[p.pos], "next"), 700); }
     return;
   }
-  if (ok) { sfx(true); say(pick(["Richtig! Würfle!", "Super! Jetzt würfeln!", "Klasse! Würfle!"])); add(`<div class="hr-msg ok">🎉 Richtig! Jetzt darfst du würfeln!</div><button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Würfeln!</button>`); }
-  else { tone([220], "triangle", 0, 0.2, 0.08); say("Schade. Ein Feld, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>🐌 Du gehst 1 Feld.</div><button class="btn green wide" data-gk="snail">🐌 1 Feld gehen</button>`); }
+  if (ok) { sfx(true); say(pick(["Richtig! Würfle!", "Super! Jetzt würfeln!", "Klasse! Würfle!"])); add(`<div class="hr-msg ok">🎉 Richtig! Jetzt darfst du würfeln!${lv}</div><button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Würfeln!</button>`); }
+  else { tone([220], "triangle", 0, 0.2, 0.08); say("Schade. Ein Feld, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>🐌 Du gehst 1 Feld.${lv}</div><button class="btn green wide" data-gk="snail">🐌 1 Feld gehen</button>`); }
 }
 const BD_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const bdDie = n => [...Array(9).keys()].map(k => `<i${BD_PIPS[n].includes(k) ? ' class="p"' : ""}></i>`).join("");
@@ -5339,7 +5379,7 @@ function seasonSetHtml() {
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.26";
+const APP_VER = "1.27";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -5647,6 +5687,15 @@ function confetti(n = 26) {
 /* ======================= NAVIGATION (Zurück-Taste des Handys) ======================= */
 let VIEW = { v: "home" };
 const STACK = [];
+/* Handy-Knöpfe (Navigationsleiste) ausblenden – in Spielen und beim Malen im ganzen Bildschirm (1.27).
+   App: Brücke immersive(); Browser/installierte Web-App: Vollbild. */
+function immersive(on) {
+  try {
+    if (NATIVE && NATIVE.immersive) return NATIVE.immersive(!!on);
+    if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+}
 function pushLayer(close) { STACK.push(close); history.pushState({ n: STACK.length }, ""); }
 function back() { if (STACK.length) history.back(); else { VIEW = { v: "home" }; render(); } }
 addEventListener("popstate", () => { const c = STACK.pop(); if (c) c(); });

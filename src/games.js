@@ -29,13 +29,30 @@ function startGame(id, again) {
   let el = $("#game");
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
-  if (!again) pushLayer(() => closeGame());
+  if (!again) pushLayer(gameBack);
+  immersive(true);
   GAME = { id, el, stop: null, on: null };
   const def = GAME_DEFS[id];
   el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RW[id].e} ${def.n}</b><span class="pill" id="gInfo"></span><span class="pill">🪙 ${d.coins}</span></div><div class="g-body" id="gBody"></div>`;
   def.f()($("#gBody"));
 }
+/* Zurück-Taste des Handys während eines Spiels (1.27): nicht einfach rausgehen, sondern fragen.
+   Wunsch: „aus Versehen zurück ins Menü und konnten nicht weiterspielen“. ✖ oben beendet ohne Frage. */
+function gameRunning() {
+  if (!GAME || GAME.quit) return false;
+  if (GAME.id === "horse" || GAME.id === "car") return !!HR && !HR.ended;
+  if (GAME.id === "board") return !!BD && !BD.over;
+  if (GAME.id === "mmemo") return !!MM && MM.cards.some(c => c.got < 0);
+  return !GAME.over;
+}
+function gameBack() {
+  if (!gameRunning()) return closeGame();
+  pushLayer(gameBack); // Spiel bleibt offen
+  if (document.querySelector(".modal")) return;
+  ask("Wollt ihr das Spiel wirklich beenden?<br><small>Dann ist der Spielstand weg.</small>", "Ja, beenden", "▶️ Weiterspielen", "🏁").then(ok => { if (ok && GAME) { GAME.quit = true; back(); } });
+}
 function closeGame() {
+  immersive(false);
   if (GAME && GAME.stop) GAME.stop();
   const el = $("#game"); if (el) el.remove();
   GAME = null; document.body.classList.remove("noscroll");

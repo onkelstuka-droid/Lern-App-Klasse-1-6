@@ -147,7 +147,7 @@ function startRace(mode) {
   let el = $("#game");
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
-  pushLayer(() => closeGame());
+  pushLayer(gameBack); immersive(true);
   GAME = { id: mode, el, stop: null, on: null };
   el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${RACE_MODES[mode].t}</b><span class="pill" id="gInfo"></span></div><div class="g-body hr-body hr-${mode}" id="gBody"></div>`;
   GAME.on = hrOn;
@@ -206,8 +206,20 @@ function hrReadNames() {
   save();
 }
 /* ---------- Aufgaben (wie Rechen-Rennen / Wahr oder falsch) ---------- */
-function hrTask(cls, topic) {
-  const units = UNITS.filter(u => u.cls === cls && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
+/* Schwierigkeit passt sich an (1.27, Wunsch: Aufgaben besser anpassen): 2-mal hintereinander falsch → leichtere Aufgaben
+   (aus der Klasse davor, in Klasse 1 nur die ersten Lektionen), 3-mal hintereinander richtig → wieder normal.
+   Schriftliches Rechnen (große Zahlen) kommt in Spielen mit Zeit nicht vor. */
+const HR_NO_GAME = ["r_schr", "r_mult", "r_div4", "r_divr"];
+const HR_EASY1 = ["z_10", "z_nach", "z_vgl", "r_p10", "r_m10", "r_zer", "b_g0", "b_gk", "d_reim", "en_farb", "en_tier", "sa_jz", "sa_tage", "fo_form", "fo_ecken"];
+function hrAdapt(p, ok) {
+  if (ok) { p.miss = 0; if (p.easy && (p.hit = (p.hit || 0) + 1) >= 3) { p.easy = false; p.hit = 0; return `<br>💪 Super, ${esc(p.name)}! Ab jetzt wieder normale Aufgaben.`; } }
+  else { p.hit = 0; if (!p.easy && (p.miss = (p.miss || 0) + 1) >= 2) { p.easy = true; p.miss = 0; return `<br>🐢 Ab jetzt kommen für ${esc(p.name)} etwas leichtere Aufgaben.`; } }
+  return "";
+}
+const hrLvl = p => (p.easy ? ` · <span class="hr-easy">🐢 leichter</span>` : "");
+function hrTask(cls, topic, easy) {
+  const c = easy && cls > 1 ? cls - 1 : cls;
+  const units = UNITS.filter(u => u.cls === c && !HR_NO_GAME.includes(u.id) && (!easy || cls > 1 || HR_EASY1.includes(u.id)) && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
   for (let k = 0; k < 60 && units.length; k++) {
     let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
     const t = pick(ts);
@@ -286,14 +298,14 @@ function hrReady() {
   const p = HR.pl[HR.turn];
   gInfo(`Runde ${HR.round}`);
   const note = HR_MODE === "car" ? (p.atChi ? `<div class="cr-note">🚧 Du stehst vor der Schikane! Richtig antworten, dann kommst du durch die Kurve.</div>` : p.streak === 2 ? `<div class="cr-note">⚡ Noch eine richtig – dann gibt es Turbo!</div>` : "") : "";
-  $("#hrPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.an, p.num)}</div><div><div class="muted">${HR.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · ${HR.s.limit} Sekunden</div></div></div>${note}
+  $("#hrPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.an, p.num)}</div><div><div class="muted">${HR.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · ${HR.s.limit} Sekunden${hrLvl(p)}</div></div></div>${note}
     <button class="btn orange wide" data-gk="go">▶️ Los!</button>`;
   if (HR.pl.length > 1) say(`${p.name} ist dran!${p.atChi ? " Achtung, Schikane!" : ""}`);
   else if (p.atChi) say("Achtung, Schikane!");
 }
 function hrAsk() {
   const p = HR.pl[HR.turn];
-  const q = (HR.q = hrTask(p.cls, HR.s.topic));
+  const q = (HR.q = hrTask(p.cls, HR.s.topic, p.easy));
   q.t0 = Date.now(); q.done = false;
   const t = q.t;
   $("#hrPanel").innerHTML = `<div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.an, p.num)}</span> <b>${esc(p.name)}</b>${p.atChi ? " 🚧" : ""}<span class="sp"></span><b id="hrSec">${HR.s.limit}</b> s</div>
@@ -364,6 +376,7 @@ function hrAnswer(i) {
       tone([220], "triangle", 0, 0.2, 0.08);
     }
   }
+  msg += hrAdapt(p, ok);
   hrMove(fx);
   $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${ok ? "ok" : "no"}">${msg}</div>${btn}`);
   const nx = $("#hrPanel .btn.wide"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -415,6 +428,7 @@ function hrNext() {
   hrMove(); hrReady();
 }
 function hrEnd() {
+  HR.ended = true;
   const order = HR.pl.slice().sort((a, b) => b.pos - a.pos || b.ok - a.ok);
   let place = 0;
   const rows = order.map((p, k) => { if (k === 0 || p.pos !== order[k - 1].pos || p.ok !== order[k - 1].ok) place = k; return { p, place }; });
@@ -455,6 +469,6 @@ function hrOn(k) {
   if (cmd === "pit") return hrPit();
   if (cmd === "tyre") return hrTyre(Number(v));
   if (cmd === "next") return hrNext();
-  if (cmd === "again") { HR.pl.forEach(p => Object.assign(p, { pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0 })); HR.turn = 0; HR.round = 1; HR.pit = null; hrDraw(); hrReady(); say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : "Auf die Plätze, fertig, los!"); return; }
+  if (cmd === "again") { HR.pl.forEach(p => Object.assign(p, { pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0, easy: false, miss: 0, hit: 0 })); HR.turn = 0; HR.round = 1; HR.pit = null; HR.ended = false; hrDraw(); hrReady(); say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : "Auf die Plätze, fertig, los!"); return; }
   if (cmd === "setup") return hrSetup();
 }

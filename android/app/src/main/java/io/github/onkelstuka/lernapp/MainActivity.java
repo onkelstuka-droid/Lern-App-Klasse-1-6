@@ -16,6 +16,8 @@ import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -109,6 +111,30 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         web.saveState(outState);
+    }
+
+    /** Handy-Knöpfe (Navigationsleiste) aus-/einblenden – in Spielen und beim Malen im ganzen Bildschirm.
+        Wischen vom unteren Rand zeigt sie kurz wieder an. */
+    private boolean immersiveOn = false;
+    private void applyImmersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            if (immersiveOn) {
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.navigationBars());
+            } else c.show(WindowInsets.Type.navigationBars());
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(immersiveOn
+                ? View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                : View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && immersiveOn) applyImmersive();
     }
 
     @Override
@@ -235,6 +261,7 @@ public class MainActivity extends Activity {
     /** Was die Web-App aufrufen kann (window.LernAppNative) */
     class Bridge {
         @JavascriptInterface public boolean isApp() { return true; }
+        @JavascriptInterface public void immersive(boolean on) { runOnUiThread(() -> { immersiveOn = on; applyImmersive(); }); }
         /** Bau-Nummer der App-Hülle (versionCode) – die Web-App vergleicht sie mit dem neuesten Release */
         @JavascriptInterface public int appBuild() {
             try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); } catch (Exception e) { return 0; }

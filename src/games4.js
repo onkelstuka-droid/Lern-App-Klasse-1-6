@@ -20,7 +20,7 @@ function mpOpen(id, title, on) {
   let el = $("#game");
   if (!el) { el = document.createElement("div"); el.id = "game"; el.className = "game"; document.body.appendChild(el); }
   document.body.classList.add("noscroll");
-  pushLayer(() => closeGame());
+  pushLayer(gameBack); immersive(true);
   GAME = { id, el, stop: null, on };
   el.innerHTML = `<div class="g-top"><button class="icon-btn" data-act="game-close" aria-label="Spiel beenden">✖</button><b class="sp">${title}</b><span class="pill" id="gInfo"></span></div><div class="g-body hr-body" id="gBody"></div>`;
 }
@@ -152,12 +152,12 @@ function bdScores() {
 function bdReady() {
   const p = BD.pl[BD.turn];
   gInfo(`Runde ${BD.round}`); bdScores(); bdPlace(); bdFollow(BD.turn);
-  $("#bdPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.fig, p.num)}</div><div><div class="muted">${BD.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · Feld ${p.pos}</div></div></div>
+  $("#bdPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.fig, p.num)}</div><div><div class="muted">${BD.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · Feld ${p.pos}${hrLvl(p)}</div></div></div>
     <button class="btn orange wide" data-gk="go">▶️ Aufgabe zeigen</button>`;
   if (BD.pl.length > 1) say(`${p.name} ist dran!`);
 }
 function bdAsk(rescue) {
-  const p = BD.pl[BD.turn], q = (BD.q = hrTask(p.cls, BD.s.topic)), t = q.t, lim = BD.s.limit;
+  const p = BD.pl[BD.turn], q = (BD.q = hrTask(p.cls, BD.s.topic, p.easy)), t = q.t, lim = BD.s.limit;
   q.t0 = Date.now(); q.done = false; q.rescue = !!rescue;
   $("#bdPanel").innerHTML = `${rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : ""}
     <div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span> <b>${esc(p.name)}</b><span class="sp"></span>${lim ? `<b id="hrSec">${lim}</b> s` : ""}</div>
@@ -184,15 +184,16 @@ function bdAnswer(i) {
   q.done = true; clearInterval(BD.tm);
   const p = BD.pl[BD.turn], ok = i >= 0 && String(q.opts[i]) === String(q.ans);
   p.all++; if (ok) p.ok++;
+  const lv = hrAdapt(p, ok);
   document.querySelectorAll("#bdPanel .opt").forEach((b, k) => { b.disabled = true; if (String(q.opts[k]) === String(q.ans)) b.classList.add("good"); else if (k === i) b.classList.add("bad"); });
   const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); const x = $("#bdPanel .btn.wide:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   if (q.rescue) { // Rettungs-Aufgabe auf der Rutsche
-    if (ok) { sfx(true); say("Puh! Festgehalten!"); add(`<div class="hr-msg ok">💪 Puh! Du hast dich festgehalten!</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }
-    else { tone([700, 600, 500, 400, 300, 220], "sine", 0.07, 0.12, 0.06); say("Huiii, runter!"); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} 🛝 Huiii – runter geht's! ${sol}</div>`); setTimeout(() => bdJump(BD.b.links[p.pos], "next"), 700); }
+    if (ok) { sfx(true); say("Puh! Festgehalten!"); add(`<div class="hr-msg ok">💪 Puh! Du hast dich festgehalten!${lv}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }
+    else { tone([700, 600, 500, 400, 300, 220], "sine", 0.07, 0.12, 0.06); say("Huiii, runter!"); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Schade!"} 🛝 Huiii – runter geht's! ${sol}${lv}</div>`); setTimeout(() => bdJump(BD.b.links[p.pos], "next"), 700); }
     return;
   }
-  if (ok) { sfx(true); say(pick(["Richtig! Würfle!", "Super! Jetzt würfeln!", "Klasse! Würfle!"])); add(`<div class="hr-msg ok">🎉 Richtig! Jetzt darfst du würfeln!</div><button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Würfeln!</button>`); }
-  else { tone([220], "triangle", 0, 0.2, 0.08); say("Schade. Ein Feld, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>🐌 Du gehst 1 Feld.</div><button class="btn green wide" data-gk="snail">🐌 1 Feld gehen</button>`); }
+  if (ok) { sfx(true); say(pick(["Richtig! Würfle!", "Super! Jetzt würfeln!", "Klasse! Würfle!"])); add(`<div class="hr-msg ok">🎉 Richtig! Jetzt darfst du würfeln!${lv}</div><button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Würfeln!</button>`); }
+  else { tone([220], "triangle", 0, 0.2, 0.08); say("Schade. Ein Feld, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>🐌 Du gehst 1 Feld.${lv}</div><button class="btn green wide" data-gk="snail">🐌 1 Feld gehen</button>`); }
 }
 const BD_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const bdDie = n => [...Array(9).keys()].map(k => `<i${BD_PIPS[n].includes(k) ? ' class="p"' : ""}></i>`).join("");
