@@ -97,11 +97,14 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 
 - 1.20 (Nutzer: Drehen bringt nichts): Drehen ↺ ↻ und Umdrehen ↔️ im Haus wieder entfernt; `hzTf` liefert nichts, alte Werte `f`/`r` werden ignoriert. Leiste nur noch ➖ ➕ 📦.
 
-## Pferderennen – mehrere Spieler (1.18, `src/games3.js`)
+## Pferderennen + Autorennen – mehrere Spieler (1.18/1.25, `src/games3.js`)
 - Wunsch: Spiele für mehrere Personen mit Namen (Spieler 1–4), einstellbares Zeitlimit pro Aufgabe; Pferderennen: richtig → Tier läuft vor, je schneller desto weiter, zu langsam/falsch → kein Schritt.
 - Kachel „🐎 Pferderennen“ auf der Startseite und im Shop (`data-act="horse"` → `startHorse()`), kostenlos (keine Taler), nutzt das Spiel-Fenster `#game`/`GAME.on`.
 - Einstellungen `G.set.horse` {n, names, cls (eigene Klasse je Spieler), an (Tier), limit 5/10/15/20/30 s, topic rech|mix, len 60/100/150}. Ablauf: „X ist dran“ → ▶️ Los (Handy weitergeben) → Aufgabe mit Zeitbalken, 4 Antworten (`hrTask`, wie Rechen-Rennen / Wahr-oder-falsch) → Schritt `8 + 14·Restzeit/Limit`. Ende nach der vollen Runde, in der jemand das Ziel erreicht; Rangliste 🥇🥈🥉 mit „richtig x von y“.
 - Tiere `HR_ANIMALS` (nur Seitenansicht), gespiegelt außer `HR_RIGHT` (schauen schon nach rechts).
+- 1.25 (Wunsch: zusätzlich Autorennen mit Schikanen, Reifenplatzer, Boxenstopp; jeder sucht sich sein eigenes Pferd/Auto aus): games3.js ist jetzt ein gemeinsamer Renn-Ablauf für `HR_MODE` "horse" | "car" (`startRace`, `startHorse`, `startCar`, Kachel `data-act="car"` auf Startseite + Shop). Spieler gemeinsam in `G.set.race` {n, names, cls}, je Rennen `G.set.horse`/`G.set.car` {pick[], limit, topic, len | laps 1–3, chi}.
+  - Auswahl `hrPicker` (Raster, besetzte ausgegraut mit Spielername): 12 selbst gezeichnete Pferde `HORSES` (`horseSvg`: Brauner, Schimmel, Rappe, Fuchs, Palomino, Tigerschecke, Schecke, Apfelschimmel, Pony, Zebra, Einhorn, Pegasus; Satteldecke in Spielerfarbe `var(--c)`, Beine galoppieren `.lg`) + alte Tier-Emojis; 12 Autos `CARS` (`carSvg`: formel/sport/kaefer/rallye/monster, Blaulicht, Startnummer in Spielerfarbe, Räder drehen `.wh`). `racerHtml(id, num)`.
+  - Autorennen: Runde = `CR_LAP` 50 Schritte, Schikanen bei `CR_CHI` 18/36 (abschaltbar): Auto hält davor (`atChi`), nächste Aufgabe richtig → durch, falsch → 🌀 Dreher. Sonst falsch/Zeit um → 💥 Reifen geplatzt (`flat`, Knall `hrNoise`) → 🔧 Boxenstopp `hrPit`: 4 Reifen antippen, Zeit gemessen, Rekord je Spieler, „Schnellster Boxenstopp“ im Ergebnis. Jede 3. richtige in Folge → ⚡ Turbo +8. Rundenwechsel: Auto fährt über die Ziellinie und taucht links wieder auf (`hrMove`).
 
 ## Neue Fächer (1.21, `src/data2.js` + `src/units2.js`, im Build nach units.js)
 - Wunsch: „Erdkunde und so weiter – alles reinbauen, du entscheidest“. `AREAS.push` lesen 📚 (teal), engl 🇬🇧 (berry), welt 🌍 „Welt und Natur“ (leaf), form 📐 „Formen“ (indigo); `AREA`/`UNIT` werden danach ergänzt. Neue Farben in style.css (`--teal --berry --leaf --indigo`).

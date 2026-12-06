@@ -162,6 +162,7 @@ function renderShop() {
     <div class="lumi-box"><div class="lumi-big">${lumi("big")}</div><div><b>Lumi verkleiden</b><div class="muted">Tippe auf ein Teil zum An- oder Ausziehen.</div></div></div>
     <button class="tile c-sun" data-go="house" style="--c:#e0782f;margin-top:12px;width:100%"><span class="ic">🏠</span><span><b>Lumis Haus</b><small>Möbel kaufen und einrichten</small></span></button>
     <button class="tile c-grn" data-act="horse" style="--c:#c9772f;margin-top:12px;width:100%"><span class="ic">🐎</span><span><b>Pferderennen</b><small>Für 1–4 Spieler – kostenlos</small></span></button>
+    <button class="tile c-grn" data-act="car" style="--c:#e53935;margin-top:12px;width:100%"><span class="ic">🏎️</span><span><b>Autorennen</b><small>Mit Boxenstopp – für 1–4 Spieler, kostenlos</small></span></button>
     ${sec("🎮 Mini-Spiele", REWARDS.filter(r => r.t === "game"))}
     ${sec("🦉 Sachen und Freunde für Lumi", REWARDS.filter(r => r.t === "lumi"))}
     ${sec("🐾 Tiere fürs Profil", REWARDS.filter(r => r.t === "avatar"))}

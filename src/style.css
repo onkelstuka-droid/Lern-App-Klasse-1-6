@@ -460,7 +460,12 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 .hr-setup .card > b { display: block; margin-bottom: 8px; font-size: 18px; }
 .hr-setup .seg { flex-wrap: wrap; }
 .hr-pl { display: flex; gap: 8px; align-items: center; margin-top: 8px; border-left: 6px solid var(--c); padding-left: 8px; border-radius: 6px; }
-.hr-an { font-size: 34px; width: 56px; height: 56px; border-radius: 16px; background: #fff; border: 3px solid var(--c); flex: none; }
+.hr-an { font-size: 34px; width: 86px; min-height: 66px; border-radius: 16px; background: #fff; border: 3px solid var(--c); flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; line-height: 1; }
+.hr-an small { font-size: 11px; font-weight: 700; color: var(--mut); margin-top: 1px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-pic { display: inline-flex; align-items: center; justify-content: center; }
+.hr-an .hr-pic svg { width: 66px; height: 44px; }
+.hs, .cs { display: block; overflow: visible; }
+.hs.pony { transform: scale(.86); transform-origin: 50% 100%; }
 .hr-a { display: inline-block; }
 .hr-f { transform: scaleX(-1); }
 .hr-name { flex: 1; min-width: 0; margin: 0 !important; font-size: 19px !important; padding: 10px 12px !important; }
@@ -470,10 +475,32 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 .hr-lane.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--c); }
 .hr-lab { position: absolute; left: 8px; top: 3px; font-size: 13px; font-weight: 700; color: #fff; background: var(--c); border-radius: 8px; padding: 0 6px; z-index: 2; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hr-run { position: absolute; bottom: 2px; margin-left: 4px; font-size: 40px; line-height: 1; transition: left 1s cubic-bezier(.3, 1.2, .5, 1); z-index: 1; }
+.hr-run svg { width: 70px; height: 50px; }
+.cr-track .hr-run { bottom: 0; }
+.cr-track .hr-run svg { height: 40px; }
+.hr-run .hr-fx { position: absolute; right: 100%; bottom: 4px; font-size: 26px; opacity: 0; transform: rotate(-90deg); pointer-events: none; }
+.hr-run.turbo .hr-fx { animation: turbo 1.2s; }
+.hr-run.turbo .hr-fx::before { content: "🔥"; }
+@keyframes turbo { 10%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .hr-run .hr-ani { display: inline-block; }
 .hr-run.run .hr-ani { animation: gallop .25s 4; }
+.lg { transform-box: fill-box; transform-origin: 50% 0; }
+.hr-run.run .lg.l1, .hr-run.run .lg.l4 { animation: legA .25s 4 alternate; }
+.hr-run.run .lg.l2, .hr-run.run .lg.l3 { animation: legB .25s 4 alternate; }
+@keyframes legA { from { rotate: 28deg; } to { rotate: -22deg; } }
+@keyframes legB { from { rotate: -22deg; } to { rotate: 28deg; } }
+.cr-track .hr-run.run .hr-ani { animation: drive .2s 5; }
+@keyframes drive { 50% { translate: 0 -2px; } }
+.wh { transform-box: fill-box; transform-origin: 50% 50%; }
+.hr-run.run .wh { animation: spinw .25s linear 4; }
+@keyframes spinw { to { rotate: 360deg; } }
+.flat .wh.r { transform: scale(1.12, .62); transform-origin: 50% 100%; animation: none !important; }
+.hr-run.spin .hr-ani { animation: crspin 1s ease-in-out; }
+@keyframes crspin { 0% { rotate: 0deg; } 100% { rotate: 720deg; } }
+.siren { animation: siren .5s steps(1) infinite; }
+@keyframes siren { 50% { fill: #ff3b3b; } }
 @keyframes gallop { 50% { translate: 0 -8px; rotate: -6deg; } }
-.hr-goal { position: absolute; top: 0; bottom: 0; right: 46px; width: 12px; background: conic-gradient(#222 25%, #fff 0 50%, #222 0 75%, #fff 0) 0 0 / 12px 12px; opacity: .9; }
+.hr-goal { position: absolute; top: 0; bottom: 0; right: 10px; width: 12px; background: conic-gradient(#222 25%, #fff 0 50%, #222 0 75%, #fff 0) 0 0 / 12px 12px; opacity: .9; }
 .hr-panel { margin-top: 12px; }
 .hr-turn { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 22px; padding: 14px; box-shadow: var(--sh); border: 4px solid var(--c); margin-bottom: 12px; }
 .hr-turn b { font-size: 26px; }
@@ -673,3 +700,50 @@ body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue
 .impr .impapp { display: flex; gap: 12px; align-items: center; background: var(--bg); border-radius: 16px; padding: 12px; }
 .impr .impapp .e { font-size: 44px; line-height: 1; }
 .impr .smeta { margin-top: 16px; text-align: center; color: var(--muted); font-size: 14px; }
+
+/* ===== Rennen 1.25: Autorennen, Auswahl, Boxenstopp ===== */
+.hr-big svg { width: 96px; height: 70px; }
+.hr-mini svg { width: 44px; height: 32px; display: inline-block; vertical-align: middle; }
+.hr-mini { font-size: 26px; }
+.hr-ra svg { width: 48px; height: 34px; }
+.cr-track { background: #3d8b3d; }
+.cr-track .hr-lane { height: 64px; background: linear-gradient(#5b5f66, #4b4f56); border-bottom: 4px solid var(--c); overflow: hidden; }
+.cr-track .hr-lane::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 3px dashed rgba(255,255,255,.55); }
+.cr-track .hr-lane::after { content: ""; position: absolute; left: 70px; top: 0; bottom: 0; width: 4px; background: #fff; opacity: .8; }
+.cr-chi { position: absolute; top: 0; bottom: 0; width: 30px; background: repeating-linear-gradient(90deg, #e53935 0 6px, #fff 6px 12px) top / 100% 7px no-repeat, repeating-linear-gradient(90deg, #e53935 0 6px, #fff 6px 12px) bottom / 100% 7px no-repeat, rgba(255,193,7,.28); }
+.cr-chi::after { content: "🚧"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 16px; opacity: .9; }
+.cr-track .hr-lab { max-width: 70%; z-index: 3; }
+.cr-lap { display: inline-block; border-radius: 6px; }
+.cr-lap.pop { animation: lapPop .8s; }
+@keyframes lapPop { 40% { scale: 1.6; background: #ffd23f; color: #222; } }
+.cr-note { background: #fff6d6; border: 2px solid #ffc94d; border-radius: 16px; padding: 10px 12px; margin: -2px 0 12px; font-weight: 600; }
+.cr-rules > div { margin-top: 8px; line-height: 1.35; }
+.cr-pitbest { margin: 8px 0 4px; font-size: 18px; }
+.hr-pickhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.hr-pickhead b { font-size: 20px; }
+.hr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.hr-grid.small { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.hr-choice { position: relative; background: #fff; border: 3px solid var(--line); border-radius: 18px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; box-shadow: var(--sh); }
+.hr-choice .hr-pic svg { width: 88px; height: 60px; }
+.hr-grid.small .hr-choice { font-size: 38px; padding: 6px 2px; }
+.hr-choice b { font-size: 15px; }
+.hr-choice small { font-size: 11px; color: var(--mut); text-align: center; line-height: 1.1; }
+.hr-choice.on { border-color: var(--c); box-shadow: 0 0 0 3px var(--c); }
+.hr-choice.taken { opacity: .45; }
+.hr-choice em { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: var(--c); border-radius: 8px; padding: 0 5px; }
+.hr-sub { margin: 18px 2px 8px; font-size: 18px; }
+.cr-pit { background: #fff; border-radius: 22px; padding: 12px; box-shadow: var(--sh); border: 4px solid var(--c); text-align: center; }
+.cr-pith { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.cr-box { position: relative; height: 210px; border-radius: 16px; background: repeating-linear-gradient(45deg, #d7dbe0 0 18px, #cfd3d8 18px 36px); }
+.cr-car { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.cr-car svg { width: 170px; height: 80px; }
+.cr-crew { position: absolute; left: 8px; bottom: 6px; font-size: 34px; }
+.cr-crew.r { left: auto; right: 8px; }
+.cr-tyre { position: absolute; width: 66px; height: 66px; border-radius: 50%; font-size: 40px; background: #fff; border: 4px solid #ff8a00; box-shadow: var(--sh); animation: tyreWob .6s infinite alternate; }
+.cr-tyre.t0 { left: 6%; top: 6px; } .cr-tyre.t1 { right: 6%; top: 6px; } .cr-tyre.t2 { left: 22%; bottom: 6px; } .cr-tyre.t3 { right: 22%; bottom: 6px; }
+.cr-tyre svg { width: 100%; height: 100%; display: block; }
+.cr-tyre { padding: 3px; }
+.cr-tyre.ok { border-color: var(--ok); animation: none; background: var(--okbg); font-size: 32px; }
+@keyframes tyreWob { to { rotate: 12deg; scale: 1.06; } }
+.cr-clock { margin-top: 10px; font-size: 18px; }
+.cr-clock b { font-size: 28px; }
