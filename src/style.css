@@ -924,3 +924,6 @@ body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue
 .tr-gd > b { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); background: #fff; border-radius: 99px; padding: 1px 10px; font-size: 14px; white-space: nowrap; z-index: 3; }
 body[data-season="herbst"] .tr-crown { filter: hue-rotate(-75deg) saturate(1.2); }
 body[data-season="winter"] .tr-crown { filter: saturate(.35) brightness(1.3); }
+
+/* 1.31.1: großer „Zurück zum Baum“-Knopf, bleibt unten am Bildschirm sichtbar */
+.hz-tree-btn { position: sticky; bottom: 12px; z-index: 40; margin-top: 18px; font-size: 18px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }

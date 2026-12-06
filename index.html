@@ -935,6 +935,9 @@ body[data-season="herbst"] .out .k-g .cmp { filter: sepia(.75) saturate(2.4) hue
 .tr-gd > b { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); background: #fff; border-radius: 99px; padding: 1px 10px; font-size: 14px; white-space: nowrap; z-index: 3; }
 body[data-season="herbst"] .tr-crown { filter: hue-rotate(-75deg) saturate(1.2); }
 body[data-season="winter"] .tr-crown { filter: saturate(.35) brightness(1.3); }
+
+/* 1.31.1: großer „Zurück zum Baum“-Knopf, bleibt unten am Bildschirm sichtbar */
+.hz-tree-btn { position: sticky; bottom: 12px; z-index: 40; margin-top: 18px; font-size: 18px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -3977,6 +3980,7 @@ function renderHouse() {
     <div class="muted" style="margin:6px 2px">${out ? `Das ist Lumis ${R.n}! Hier gibt es Bäume, Tiere und Garten-Sachen.` : `Im ${R.n} gibt es nur Sachen, die hier hineinpassen.`} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>
     ${shop}
     ${out ? "" : sec("🎨 Tapeten", HOUSE_WALLS) + sec("🟫 Fußböden", HOUSE_FLOORS)}
+    <button class="btn orange wide hz-tree-btn" data-hgo="tree">⬅️ 🌳 Zurück zum Baum</button>
   </div>`;
   initHouseDrag();
 }
@@ -4012,14 +4016,25 @@ function initHouseDrag() {
   room.addEventListener("pointerup", end);
   room.addEventListener("pointercancel", end);
 }
+/* Zimmer wechseln. Beim Betreten eines Zimmers aus der Übersicht kommt eine „Zurück“-Ebene dazu, damit auch die Zurück-Taste des Handys erst zur Übersicht führt (1.31.1). */
+let HLAYER = false;
+function hGo(id) {
+  const h = houseData();
+  HSEL = null;
+  if (id === "tree") {
+    if (HLAYER) { HLAYER = false; history.back(); return; } // popstate setzt die Übersicht
+    HSCENE = "tree"; tone([784, 659, 523], "sine", 0.07, 0.15, 0.06); renderHouse(); window.scrollTo(0, 0); return;
+  }
+  if (HSCENE === "tree" && !HLAYER) { HLAYER = true; pushLayer(() => { HLAYER = false; HSCENE = "tree"; HSEL = null; if (VIEW.v === "house") { renderHouse(); window.scrollTo(0, 0); } }); }
+  HSCENE = id;
+  if (HRM[id]) { h.lroom = id; save(); }
+  tone([523, 659, 784], "sine", 0.07, 0.15, 0.06);
+  renderHouse(); window.scrollTo(0, 0);
+}
 function houseClick(ds) {
   const d = D(), h = houseData();
-  if (ds.hgo) {
-    HSCENE = ds.hgo; HSEL = null;
-    if (HRM[ds.hgo]) { h.lroom = ds.hgo; save(); }
-    tone(HSCENE === "tree" ? [784, 659, 523] : [523, 659, 784], "sine", 0.07, 0.15, 0.06);
-    renderHouse(); window.scrollTo(0, 0); return true;
-  }
+  if (ds.act === "back" && HSCENE !== "tree") return hGo("tree"), true; // Pfeil oben: erst zurück zur Übersicht
+  if (ds.hgo) return hGo(ds.hgo), true;
   if (HSCENE === "tree") return false;
   if (ds.hz) {
     const it = hPart(h, HSEL);
@@ -6071,7 +6086,7 @@ function seasonSetHtml() {
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.31.0";
+const APP_VER = "1.31.1";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */

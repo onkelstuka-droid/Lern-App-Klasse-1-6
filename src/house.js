@@ -300,6 +300,7 @@ function renderHouse() {
     <div class="muted" style="margin:6px 2px">${out ? `Das ist Lumis ${R.n}! Hier gibt es Bäume, Tiere und Garten-Sachen.` : `Im ${R.n} gibt es nur Sachen, die hier hineinpassen.`} Tippe ein Teil an und schieb es mit dem Finger. ➖ ➕ macht es kleiner oder größer, 📦 räumt es weg.</div>
     ${shop}
     ${out ? "" : sec("🎨 Tapeten", HOUSE_WALLS) + sec("🟫 Fußböden", HOUSE_FLOORS)}
+    <button class="btn orange wide hz-tree-btn" data-hgo="tree">⬅️ 🌳 Zurück zum Baum</button>
   </div>`;
   initHouseDrag();
 }
@@ -335,14 +336,25 @@ function initHouseDrag() {
   room.addEventListener("pointerup", end);
   room.addEventListener("pointercancel", end);
 }
+/* Zimmer wechseln. Beim Betreten eines Zimmers aus der Übersicht kommt eine „Zurück“-Ebene dazu, damit auch die Zurück-Taste des Handys erst zur Übersicht führt (1.31.1). */
+let HLAYER = false;
+function hGo(id) {
+  const h = houseData();
+  HSEL = null;
+  if (id === "tree") {
+    if (HLAYER) { HLAYER = false; history.back(); return; } // popstate setzt die Übersicht
+    HSCENE = "tree"; tone([784, 659, 523], "sine", 0.07, 0.15, 0.06); renderHouse(); window.scrollTo(0, 0); return;
+  }
+  if (HSCENE === "tree" && !HLAYER) { HLAYER = true; pushLayer(() => { HLAYER = false; HSCENE = "tree"; HSEL = null; if (VIEW.v === "house") { renderHouse(); window.scrollTo(0, 0); } }); }
+  HSCENE = id;
+  if (HRM[id]) { h.lroom = id; save(); }
+  tone([523, 659, 784], "sine", 0.07, 0.15, 0.06);
+  renderHouse(); window.scrollTo(0, 0);
+}
 function houseClick(ds) {
   const d = D(), h = houseData();
-  if (ds.hgo) {
-    HSCENE = ds.hgo; HSEL = null;
-    if (HRM[ds.hgo]) { h.lroom = ds.hgo; save(); }
-    tone(HSCENE === "tree" ? [784, 659, 523] : [523, 659, 784], "sine", 0.07, 0.15, 0.06);
-    renderHouse(); window.scrollTo(0, 0); return true;
-  }
+  if (ds.act === "back" && HSCENE !== "tree") return hGo("tree"), true; // Pfeil oben: erst zurück zur Übersicht
+  if (ds.hgo) return hGo(ds.hgo), true;
   if (HSCENE === "tree") return false;
   if (ds.hz) {
     const it = hPart(h, HSEL);
