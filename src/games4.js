@@ -29,7 +29,7 @@ const mpTop = () => { const b = $("#gBody"); if (b) b.scrollTop = 0; };
 
 /* ======================= 🎲 WÜRFEL-ABENTEUER =======================
    Spielplan als Schlangenweg (6 Spalten, 30/42/60 Felder), Leitern hoch, Rutschen runter, Schatzkisten 🎁.
-   Zug: Aufgabe (eigene Klasse) → richtig: würfeln 🎲 · falsch: 1 Feld (🐌). Auf einer Rutsche gibt es eine
+   Zug: Aufgabe (eigene Klasse) → richtig: würfeln 🎲 · falsch: 🐌 1 Feld ZURÜCK (seit 1.28.1, vorher 1 vor – Nutzer: „statt zurück gehe ich immer vor“; zurück löst keine Leiter/Rutsche/Kiste aus). Auf einer Rutsche gibt es eine
    Rettungs-Aufgabe: richtig = festhalten. Schatzkiste: 🚀 3 vor, 🎲 nochmal würfeln oder ⭐ Stern.
    Wer zuerst im Ziel 🏆 ist, gewinnt. Figuren: alle Pferde, Autos und Tiere aus den Rennen. G.set.board. */
 const BD_COLS = 6;
@@ -59,7 +59,7 @@ function bdSetup() {
     <div class="card"><b>⏱️ Zeit pro Aufgabe</b>${mpSeg([0, 10, 20, 30], s.limit, "lim", v => (v ? v + " s" : "ohne"))}</div>
     <div class="card cr-rules"><b>So geht's</b>
       <div>✅ <b>Richtig</b> → du darfst würfeln 🎲 und ziehst so viele Felder.</div>
-      <div>🐌 <b>Falsch</b> → du gehst nur 1 Feld.</div>
+      <div>🐌 <b>Falsch</b> → du musst 1 Feld zurück.</div>
       <div>🪜 <b>Leiter</b> → hoch geht's!</div>
       <div>🛝 <b>Rutsche</b> → noch eine Aufgabe: richtig = du hältst dich fest, falsch = du rutschst runter.</div>
       <div>🎁 <b>Schatzkiste</b> → eine Überraschung!</div>
@@ -195,7 +195,7 @@ function bdAnswer(i) {
     return;
   }
   if (ok) { sfx(true); say(pick(["Richtig! Würfle!", "Super! Jetzt würfeln!", "Klasse! Würfle!"])); add(`<div class="hr-msg ok">🎉 Richtig! Jetzt darfst du würfeln!${lv}</div><button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Würfeln!</button>`); }
-  else { tone([220], "triangle", 0, 0.2, 0.08); say("Schade. Ein Feld, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>🐌 Du gehst 1 Feld.${lv}</div><button class="btn green wide" data-gk="snail">🐌 1 Feld gehen</button>`); }
+  else { tone([220], "triangle", 0, 0.2, 0.08); const st = p.pos <= 0; say(st ? "Schade. Du bleibst am Start." : "Schade. Ein Feld zurück, wie eine Schnecke."); add(`<div class="hr-msg no">${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}<br>${st ? "🐌 Du bleibst am Start." : "🐌 Du musst 1 Feld zurück."}${lv}</div><button class="btn green wide" data-gk="snail">${st ? "Weiter ➡️" : "🐌 1 Feld zurück"}</button>`); }
 }
 const BD_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const bdDie = n => [...Array(9).keys()].map(k => `<i${BD_PIPS[n].includes(k) ? ' class="p"' : ""}></i>`).join("");
@@ -219,6 +219,16 @@ function bdWalk(n) { // Feld für Feld
     setTimeout(step, 260);
   };
   step();
+}
+function bdBack() { // falsch: 1 Feld zurück, ohne Leiter/Rutsche/Kiste
+  const p = BD.pl[BD.turn];
+  if (BD.busy) return;
+  document.querySelectorAll('#bdPanel [data-gk="snail"]').forEach(b => b.remove());
+  if (p.pos <= 0) return bdNext();
+  BD.busy = true;
+  p.pos--; tone([400, 330], "triangle", 0.1, 0.1, 0.06);
+  bdPlace(); bdFollow(BD.turn); bdScores();
+  setTimeout(() => { if (BD.dead) return; BD.busy = false; $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); const x = $("#bdPanel .btn.green:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 450);
 }
 function bdJump(to, then) { // Leiter / Rutsche / Rakete
   const p = BD.pl[BD.turn], t = $("#bdTok" + BD.turn);
@@ -278,7 +288,7 @@ function bdOn(k) {
   if (cmd === "a") return bdAnswer(Number(v));
   if (cmd === "say" && BD.q) return say(BD.q.t.say || plain(BD.q.t.q));
   if (cmd === "roll") return bdRoll();
-  if (cmd === "snail") { const b = $("#bdPanel .btn.green:last-of-type"); if (b) b.disabled = true; BD.busy = true; return bdWalk(1); }
+  if (cmd === "snail") return bdBack();
   if (cmd === "next") { if (BD.busy || BD.over) return; return bdNext(); }
   if (cmd === "again") { clearInterval(BD.tm); BD.dead = true; return bdStart(); }
   if (cmd === "setup") return bdSetup();
