@@ -2955,7 +2955,7 @@ function paintSync() {
   document.querySelectorAll("[data-width]").forEach(b => b.setAttribute("aria-pressed", (m === "pen" || m === "erase") && Number(b.dataset.width) === PNT.w));
   document.querySelectorAll("[data-stamp]").forEach(b => b.setAttribute("aria-pressed", m === "stamp" && b.dataset.stamp === PNT.stamp));
   const h = $("#paintHint");
-  if (h) h.innerHTML = m === "erase" ? "🧽 Radierer: Wische über das, was weg soll. ↩️ = letzten Schritt weg, 🗑️ = alles weg." : m === "fill" ? "🪣 Füllen: Farbe wählen und in eine Fläche tippen." : m === "stamp" ? `<div class="row" style="flex-wrap:wrap"><span class="sp">Tippe ins Bild, um ${PNT.stamp} zu stempeln. Stempel antippen = verschieben, mit zwei Fingern größer ziehen.</span><button class="tool" data-act="stamp-smaller" aria-label="kleiner">➖</button><button class="tool" data-act="stamp-bigger" aria-label="größer">➕</button><button class="tool wide" data-act="stamp-del">🗑️ Stempel weg</button></div>` : "🖌️ Pinsel: Farbe und Größe wählen und losmalen.";
+  if (h) h.innerHTML = m === "erase" ? "🧽 Radierer: Wische über das, was weg soll. ↩️ = letzten Schritt weg, 🗑️ = alles weg." : m === "fill" ? "🪣 Füllen: Farbe wählen und in eine Fläche tippen." : m === "stamp" ? `<div class="row" style="flex-wrap:wrap"><span class="sp">Kurz ins Bild tippen = ${PNT.stamp} stempeln. Stempel festhalten = verschieben, mit zwei Fingern größer ziehen (dabei entsteht kein neuer).</span><button class="tool" data-act="stamp-smaller" aria-label="kleiner">➖</button><button class="tool" data-act="stamp-bigger" aria-label="größer">➕</button><button class="tool wide" data-act="stamp-del">🗑️ Stempel weg</button></div>` : "🖌️ Pinsel: Farbe und Größe wählen und losmalen.";
   if (PAINT && PAINT.draw) PAINT.draw();
 }
 
@@ -3113,21 +3113,24 @@ function initPaint() {
   V.scaleSel = f => { const s = doc.shapes[V.sel]; if (!s || !s.stamp) return toast("Tippe zuerst auf einen Stempel im Bild."); s.s = Math.max(0.3, Math.min(5, (s.s || 1) * f)); draw(); };
 
   const ptrs = new Map();
-  let pinch = null, drag = null;
-  const hitStamp = p => { for (let k = doc.shapes.length - 1; k >= 0; k--) { const s = doc.shapes[k]; if (!s.stamp) continue; if (Math.hypot((p[0] - s.p[0]) * pw, (p[1] - s.p[1]) * ph) <= stampPx(s) * 0.6) return k; } return -1; };
+  let pinch = null, drag = null, pend = null, multi = false;
+  // Stempel treffen: großzügiger Bereich (Kinderfinger), der ausgewählte noch etwas größer
+  const stampDist = (p, s) => Math.hypot((p[0] - s.p[0]) * pw, (p[1] - s.p[1]) * ph);
+  const hitStamp = p => { let best = -1, bd = 1e9; for (let k = doc.shapes.length - 1; k >= 0; k--) { const s = doc.shapes[k]; if (!s.stamp) continue; const d = stampDist(p, s), r = Math.max(stampPx(s) * (k === V.sel ? 1.0 : 0.75), 28); if (d <= r && d < bd) { best = k; bd = d; } } return best; };
+  const startPinch = () => { const [a, b] = [...ptrs.values()]; if (V.sel == null || !doc.shapes[V.sel] || !doc.shapes[V.sel].stamp) { const k = hitStamp([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); if (k < 0) return; V.sel = k; } pinch = { d: Math.hypot((a[0] - b[0]) * pw, (a[1] - b[1]) * ph) || 1, s: doc.shapes[V.sel].s || 1 }; drag = null; draw(); };
   const inPaper = p => p[0] >= 0 && p[1] >= 0 && p[0] <= 1 && p[1] <= 1;
   cv.addEventListener("pointerdown", e => {
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     ptrs.set(e.pointerId, pos(e));
     const p = pos(e);
     if (PNT.mode === "stamp") {
-      if (ptrs.size === 2 && V.sel != null) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot((a[0] - b[0]) * pw, (a[1] - b[1]) * ph) || 1, s: doc.shapes[V.sel].s || 1 }; drag = null; return; }
-      if (ptrs.size > 1) return;
+      // Neuer Stempel erst beim Loslassen nach kurzem Tippen (nicht bei Drücken, Ziehen oder zwei Fingern)
+      if (ptrs.size > 1) { multi = true; pend = null; if (ptrs.size === 2) startPinch(); return; }
+      multi = false; pend = null;
       const k = hitStamp(p);
       if (k >= 0) { V.sel = k; drag = { dx: doc.shapes[k].p[0] - p[0], dy: doc.shapes[k].p[1] - p[1] }; draw(); return; }
       if (!inPaper(p)) return;
-      doc.shapes.push({ stamp: PNT.stamp, p, s: 1 }); V.sel = doc.shapes.length - 1; drag = null;
-      tone([880], "sine", 0, 0.1, 0.05); draw(); return;
+      pend = { p, t: Date.now(), id: e.pointerId }; return;
     }
     if (ptrs.size > 1) { if (V.cur) { doc.shapes.pop(); V.cur = null; draw(); } return; } // zweiter Finger: Strich abbrechen
     if (PNT.mode === "fill") {
@@ -3145,7 +3148,7 @@ function initPaint() {
     if (PNT.mode === "stamp") {
       const sel = doc.shapes[V.sel];
       if (pinch && sel && ptrs.size >= 2) { const [a, b] = [...ptrs.values()]; sel.s = Math.max(0.3, Math.min(5, pinch.s * Math.hypot((a[0] - b[0]) * pw, (a[1] - b[1]) * ph) / pinch.d)); draw(); }
-      else if (drag && sel) { const p = pos(e); sel.p = [p[0] + drag.dx, p[1] + drag.dy]; draw(); }
+      else if (drag && sel) { const p = pos(e); sel.p = [Math.max(0, Math.min(1, p[0] + drag.dx)), Math.max(0, Math.min(1, p[1] + drag.dy))]; draw(); }
       return;
     }
     if (!V.cur) return;
@@ -3157,6 +3160,17 @@ function initPaint() {
     ptrs.delete(e.pointerId);
     if (ptrs.size < 2) pinch = null;
     if (!ptrs.size) drag = null;
+    if (pend && pend.id === e.pointerId) {
+      const p = pos(e), moved = Math.hypot((p[0] - pend.p[0]) * pw, (p[1] - pend.p[1]) * ph), ok = e.type === "pointerup" && !multi && !ptrs.size && moved < 14 && Date.now() - pend.t < 700;
+      pend = null;
+      if (ok) {
+        const sel = doc.shapes[V.sel];
+        // Tippen dicht neben den ausgewählten Stempel = nur Auswahl aufheben, kein neuer Stempel
+        if (sel && sel.stamp && stampDist(p, sel) < stampPx(sel) * 1.5) { V.sel = null; draw(); }
+        else { doc.shapes.push({ stamp: PNT.stamp, p, s: 1 }); V.sel = doc.shapes.length - 1; tone([880], "sine", 0, 0.1, 0.05); draw(); }
+      }
+    }
+    if (!ptrs.size) multi = false;
     if (V.cur) { strokeOn(bctx, V.cur, dpr); V.cur = null; draw(); }
   };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
@@ -5379,7 +5393,7 @@ function seasonSetHtml() {
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.27";
+const APP_VER = "1.27.1";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
