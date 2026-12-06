@@ -205,11 +205,12 @@ function bdAnswer(i) {
   const q = BD.q;
   if (!q || q.done) return;
   q.done = true; clearInterval(BD.tm);
+  mpFigures();
   const p = BD.pl[BD.turn], ok = i >= 0 && String(q.opts[i]) === String(q.ans);
   p.all++; if (ok) p.ok++;
   const lv = hrAdapt(p, ok);
   document.querySelectorAll("#bdPanel .opt").forEach((b, k) => { b.disabled = true; if (String(q.opts[k]) === String(q.ans)) b.classList.add("good"); else if (k === i) b.classList.add("bad"); });
-  const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); const x = $("#bdPanel .btn.wide:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); mpFigures(); };
   if (q.hunt) return bnHuntAnswer(ok, i, sol, lv, add);
   if (q.fox) return bnFoxAnswer(ok, i, sol, lv, add);
   if (q.rescue) { // Rettungs-Aufgabe auf der Rutsche
@@ -251,7 +252,7 @@ function bdBack() { // falsch: 1 Feld zurück, ohne Leiter/Rutsche/Kiste
   BD.busy = true;
   p.pos--; tone([400, 330], "triangle", 0.1, 0.1, 0.06);
   bdPlace(); bdFollow(BD.turn); bdScores();
-  setTimeout(() => { if (BD.dead) return; BD.busy = false; $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); const x = $("#bdPanel .btn.green:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 450);
+  setTimeout(() => { if (BD.dead) return; BD.busy = false; $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }, 450);
 }
 function bdJump(to, then) { // Leiter / Rutsche / Rakete
   const p = BD.pl[BD.turn], t = $("#bdTok" + BD.turn);
@@ -263,7 +264,7 @@ function bdJump(to, then) { // Leiter / Rutsche / Rakete
 function bdLand(afterJump) {
   const p = BD.pl[BD.turn], b = BD.b, k = b.kind[p.pos], msg = (h, cls = "ok") => $("#bdPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${cls}">${h}</div>`);
   BD.busy = false;
-  const next = () => { $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); const x = $("#bdPanel .btn.green:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  const next = () => { $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); };
   if (p.pos >= b.N - 1) { msg(bdBunny() ? `🏡 <b>${esc(p.name)}</b> ist zu Hause bei der Hasenfamilie!` : `🏆 <b>${esc(p.name)}</b> ist im Ziel!`); setTimeout(bdEnd, 900); return; }
   if (bdBunny()) return bnLand(p, afterJump, msg, next);
   if (!afterJump && k === "lad") { msg("🪜 Eine Leiter – hoch geht's!"); tone([392, 494, 587, 698, 784], "sine", 0.08, 0.14, 0.08); say("Eine Leiter! Hoch geht's!"); return bdJump(b.links[p.pos]); }

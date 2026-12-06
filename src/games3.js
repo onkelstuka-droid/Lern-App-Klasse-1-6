@@ -219,7 +219,14 @@ function hrReadNames() {
    (aus der Klasse davor, in Klasse 1 nur die ersten Lektionen), 3-mal hintereinander richtig → wieder normal.
    Schriftliches Rechnen (große Zahlen) kommt in Spielen mit Zeit nicht vor. */
 const HR_NO_GAME = ["r_schr", "r_mult", "r_div4", "r_divr"];
-const HR_EASY1 = ["z_10", "z_nach", "z_vgl", "r_p10", "r_m10", "r_zer", "b_g0", "b_gk", "d_reim", "en_farb", "en_tier", "sa_jz", "sa_tage", "fo_form", "fo_ecken"];
+const HR_EASY1 = ["z_10", "z_nach", "z_vgl", "r_p10", "r_m10", "r_zer", "b_g0", "b_gk", "d_reim", "sa_jz", "sa_tage", "fo_form", "fo_ecken"];
+/* 1.30 (Wunsch: in Klasse 1 kam schon Englisch, in Klasse 6 zu viel Bruchrechnung):
+   - Englisch kommt in den Gemeinschaftsspielen erst ab Klasse 3 (Klasse 1 und 2: nie).
+   - Die Bruch-Lektionen (kürzen, plus/minus, mal/geteilt, Brüche verstehen) sind zusammen nur noch ein kleiner Teil:
+     meistens (7 von 8 Aufgaben) werden sie weggelassen, so kommen andere Themen (Prozent, Dezimal, Dreisatz, Textaufgaben …) viel öfter dran. */
+const HR_FRAC = ["r_bruch5", "r_bkurz", "r_badd", "r_bmul"];
+const HR_FRAC_SHARE = 0.05, HR_ENG_SHARE = 0.08; // Anteil Brüche bzw. Englisch an den Aufgaben (ab Klasse 3)
+const mpFigures = () => { const b = $("#gBody"); if (b && b.scrollTo) b.scrollTo({ top: 0, behavior: "smooth" }); }; // 1.30: zu den Spielfiguren hochscrollen
 function hrAdapt(p, ok) {
   if (ok) { p.miss = 0; if (p.easy && (p.hit = (p.hit || 0) + 1) >= 3) { p.easy = false; p.hit = 0; return `<br>💪 Super, ${esc(p.name)}! Ab jetzt wieder normale Aufgaben.`; } }
   else { p.hit = 0; if (!p.easy && (p.miss = (p.miss || 0) + 1) >= 2) { p.easy = true; p.miss = 0; return `<br>🐢 Ab jetzt kommen für ${esc(p.name)} etwas leichtere Aufgaben.`; } }
@@ -228,9 +235,13 @@ function hrAdapt(p, ok) {
 const hrLvl = p => (p.easy ? ` · <span class="hr-easy">🐢 leichter</span>` : "");
 function hrTask(cls, topic, easy) {
   const c = easy && cls > 1 ? cls - 1 : cls;
-  const units = UNITS.filter(u => u.cls === c && !HR_NO_GAME.includes(u.id) && (!easy || cls > 1 || HR_EASY1.includes(u.id)) && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
+  const units = UNITS.filter(u => u.cls === c && !HR_NO_GAME.includes(u.id) && (!easy || cls > 1 || HR_EASY1.includes(u.id)) && (cls >= 3 || u.area !== "engl") && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
+  const isFrac = u => HR_FRAC.includes(u.id), isEng = u => u.area === "engl";
+  const fracU = units.filter(isFrac), engU = units.filter(isEng), baseU = units.filter(u => !isFrac(u) && !isEng(u));
+  const r0 = Math.random(); // Gruppe einmal pro Aufgabe wählen (sonst werden Gruppen mit kurzen Aufgaben bevorzugt)
+  const grp = r0 < HR_FRAC_SHARE ? (fracU.length ? fracU : baseU) : r0 < HR_FRAC_SHARE + HR_ENG_SHARE ? (engU.length ? engU : baseU) : baseU;
   for (let k = 0; k < 60 && units.length; k++) {
-    let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
+    let ts; try { ts = pick(k < 40 ? grp : units).gen(); } catch (e) { continue; }
     const t = pick(ts);
     if (!t || t.autoSay) continue;
     if (t.type === "num" && Number.isInteger(Number(t.a)) && !t.neg && !t.dec && plain(t.q).length < 70) {
@@ -340,6 +351,7 @@ function hrAnswer(i) {
   const q = HR.q;
   if (!q || q.done) return;
   q.done = true; clearInterval(HR.tm);
+  mpFigures();
   const p = HR.pl[HR.turn], rem = Math.max(0, HR.s.limit - (Date.now() - q.t0) / 1000);
   const ok = i >= 0 && String(q.opts[i]) === String(q.ans);
   const car = HR_MODE === "car";
@@ -410,7 +422,7 @@ function hrAnswer(i) {
   msg += hrAdapt(p, ok);
   hrMove(fx);
   $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${ok ? "ok" : "no"}">${msg}</div>${btn}`);
-  const nx = $("#hrPanel .btn.wide"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  mpFigures();
 }
 /* Boxenstopp: alle 4 Reifen so schnell wie möglich antippen */
 function hrPit() {
@@ -444,7 +456,7 @@ function hrTyre(k) {
     const best = Math.min(...HR.pl.filter(x => x.pit).map(x => x.pit));
     $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ok">🔧 Neue Reifen in <b>${fmtS(sec)} Sekunden</b>!${rec && sec <= best && HR.pl.length > 1 ? "<br>🏆 Schnellster Boxenstopp!" : rec ? "<br>Das ist dein Rekord!" : ""}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`);
     say(`Neue Reifen in ${fmtS(sec)} Sekunden!`);
-    const nx = $("#hrPanel .btn.green"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mpFigures();
   }
 }
 function hrNext() {

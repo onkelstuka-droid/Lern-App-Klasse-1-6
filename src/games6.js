@@ -144,7 +144,6 @@ function bnLand(p, afterJump, msg, next) {
     document.querySelectorAll("#bdPanel .bd-rollbtn").forEach(e => e.remove());
     msg("🍀 Glücksklee! <b>Du darfst nochmal würfeln!</b>"); say("Glücksklee! Du darfst nochmal würfeln!");
     $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Nochmal würfeln!</button>`);
-    const x = $("#bdPanel .bd-rollbtn"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" });
     return;
   }
   next();
@@ -204,6 +203,6 @@ function bnDocTap(k) {
     const pat = $(".kt-pat"); if (pat) pat.classList.remove("sick");
     $("#bdPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ok">🐰 Wieder gesund – hoppel, hoppel!<br>Für das Tapfersein gibt es eine Karotte: <b>+1 🥕</b></div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`);
     sfx(true); say("Wieder gesund! Für das Tapfersein gibt es eine Karotte.");
-    const nx = $("#bdPanel .btn.green"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mpFigures();
   }
 }

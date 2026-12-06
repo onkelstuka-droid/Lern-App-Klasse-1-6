@@ -513,6 +513,8 @@ body[data-theme="suess"] { background: repeating-linear-gradient(45deg, #ffe0ef 
 @keyframes gallop { 50% { translate: 0 -8px; rotate: -6deg; } }
 .hr-goal { position: absolute; top: 0; bottom: 0; right: 10px; width: 12px; background: conic-gradient(#222 25%, #fff 0 50%, #222 0 75%, #fff 0) 0 0 / 12px 12px; opacity: .9; }
 .hr-panel { margin-top: 12px; }
+/* 1.30: Weiter-/Würfeln-Knopf bleibt unten am Bildschirm sichtbar, auch wenn oben die Spielfiguren zu sehen sind */
+.hr-panel > .btn.wide { position: sticky; bottom: 10px; z-index: 6; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
 .hr-turn { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 22px; padding: 14px; box-shadow: var(--sh); border: 4px solid var(--c); margin-bottom: 12px; }
 .hr-turn b { font-size: 26px; }
 .hr-big { font-size: 64px; }
@@ -4710,7 +4712,14 @@ function hrReadNames() {
    (aus der Klasse davor, in Klasse 1 nur die ersten Lektionen), 3-mal hintereinander richtig → wieder normal.
    Schriftliches Rechnen (große Zahlen) kommt in Spielen mit Zeit nicht vor. */
 const HR_NO_GAME = ["r_schr", "r_mult", "r_div4", "r_divr"];
-const HR_EASY1 = ["z_10", "z_nach", "z_vgl", "r_p10", "r_m10", "r_zer", "b_g0", "b_gk", "d_reim", "en_farb", "en_tier", "sa_jz", "sa_tage", "fo_form", "fo_ecken"];
+const HR_EASY1 = ["z_10", "z_nach", "z_vgl", "r_p10", "r_m10", "r_zer", "b_g0", "b_gk", "d_reim", "sa_jz", "sa_tage", "fo_form", "fo_ecken"];
+/* 1.30 (Wunsch: in Klasse 1 kam schon Englisch, in Klasse 6 zu viel Bruchrechnung):
+   - Englisch kommt in den Gemeinschaftsspielen erst ab Klasse 3 (Klasse 1 und 2: nie).
+   - Die Bruch-Lektionen (kürzen, plus/minus, mal/geteilt, Brüche verstehen) sind zusammen nur noch ein kleiner Teil:
+     meistens (7 von 8 Aufgaben) werden sie weggelassen, so kommen andere Themen (Prozent, Dezimal, Dreisatz, Textaufgaben …) viel öfter dran. */
+const HR_FRAC = ["r_bruch5", "r_bkurz", "r_badd", "r_bmul"];
+const HR_FRAC_SHARE = 0.05, HR_ENG_SHARE = 0.08; // Anteil Brüche bzw. Englisch an den Aufgaben (ab Klasse 3)
+const mpFigures = () => { const b = $("#gBody"); if (b && b.scrollTo) b.scrollTo({ top: 0, behavior: "smooth" }); }; // 1.30: zu den Spielfiguren hochscrollen
 function hrAdapt(p, ok) {
   if (ok) { p.miss = 0; if (p.easy && (p.hit = (p.hit || 0) + 1) >= 3) { p.easy = false; p.hit = 0; return `<br>💪 Super, ${esc(p.name)}! Ab jetzt wieder normale Aufgaben.`; } }
   else { p.hit = 0; if (!p.easy && (p.miss = (p.miss || 0) + 1) >= 2) { p.easy = true; p.miss = 0; return `<br>🐢 Ab jetzt kommen für ${esc(p.name)} etwas leichtere Aufgaben.`; } }
@@ -4719,9 +4728,13 @@ function hrAdapt(p, ok) {
 const hrLvl = p => (p.easy ? ` · <span class="hr-easy">🐢 leichter</span>` : "");
 function hrTask(cls, topic, easy) {
   const c = easy && cls > 1 ? cls - 1 : cls;
-  const units = UNITS.filter(u => u.cls === c && !HR_NO_GAME.includes(u.id) && (!easy || cls > 1 || HR_EASY1.includes(u.id)) && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
+  const units = UNITS.filter(u => u.cls === c && !HR_NO_GAME.includes(u.id) && (!easy || cls > 1 || HR_EASY1.includes(u.id)) && (cls >= 3 || u.area !== "engl") && (topic === "rech" ? ["rech", "zahl"].includes(u.area) : !["schr", "wort", "lesen"].includes(u.area)));
+  const isFrac = u => HR_FRAC.includes(u.id), isEng = u => u.area === "engl";
+  const fracU = units.filter(isFrac), engU = units.filter(isEng), baseU = units.filter(u => !isFrac(u) && !isEng(u));
+  const r0 = Math.random(); // Gruppe einmal pro Aufgabe wählen (sonst werden Gruppen mit kurzen Aufgaben bevorzugt)
+  const grp = r0 < HR_FRAC_SHARE ? (fracU.length ? fracU : baseU) : r0 < HR_FRAC_SHARE + HR_ENG_SHARE ? (engU.length ? engU : baseU) : baseU;
   for (let k = 0; k < 60 && units.length; k++) {
-    let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
+    let ts; try { ts = pick(k < 40 ? grp : units).gen(); } catch (e) { continue; }
     const t = pick(ts);
     if (!t || t.autoSay) continue;
     if (t.type === "num" && Number.isInteger(Number(t.a)) && !t.neg && !t.dec && plain(t.q).length < 70) {
@@ -4831,6 +4844,7 @@ function hrAnswer(i) {
   const q = HR.q;
   if (!q || q.done) return;
   q.done = true; clearInterval(HR.tm);
+  mpFigures();
   const p = HR.pl[HR.turn], rem = Math.max(0, HR.s.limit - (Date.now() - q.t0) / 1000);
   const ok = i >= 0 && String(q.opts[i]) === String(q.ans);
   const car = HR_MODE === "car";
@@ -4901,7 +4915,7 @@ function hrAnswer(i) {
   msg += hrAdapt(p, ok);
   hrMove(fx);
   $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${ok ? "ok" : "no"}">${msg}</div>${btn}`);
-  const nx = $("#hrPanel .btn.wide"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  mpFigures();
 }
 /* Boxenstopp: alle 4 Reifen so schnell wie möglich antippen */
 function hrPit() {
@@ -4935,7 +4949,7 @@ function hrTyre(k) {
     const best = Math.min(...HR.pl.filter(x => x.pit).map(x => x.pit));
     $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ok">🔧 Neue Reifen in <b>${fmtS(sec)} Sekunden</b>!${rec && sec <= best && HR.pl.length > 1 ? "<br>🏆 Schnellster Boxenstopp!" : rec ? "<br>Das ist dein Rekord!" : ""}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`);
     say(`Neue Reifen in ${fmtS(sec)} Sekunden!`);
-    const nx = $("#hrPanel .btn.green"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mpFigures();
   }
 }
 function hrNext() {
@@ -5206,11 +5220,12 @@ function bdAnswer(i) {
   const q = BD.q;
   if (!q || q.done) return;
   q.done = true; clearInterval(BD.tm);
+  mpFigures();
   const p = BD.pl[BD.turn], ok = i >= 0 && String(q.opts[i]) === String(q.ans);
   p.all++; if (ok) p.ok++;
   const lv = hrAdapt(p, ok);
   document.querySelectorAll("#bdPanel .opt").forEach((b, k) => { b.disabled = true; if (String(q.opts[k]) === String(q.ans)) b.classList.add("good"); else if (k === i) b.classList.add("bad"); });
-  const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); const x = $("#bdPanel .btn.wide:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  const sol = `Richtig ist: <b>${fracHtml(esc(String(q.ans)))}</b>`, add = h => { $("#bdPanel").insertAdjacentHTML("beforeend", h); mpFigures(); };
   if (q.hunt) return bnHuntAnswer(ok, i, sol, lv, add);
   if (q.fox) return bnFoxAnswer(ok, i, sol, lv, add);
   if (q.rescue) { // Rettungs-Aufgabe auf der Rutsche
@@ -5252,7 +5267,7 @@ function bdBack() { // falsch: 1 Feld zurück, ohne Leiter/Rutsche/Kiste
   BD.busy = true;
   p.pos--; tone([400, 330], "triangle", 0.1, 0.1, 0.06);
   bdPlace(); bdFollow(BD.turn); bdScores();
-  setTimeout(() => { if (BD.dead) return; BD.busy = false; $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); const x = $("#bdPanel .btn.green:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 450);
+  setTimeout(() => { if (BD.dead) return; BD.busy = false; $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); }, 450);
 }
 function bdJump(to, then) { // Leiter / Rutsche / Rakete
   const p = BD.pl[BD.turn], t = $("#bdTok" + BD.turn);
@@ -5264,7 +5279,7 @@ function bdJump(to, then) { // Leiter / Rutsche / Rakete
 function bdLand(afterJump) {
   const p = BD.pl[BD.turn], b = BD.b, k = b.kind[p.pos], msg = (h, cls = "ok") => $("#bdPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ${cls}">${h}</div>`);
   BD.busy = false;
-  const next = () => { $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); const x = $("#bdPanel .btn.green:last-of-type"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  const next = () => { $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn green wide" data-gk="next">Weiter ➡️</button>`); };
   if (p.pos >= b.N - 1) { msg(bdBunny() ? `🏡 <b>${esc(p.name)}</b> ist zu Hause bei der Hasenfamilie!` : `🏆 <b>${esc(p.name)}</b> ist im Ziel!`); setTimeout(bdEnd, 900); return; }
   if (bdBunny()) return bnLand(p, afterJump, msg, next);
   if (!afterJump && k === "lad") { msg("🪜 Eine Leiter – hoch geht's!"); tone([392, 494, 587, 698, 784], "sine", 0.08, 0.14, 0.08); say("Eine Leiter! Hoch geht's!"); return bdJump(b.links[p.pos]); }
@@ -5615,7 +5630,7 @@ function ktVetTap(k) {
     setTimeout(() => meow(true), 300);
     $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ok">😺 Wieder gesund!<br>Für das Tapfersein gibt es ein Leckerli: +${ktFood(1)}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`);
     say("Wieder gesund! Für das Tapfersein gibt es ein Leckerli.");
-    const nx = $("#hrPanel .btn.green"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mpFigures();
   }
 }
 
@@ -5765,7 +5780,6 @@ function bnLand(p, afterJump, msg, next) {
     document.querySelectorAll("#bdPanel .bd-rollbtn").forEach(e => e.remove());
     msg("🍀 Glücksklee! <b>Du darfst nochmal würfeln!</b>"); say("Glücksklee! Du darfst nochmal würfeln!");
     $("#bdPanel").insertAdjacentHTML("beforeend", `<button class="btn orange wide bd-rollbtn" data-gk="roll"><span class="bd-die" id="bdDie">${bdDie(6)}</span> Nochmal würfeln!</button>`);
-    const x = $("#bdPanel .bd-rollbtn"); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" });
     return;
   }
   next();
@@ -5825,7 +5839,7 @@ function bnDocTap(k) {
     const pat = $(".kt-pat"); if (pat) pat.classList.remove("sick");
     $("#bdPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ok">🐰 Wieder gesund – hoppel, hoppel!<br>Für das Tapfersein gibt es eine Karotte: <b>+1 🥕</b></div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`);
     sfx(true); say("Wieder gesund! Für das Tapfersein gibt es eine Karotte.");
-    const nx = $("#bdPanel .btn.green"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mpFigures();
   }
 }
 
@@ -5928,7 +5942,7 @@ function seasonSetHtml() {
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.29.1";
+const APP_VER = "1.30.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */

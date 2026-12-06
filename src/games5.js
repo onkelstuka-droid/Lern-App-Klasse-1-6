@@ -158,6 +158,6 @@ function ktVetTap(k) {
     setTimeout(() => meow(true), 300);
     $("#hrPanel").insertAdjacentHTML("beforeend", `<div class="hr-msg ok">😺 Wieder gesund!<br>Für das Tapfersein gibt es ein Leckerli: +${ktFood(1)}</div><button class="btn green wide" data-gk="next">Weiter ➡️</button>`);
     say("Wieder gesund! Für das Tapfersein gibt es ein Leckerli.");
-    const nx = $("#hrPanel .btn.green"); if (nx) nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    mpFigures();
   }
 }
