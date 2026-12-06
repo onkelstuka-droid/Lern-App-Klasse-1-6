@@ -108,14 +108,15 @@ function carSvg(c, num) {
   return `<svg class="cs" viewBox="0 -4 122 54" aria-hidden="true">${body}${numDisc}${wheels}</svg>`;
 }
 /* Ein Rennteilnehmer: gezeichnetes Pferd/Auto oder Tier-Emoji */
-const racerHtml = (id, num) => (HORSE[id] ? horseSvg(HORSE[id]) : CAR[id] ? carSvg(CAR[id], num) : hrA(id));
-const racerName = id => (HORSE[id] ? HORSE[id].n : CAR[id] ? CAR[id].n : "");
-const racerSay = id => (HORSE[id] ? `dem Pferd ${HORSE[id].n}` : CAR[id] ? `dem Auto ${CAR[id].n}` : "");
+const racerHtml = (id, num) => (HORSE[id] ? horseSvg(HORSE[id]) : CAR[id] ? carSvg(CAR[id], num) : CAT[id] ? catSvg(CAT[id]) : hrA(id));
+const racerName = id => (HORSE[id] ? HORSE[id].n : CAR[id] ? CAR[id].n : CAT[id] ? CAT[id].n : "");
+const racerSay = id => (HORSE[id] ? `dem Pferd ${HORSE[id].n}` : CAR[id] ? `dem Auto ${CAR[id].n}` : CAT[id] ? `der Katze ${CAT[id].n}` : "");
 
 /* ---------- Rennarten ---------- */
 const RACE_MODES = {
-  horse: { t: "🐎 Pferderennen", what: "Pferd", list: () => [...HORSES.map(h => h.id), ...HR_ANIMALS], def: i => HORSES[i].id },
-  car: { t: "🏎️ Autorennen", what: "Auto", list: () => CARS.map(c => c.id), def: i => CARS[[0, 2, 4, 6][i]].id },
+  horse: { t: "🐎 Pferderennen", what: "Pferd", the: "das Pferd", your: "dein Pferd", own: "dein eigenes Pferd", list: () => [...HORSES.map(h => h.id), ...HR_ANIMALS], def: i => HORSES[i].id },
+  car: { t: "🏎️ Autorennen", what: "Auto", the: "das Auto", your: "dein Auto", own: "dein eigenes Auto", list: () => CARS.map(c => c.id), def: i => CARS[[0, 2, 4, 6][i]].id },
+  cat: { t: "🐈 Katzenrennen", what: "Katze", the: "die Katze", your: "deine Katze", own: "deine eigene Katze", list: () => CATS.map(c => c.id), def: i => CATS[[0, 1, 4, 5][i]].id },
 };
 const CR_LAP = 50, CR_CHI = [18, 36]; // Autorennen: eine Runde = 50 Schritte, Schikanen bei 18 und 36
 let HR = null, HR_MODE = "horse", HR_PICK = -1;
@@ -132,7 +133,7 @@ function hrPlayers() {
 function hrSet() {
   const m = RACE_MODES[HR_MODE], s = (G.set[HR_MODE] = G.set[HR_MODE] || {});
   s.limit = s.limit || 15; s.topic = s.topic || "rech";
-  if (HR_MODE === "horse") s.len = s.len || 100; else { s.laps = s.laps || 2; if (s.chi === undefined) s.chi = true; }
+  if (HR_MODE !== "car") s.len = s.len || 100; else { s.laps = s.laps || 2; if (s.chi === undefined) s.chi = true; }
   s.pick = s.pick || [];
   const list = m.list();
   for (let i = 0; i < 4; i++) if (!list.includes(s.pick[i])) s.pick[i] = m.def(i);
@@ -141,6 +142,7 @@ function hrSet() {
 const hrTotal = () => (HR_MODE === "car" ? HR.s.laps * CR_LAP : HR.s.len);
 function startHorse() { startRace("horse"); }
 function startCar() { startRace("car"); }
+function startCat() { startRace("cat"); }
 function startRace(mode) {
   if (GAME && GAME.stop) GAME.stop();
   HR_MODE = mode; HR_PICK = -1;
@@ -156,13 +158,13 @@ function startRace(mode) {
 }
 /* ---------- Einstellungen ---------- */
 function hrSetup() {
-  const s = hrSet(), r = hrPlayers(), m = RACE_MODES[HR_MODE], car = HR_MODE === "car";
+  const s = hrSet(), r = hrPlayers(), m = RACE_MODES[HR_MODE], car = HR_MODE === "car", cat = HR_MODE === "cat";
   if (HR) { clearInterval(HR.tm); clearInterval(HR.pt); }
   HR = null; HR_PICK = -1; gInfo("");
   const seg = (vals, cur, key, lab = v => v) => `<div class="seg">${vals.map(v => `<button data-gk="${key}:${v}" aria-pressed="${cur == v}">${lab(v)}</button>`).join("")}</div>`;
   $("#gBody").innerHTML = `<div class="hr-setup">
     <div class="card"><b>👥 Wie viele spielen mit?</b>${seg([1, 2, 3, 4], r.n, "n")}</div>
-    <div class="card"><b>✏️ Name, ${m.what} und Klasse</b><div class="muted">Tippe auf ${car ? "das Auto" : "das Pferd"}, um dir ${car ? "dein eigenes Auto" : "dein eigenes Pferd"} auszusuchen.</div>
+    <div class="card"><b>✏️ Name, ${m.what} und Klasse</b><div class="muted">Tippe auf ${m.the}, um dir ${m.own} auszusuchen.</div>
       ${[...Array(r.n).keys()].map(i => `<div class="hr-pl" style="--c:${HR_COLORS[i]}"><button class="hr-an" data-gk="pick:${i}" aria-label="${m.what} aussuchen"><span class="hr-pic">${racerHtml(s.pick[i], i + 1)}</span><small>${esc(racerName(s.pick[i]) || "Tier")}</small></button>
         <input class="textin hr-name" id="hrName${i}" maxlength="14" value="${esc(r.names[i])}" autocomplete="off" onfocus="this.select()">
         <select class="hr-cls" id="hrCls${i}" aria-label="Klasse">${[1, 2, 3, 4, 5, 6].map(k => `<option value="${k}"${r.cls[i] == k ? " selected" : ""}>Kl. ${k}</option>`).join("")}</select></div>`).join("")}</div>
@@ -176,7 +178,14 @@ function hrSetup() {
       ${s.chi ? `<div>🚧 <b>Schikane</b> → vor der Kurve musst du bremsen. Bei der nächsten Aufgabe kommst du mit einer richtigen Antwort durch. Falsch → du drehst dich! 🌀</div>` : ""}
       <div>💥 <b>Falsch oder zu langsam</b> → Reifen geplatzt! Ab in die Box 🔧: Tippe ganz schnell alle 4 Reifen an. Wer hat den schnellsten Boxenstopp?</div></div>`
     : `<div class="card"><b>🏁 Rennbahn</b>${seg(HR_LENS.map(l => l[1]), s.len, "len", v => HR_LENS.find(l => l[1] == v)[0])}</div>
-    <div class="muted" style="margin:4px 2px 12px">Wer richtig antwortet, dessen Pferd galoppiert los – je schneller, desto weiter! Falsch oder zu langsam: Das Pferd bleibt stehen.</div>`}
+    ${cat ? `<div class="card cr-rules"><b>So geht's</b>
+      <div>✅ <b>Richtig</b> → deine Katze rennt los. Je schneller du antwortest, desto weiter!</div>
+      <div><span class="kt-ic">${KT_FOOD}</span> <b>Trockenfutter</b> liegt auf der Bahn – wer drüberläuft, sammelt es. Wer hat am Ende am meisten?</div>
+      <div><span class="kt-ic">${KT_BALL}</span> <b>Spielball</b> → deine Katze jagt ihm hinterher und kommt weiter.</div>
+      <div>🌳 <b>Kratzbaum</b> → deine Katze bleibt stehen. Nächste Aufgabe richtig → hochklettern und ganz weit springen!</div>
+      <div>🐾 <b>3-mal hintereinander richtig</b> → Katzen-Sprint!</div>
+      <div>🏥 <b>2-mal hintereinander falsch</b> → Bauchweh! Ab zum Tierarzt.</div></div>`
+    : `<div class="muted" style="margin:4px 2px 12px">Wer richtig antwortet, dessen Pferd galoppiert los – je schneller, desto weiter! Falsch oder zu langsam: Das Pferd bleibt stehen.</div>`}`}
     <button class="btn green wide" data-gk="start">🏁 Rennen starten!</button></div>`;
 }
 /* Auswahl: eigenes Pferd / Auto */
@@ -188,13 +197,13 @@ function hrPicker(i) {
   const card = id => { const k = taken(id), it = HORSE[id] || CAR[id];
     return `<button class="hr-choice${s.pick[i] === id ? " on" : ""}${k >= 0 ? " taken" : ""}" data-gk="choose:${id}"${k >= 0 ? " disabled" : ""}>
       <span class="hr-pic">${racerHtml(id, i + 1)}</span>${it ? `<b>${esc(it.n)}</b><small>${esc(it.d)}</small>` : ""}${k >= 0 ? `<em style="--c:${HR_COLORS[k]}">${esc(r.names[k])}</em>` : ""}</button>`; };
-  const own = HR_MODE === "car" ? CARS.map(c => c.id) : HORSES.map(h => h.id);
+  const own = HR_MODE === "car" ? CARS.map(c => c.id) : HR_MODE === "cat" ? CATS.map(c => c.id) : HORSES.map(h => h.id);
   $("#gBody").innerHTML = `<div class="hr-setup" style="--c:${HR_COLORS[i]}">
-    <div class="hr-pickhead"><button class="icon-btn" data-gk="pickback" aria-label="Zurück">⬅️</button><b>${esc(r.names[i])}, such dir ${HR_MODE === "car" ? "dein Auto" : "dein Pferd"} aus!</b></div>
+    <div class="hr-pickhead"><button class="icon-btn" data-gk="pickback" aria-label="Zurück">⬅️</button><b>${esc(r.names[i])}, such dir ${m.your} aus!</b></div>
     <div class="hr-grid">${own.map(card).join("")}</div>
     ${HR_MODE === "horse" ? `<h3 class="hr-sub">🐾 Oder ein anderes Tier</h3><div class="hr-grid small">${HR_ANIMALS.map(card).join("")}</div>` : ""}</div>`;
   $("#gBody").scrollTop = 0;
-  say(`${r.names[i]}, such dir ${HR_MODE === "car" ? "dein Auto" : "dein Pferd"} aus!`);
+  say(`${r.names[i]}, such dir ${m.your} aus!`);
 }
 function hrReadNames() {
   const r = hrPlayers();
@@ -247,12 +256,13 @@ function hrNoise(len = 0.25, freq = 900, vol = 0.8) { // Knall (Reifen platzt)
 }
 const hrEngine = turbo => tone(turbo ? [90, 130, 180, 240, 320, 420] : [80, 105, 135, 170, 210], "sawtooth", 0.08, 0.14, 0.035);
 /* ---------- Rennen ---------- */
+const hrGoSay = () => { say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : HR_MODE === "cat" ? "Auf die Plätze, fertig, miau!" : "Auf die Plätze, fertig, los!"); if (HR_MODE === "cat") meow(); };
 function hrStart() {
   hrReadNames();
   const s = hrSet(), r = hrPlayers();
-  HR = { s, pl: [...Array(r.n).keys()].map(i => ({ name: r.names[i], cls: r.cls[i], an: s.pick[i], num: i + 1, c: HR_COLORS[i], pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0 })), turn: 0, round: 1, tm: null, q: null };
-  hrDraw(); hrReady();
-  say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : "Auf die Plätze, fertig, los!");
+  HR = { s, pl: [...Array(r.n).keys()].map(i => ({ name: r.names[i], cls: r.cls[i], an: s.pick[i], num: i + 1, c: HR_COLORS[i], pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0, food: 0, got: [], bgot: [], atTree: false, sick: false, wrong: 0, vet: 0 })), turn: 0, round: 1, tm: null, q: null };
+  if (HR_MODE === "cat") HR.kt = ktMakeTrack(s.len);
+  hrDraw(); hrReady(); hrGoSay();
 }
 const hrFrac = p => {
   const tot = hrTotal();
@@ -262,10 +272,10 @@ const hrFrac = p => {
 const hrLeft = f => `calc((100% - 78px) * ${Math.min(1, f).toFixed(3)})`;
 const lapOf = p => Math.min(HR.s.laps - 1, Math.floor(p.pos / CR_LAP));
 function hrTrack() {
-  const car = HR_MODE === "car";
+  const car = HR_MODE === "car", cat = HR_MODE === "cat";
   const chi = car && HR.s.chi ? CR_CHI.map(c => `<span class="cr-chi" style="left:calc(${hrLeft(c / CR_LAP)} + 66px)"></span>`).join("") : "";
-  return `<div class="hr-track${car ? " cr-track" : ""}">${HR.pl.map((p, i) => `<div class="hr-lane${i === HR.turn ? " on" : ""}" style="--c:${p.c}"><span class="hr-lab">${esc(p.name)}${car ? ` · <span class="cr-lap" id="hrLap${i}">${hrLapTxt(p)}</span>` : ""}</span>${chi}
-    <span class="hr-run${p.flat ? " flat" : ""}" id="hrRun${i}" style="left:${hrLeft(hrFrac(p))}"><span class="hr-ani">${racerHtml(p.an, p.num)}</span><span class="hr-fx"></span></span></div>`).join("")}<div class="hr-goal"></div></div>`;
+  return `<div class="hr-track${car ? " cr-track" : cat ? " kt-track" : ""}">${HR.pl.map((p, i) => `<div class="hr-lane${i === HR.turn ? " on" : ""}" style="--c:${p.c}"><span class="hr-lab">${esc(p.name)}${car ? ` · <span class="cr-lap" id="hrLap${i}">${hrLapTxt(p)}</span>` : cat ? ` · <span class="kt-cnt" id="ktC${i}">${ktFood(p.food)}</span>` : ""}</span>${chi}${cat ? ktLaneItems(p, i) : ""}
+    <span class="hr-run${p.flat ? " flat" : ""}${p.sick ? " sick" : ""}${p.atTree ? " tree" : ""}" id="hrRun${i}" style="left:${hrLeft(hrFrac(p))}"><span class="hr-ani">${racerHtml(p.an, p.num)}</span><span class="hr-fx"></span></span></div>`).join("")}<div class="hr-goal"></div></div>`;
 }
 const hrLapTxt = p => (p.pos >= hrTotal() ? "🏁 Ziel" : `Runde ${lapOf(p) + 1}/${HR.s.laps}`);
 function hrDraw() {
@@ -277,7 +287,8 @@ function hrMove(fx) { // fx: {i, cls} – Sonder-Bewegung (turbo, spin, flat)
     if (!r) return;
     r.classList.toggle("flat", !!p.flat);
     const go = () => { r.classList.remove("run", "turbo"); void r.offsetWidth; r.classList.add("run"); if (fx && fx.i === i && fx.cls === "turbo") r.classList.add("turbo"); };
-    if (fx && fx.i === i && fx.cls === "spin") { r.classList.remove("spin"); void r.offsetWidth; r.classList.add("spin"); }
+    if (fx && fx.i === i && (fx.cls === "spin" || fx.cls === "jump")) { r.classList.remove(fx.cls); void r.offsetWidth; r.classList.add(fx.cls); }
+    if (HR.kt) { r.classList.toggle("tree", !!p.atTree); const c = $("#ktC" + i); if (c) c.innerHTML = ktFood(p.food); }
     const target = hrLeft(hrFrac(p));
     if (HR_MODE === "car" && p.pos < hrTotal() && lapOf(p) > p.lap) { // über die Ziellinie in die nächste Runde
       p.lap = lapOf(p); go();
@@ -297,18 +308,19 @@ function hrMove(fx) { // fx: {i, cls} – Sonder-Bewegung (turbo, spin, flat)
 function hrReady() {
   const p = HR.pl[HR.turn];
   gInfo(`Runde ${HR.round}`);
-  const note = HR_MODE === "car" ? (p.atChi ? `<div class="cr-note">🚧 Du stehst vor der Schikane! Richtig antworten, dann kommst du durch die Kurve.</div>` : p.streak === 2 ? `<div class="cr-note">⚡ Noch eine richtig – dann gibt es Turbo!</div>` : "") : "";
+  const note = HR_MODE === "car" ? (p.atChi ? `<div class="cr-note">🚧 Du stehst vor der Schikane! Richtig antworten, dann kommst du durch die Kurve.</div>` : p.streak === 2 ? `<div class="cr-note">⚡ Noch eine richtig – dann gibt es Turbo!</div>` : "") : HR_MODE === "cat" ? (p.atTree ? `<div class="cr-note">🌳 Deine Katze steht am Kratzbaum! Richtig antworten → hochklettern und weit springen.</div>` : p.streak === 2 ? `<div class="cr-note">🐾 Noch eine richtig – dann gibt es einen Katzen-Sprint!</div>` : p.wrong === 1 ? `<div class="cr-note">🙀 Pass auf – noch ein Fehler und deine Katze bekommt Bauchweh!</div>` : "") : "";
   $("#hrPanel").innerHTML = `<div class="hr-turn" style="--c:${p.c}"><div class="hr-big">${racerHtml(p.an, p.num)}</div><div><div class="muted">${HR.pl.length > 1 ? "Jetzt ist dran:" : "Bereit?"}</div><b>${esc(p.name)}</b><div class="muted">Klasse ${p.cls} · ${HR.s.limit} Sekunden${hrLvl(p)}</div></div></div>${note}
     <button class="btn orange wide" data-gk="go">▶️ Los!</button>`;
-  if (HR.pl.length > 1) say(`${p.name} ist dran!${p.atChi ? " Achtung, Schikane!" : ""}`);
+  if (HR.pl.length > 1) say(`${p.name} ist dran!${p.atChi ? " Achtung, Schikane!" : p.atTree ? " Kratzbaum!" : ""}`);
   else if (p.atChi) say("Achtung, Schikane!");
+  else if (p.atTree) say("Kratzbaum!");
 }
 function hrAsk() {
   const p = HR.pl[HR.turn];
   const q = (HR.q = hrTask(p.cls, HR.s.topic, p.easy));
   q.t0 = Date.now(); q.done = false;
   const t = q.t;
-  $("#hrPanel").innerHTML = `<div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.an, p.num)}</span> <b>${esc(p.name)}</b>${p.atChi ? " 🚧" : ""}<span class="sp"></span><b id="hrSec">${HR.s.limit}</b> s</div>
+  $("#hrPanel").innerHTML = `<div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.an, p.num)}</span> <b>${esc(p.name)}</b>${p.atChi ? " 🚧" : p.atTree ? " 🌳" : ""}<span class="sp"></span><b id="hrSec">${HR.s.limit}</b> s</div>
     <div class="hr-time"><i id="hrBar"></i></div>
     <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
     <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && q.opts.some(o => o.length > 16) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
@@ -352,12 +364,18 @@ function hrAnswer(i) {
       step = np - p.pos; p.pos = np;
       hrEngine(fx);
       say(fx ? "Turbo!" : p.atChi ? "Richtig! Achtung, Schikane, bremsen!" : pick(["Richtig!", "Super!", "Brumm, brumm!", "Klasse!"]));
+    } else if (HR_MODE === "cat") {
+      p.wrong = 0;
+      const g = ktGo(p, step);
+      step = g.step; fx = g.fx; extra.push(...g.extra);
+      meow(!!fx);
+      say(fx && fx.cls === "jump" ? "Hochgeklettert und gesprungen!" : fx ? "Katzen-Sprint!" : p.atTree ? "Richtig! Da ist ein Kratzbaum!" : pick(["Richtig!", "Miau, super!", "Klasse!", "Schnurr!"]));
     } else {
       p.pos += step;
       tone([392, 330, 392, 330, 392], "triangle", 0.07, 0.06, 0.07); // Galopp
       say(pick(["Richtig!", "Super!", "Klasse!", "Schnell!"]));
     }
-    msg = `🎉 Richtig! <b>+${step}</b> ${!car && step >= 18 ? "– blitzschnell!" : !car && step >= 13 ? "– schnell!" : ""}${extra.length ? "<br>" + extra.join("<br>") : ""}`;
+    msg = `🎉 Richtig! ${HR_MODE === "cat" && p.atTree ? "" : `<b>+${step}</b>`} ${HR_MODE === "horse" && step >= 18 ? "– blitzschnell!" : HR_MODE === "horse" && step >= 13 ? "– schnell!" : ""}${extra.length ? "<br>" + extra.join("<br>") : ""}`;
   } else {
     p.streak = 0;
     const why = i < 0 ? "⏰ Zeit um!" : "Leider falsch.";
@@ -371,6 +389,19 @@ function hrAnswer(i) {
       msg = `${why} 💥 <b>Reifen geplatzt!</b><br>${sol}`;
       btn = `<button class="btn orange wide" data-gk="pit">🔧 Schnell in die Box!</button>`;
       hrNoise(); say("Peng! Reifen geplatzt! Schnell in die Box!");
+    } else if (HR_MODE === "cat") {
+      p.wrong = (p.wrong || 0) + 1;
+      const tree = p.atTree ? "<br>🌳 Die Katze rutscht vom Kratzbaum ab und läuft nächstes Mal unten weiter." : "";
+      p.atTree = false;
+      if (p.wrong >= 2) {
+        p.sick = true; p.wrong = 0; p.vet++;
+        msg = `${why} 🤒 <b>Oh je, ${esc(racerName(p.an) || "die Katze")} hat Bauchweh!</b>${tree}<br>${sol}`;
+        btn = `<button class="btn orange wide" data-gk="vet">🏥 Schnell zum Tierarzt!</button>`;
+        tone([500, 420, 360], "sine", 0.12, 0.1, 0.05); say("Oh je, Bauchweh! Schnell zum Tierarzt!");
+      } else {
+        msg = `${i < 0 ? "⏰ Zeit um! 💤 Deine Katze ist eingeschlafen." : "Leider falsch. 🙀 Deine Katze hat sich erschreckt und bleibt sitzen."}${tree}<br>${sol}`;
+        tone([220], "triangle", 0, 0.2, 0.08);
+      }
     } else {
       msg = `${i < 0 ? "⏰ Zeit um!" : "Leider falsch."} ${sol}`;
       tone([220], "triangle", 0, 0.2, 0.08);
@@ -418,7 +449,8 @@ function hrTyre(k) {
 }
 function hrNext() {
   if (HR.pit && !HR.pit.end) return;
-  HR.pit = null;
+  if (HR.vet && !HR.vet.end) return;
+  HR.pit = null; HR.vet = null;
   HR.turn++;
   if (HR.turn >= HR.pl.length) {
     HR.turn = 0;
@@ -434,10 +466,12 @@ function hrEnd() {
   const rows = order.map((p, k) => { if (k === 0 || p.pos !== order[k - 1].pos || p.ok !== order[k - 1].ok) place = k; return { p, place }; });
   const winners = rows.filter(r => r.place === 0).map(r => r.p.name);
   const text = HR.pl.length === 1 ? `Geschafft, ${HR.pl[0].name}! Im Ziel nach ${HR.round} Aufgaben.` : winners.length > 1 ? `Unentschieden! ${winners.join(" und ")} sind gleich schnell!` : `${winners[0]} gewinnt das Rennen!`;
-  const car = HR_MODE === "car", pits = HR.pl.filter(p => p.pit).sort((a, b) => a.pit - b.pit);
+  const car = HR_MODE === "car", cat = HR_MODE === "cat", pits = HR.pl.filter(p => p.pit).sort((a, b) => a.pit - b.pit);
+  const fmax = Math.max(...HR.pl.map(p => p.food)), fbest = HR.pl.filter(p => p.food === fmax);
   gInfo("🏁 Ziel");
   $("#hrPanel").innerHTML = `<div class="card hr-end"><div style="font-size:54px">🏆</div><b class="hr-wtext">${esc(text)}</b>
-    ${rows.map(({ p, place }) => `<div class="hr-row" style="--c:${p.c}"><span class="hr-med">${["🥇", "🥈", "🥉", "4."][place]}</span><span class="hr-ra">${racerHtml(p.an, p.num)}</span><b class="sp">${esc(p.name)}</b><span class="muted">✅ ${p.ok} von ${p.all}${car && p.turbo ? ` · ⚡ ${p.turbo}` : ""}</span></div>`).join("")}
+    ${rows.map(({ p, place }) => `<div class="hr-row" style="--c:${p.c}"><span class="hr-med">${["🥇", "🥈", "🥉", "4."][place]}</span><span class="hr-ra">${racerHtml(p.an, p.num)}</span><b class="sp">${esc(p.name)}</b><span class="muted">✅ ${p.ok} von ${p.all}${car && p.turbo ? ` · ⚡ ${p.turbo}` : ""}${cat ? ` · ${ktFood(p.food)}` : ""}</span></div>`).join("")}
+    ${cat && fmax > 0 ? `<div class="cr-pitbest">Meistes Trockenfutter: <b>${fbest.map(p => esc(p.name)).join(" und ")}</b> mit ${ktFood(fmax)}</div>` : ""}
     ${car && pits.length ? `<div class="cr-pitbest">🔧 Schnellster Boxenstopp: <b>${esc(pits[0].name)}</b> mit ${fmtS(pits[0].pit)} Sekunden</div>` : ""}
     <div class="padbar"><button class="btn orange" data-gk="again">🔄 Nochmal</button><button class="btn ghost" data-gk="setup">⚙️ Ändern</button><button class="btn green" data-act="game-close">Fertig</button></div></div>`;
   confetti(40); fanfare(); say(text);
@@ -468,7 +502,8 @@ function hrOn(k) {
   if (cmd === "say" && HR.q) return say(HR.q.t.say || plain(HR.q.t.q));
   if (cmd === "pit") return hrPit();
   if (cmd === "tyre") return hrTyre(Number(v));
+  if (cmd === "vet") return v === "" ? ktVet() : ktVetTap(Number(v));
   if (cmd === "next") return hrNext();
-  if (cmd === "again") { HR.pl.forEach(p => Object.assign(p, { pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0, easy: false, miss: 0, hit: 0 })); HR.turn = 0; HR.round = 1; HR.pit = null; HR.ended = false; hrDraw(); hrReady(); say(HR_MODE === "car" ? "Motoren an! Drei, zwei, eins, los!" : "Auf die Plätze, fertig, los!"); return; }
+  if (cmd === "again") { HR.pl.forEach(p => Object.assign(p, { pos: 0, ok: 0, all: 0, streak: 0, lap: 0, atChi: false, flat: false, pit: 0, turbo: 0, easy: false, miss: 0, hit: 0, food: 0, got: [], bgot: [], atTree: false, sick: false, wrong: 0, vet: 0, sprint: 0, climb: 0 })); HR.turn = 0; HR.round = 1; HR.pit = null; HR.vet = null; HR.ended = false; if (HR_MODE === "cat") HR.kt = ktMakeTrack(HR.s.len); hrDraw(); hrReady(); hrGoSay(); return; }
   if (cmd === "setup") return hrSetup();
 }

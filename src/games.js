@@ -40,7 +40,7 @@ function startGame(id, again) {
    Wunsch: „aus Versehen zurück ins Menü und konnten nicht weiterspielen“. ✖ oben beendet ohne Frage. */
 function gameRunning() {
   if (!GAME || GAME.quit) return false;
-  if (GAME.id === "horse" || GAME.id === "car") return !!HR && !HR.ended;
+  if (GAME.id === "horse" || GAME.id === "car" || GAME.id === "cat") return !!HR && !HR.ended;
   if (GAME.id === "board") return !!BD && !BD.over;
   if (GAME.id === "mmemo") return !!MM && MM.cards.some(c => c.got < 0);
   return !GAME.over;

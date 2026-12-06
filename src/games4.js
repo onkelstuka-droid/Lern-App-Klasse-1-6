@@ -1,6 +1,6 @@
 /* ======================= ZUSAMMEN SPIELEN (1.26) =======================
    Wunsch: weitere Spiele für mehrere Personen – Würfel-Abenteuer (Brettspiel) und Memory für mehrere.
-   Seite VIEW.v = "multi" sammelt alle Spiele für mehrere: Pferderennen, Autorennen, Würfel-Abenteuer, Memory.
+   Seite VIEW.v = "multi" sammelt alle Spiele für mehrere: Pferderennen, Autorennen, Katzenrennen (1.28), Würfel-Abenteuer, Memory.
    Spieler (Anzahl, Namen, Klassen) gemeinsam mit den Rennen in G.set.race (hrPlayers). Alles kostenlos. */
 function renderMulti() {
   const t = (act, ic, c, n, s) => `<button class="tile mp-tile" data-act="${act}" style="--c:${c}"><span class="ic">${ic}</span><span><b>${n}</b><small>${s}</small></span></button>`;
@@ -10,6 +10,7 @@ function renderMulti() {
     <div class="mp-list">
       ${t("horse", "🐎", "#c9772f", "Pferderennen", "Such dir dein Pferd aus – richtig antworten, dann galoppiert es los!")}
       ${t("car", "🏎️", "#e53935", "Autorennen", "Mit Schikanen, Turbo, Reifenplatzer und Boxenstopp")}
+      ${t("cat", "🐈", "#f08a3c", "Katzenrennen", "Trockenfutter sammeln, Kratzbaum, Spielball – und manchmal zum Tierarzt")}
       ${t("board", "🎲", "#2eaa4f", "Würfel-Abenteuer", "Brettspiel mit Leitern, Rutschen und Schatzkisten")}
       ${t("mmemo", "🃏", "#8e5cf0", "Memory für mehrere", "Wer findet die meisten Paare? Bilder, Wörter, Reime, Rechnen, Englisch")}
     </div></div>`;
@@ -33,7 +34,7 @@ const mpTop = () => { const b = $("#gBody"); if (b) b.scrollTop = 0; };
    Wer zuerst im Ziel 🏆 ist, gewinnt. Figuren: alle Pferde, Autos und Tiere aus den Rennen. G.set.board. */
 const BD_COLS = 6;
 let BD = null, BD_PICK = -1;
-const bdFigs = () => [...HORSES.map(h => h.id), ...CARS.map(c => c.id), ...HR_ANIMALS];
+const bdFigs = () => [...HORSES.map(h => h.id), ...CARS.map(c => c.id), ...CATS.map(c => c.id), ...HR_ANIMALS];
 function bdSet() {
   const s = (G.set.board = G.set.board || {});
   s.len = s.len || 42; if (s.limit === undefined) s.limit = 0; s.topic = s.topic || "rech";
@@ -75,6 +76,7 @@ function bdPicker(i) {
     <div class="hr-pickhead"><button class="icon-btn" data-gk="pickback" aria-label="Zurück">⬅️</button><b>${esc(r.names[i])}, such dir deine Spielfigur aus!</b></div>
     <h3 class="hr-sub">🐎 Pferde</h3><div class="hr-grid">${HORSES.map(h => card(h.id)).join("")}</div>
     <h3 class="hr-sub">🏎️ Autos</h3><div class="hr-grid">${CARS.map(c => card(c.id)).join("")}</div>
+    <h3 class="hr-sub">🐈 Katzen</h3><div class="hr-grid">${CATS.map(c => card(c.id)).join("")}</div>
     <h3 class="hr-sub">🐾 Tiere</h3><div class="hr-grid small">${HR_ANIMALS.map(card).join("")}</div></div>`;
   mpTop();
   say(`${r.names[i]}, such dir deine Spielfigur aus!`);
