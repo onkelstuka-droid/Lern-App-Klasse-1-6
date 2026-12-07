@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.31.1";
+const APP_VER = "1.32.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -346,6 +346,8 @@ function render() {
   if (VIEW.v === "shop") return renderShop();
   if (VIEW.v === "house") return renderHouse();
   if (VIEW.v === "impr") return renderImpr();
+  if (VIEW.v === "guide") return renderGuide();
+  if (VIEW.v === "news") return renderNews();
   if (VIEW.v === "multi") return renderMulti();
   renderHome();
 }
@@ -414,6 +416,7 @@ function renderHome() {
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
+    <div class="help-row"><button data-go="guide">📖 Anleitung</button><button data-go="news">🆕 Was ist neu?${newsUnseen() ? ' <i class="dot"></i>' : ""}</button></div>
     <button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button>
     <div class="sec"><h3>Andere Klassen</h3></div>
     <div class="muted">Du kannst auch Sachen aus anderen Klassen üben: Tippe auf ein Fach und dann oben auf die Klasse.</div>
@@ -532,6 +535,8 @@ function renderSet() {
       <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
     </div>
     <div class="sec"><h3>ℹ️ Über die App</h3></div>
+    <button class="unit" data-go="guide" style="--c:var(--grn, #4caf50)"><span class="ic">📖</span><span class="sp"><span class="n">Anleitung</span><span class="muted">So funktioniert die App</span></span><span style="font-size:22px">›</span></button>
+    <button class="unit" data-go="news" style="--c:var(--sun, #ffb020);margin-top:10px"><span class="ic">🆕</span><span class="sp"><span class="n">Was ist neu?</span><span class="muted">Neues in Version ${APP_VER}</span></span><span style="font-size:22px">›</span></button>
     <button class="unit" data-go="impr" style="--c:var(--sky)"><span class="ic">ℹ️</span><span class="sp"><span class="n">Über die App</span><span class="muted">Idee, Umsetzung, Datenschutz</span></span><span style="font-size:22px">›</span></button>
     <p class="muted" style="text-align:center;margin-top:22px">Lern-App Klasse 1–6 · Version ${APP_VER}${NATIVE ? " · Android-App" : ""}</p>
   </div>`;

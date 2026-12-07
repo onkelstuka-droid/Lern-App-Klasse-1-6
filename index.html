@@ -938,6 +938,24 @@ body[data-season="winter"] .tr-crown { filter: saturate(.35) brightness(1.3); }
 
 /* 1.31.1: großer „Zurück zum Baum“-Knopf, bleibt unten am Bildschirm sichtbar */
 .hz-tree-btn { position: sticky; bottom: 12px; z-index: 40; margin-top: 18px; font-size: 18px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+
+/* Anleitung + Was ist neu (1.32) */
+.help-row { display: flex; gap: 10px; margin-top: 14px; }
+.help-row button { flex: 1; padding: 12px 6px; border-radius: 18px; background: #fff; box-shadow: var(--sh); font-weight: 700; font-size: 16px; position: relative; }
+.help-row .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e53935; vertical-align: middle; }
+.gd { background: #fff; border-radius: 18px; box-shadow: var(--sh); margin-bottom: 10px; overflow: hidden; }
+.gd summary { padding: 14px; font-weight: 700; font-size: 18px; cursor: pointer; display: flex; gap: 10px; align-items: center; list-style: none; }
+.gd summary::-webkit-details-marker { display: none; }
+.gd summary .e { font-size: 28px; }
+.gd[open] summary { color: var(--sky); }
+.gd-b { padding: 0 14px 12px; }
+.gd-b p { margin: 0 0 9px; font-size: 16px; line-height: 1.45; }
+.news { margin-bottom: 12px; }
+.news.cur { border: 2px solid var(--sky); }
+.news-h { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; font-size: 18px; }
+.news-tag { background: var(--sky); color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 13px; font-weight: 700; }
+.news ul { margin: 0; padding-left: 20px; }
+.news li { margin-bottom: 6px; font-size: 16px; line-height: 1.4; }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -6083,10 +6101,153 @@ function seasonSetHtml() {
     <div class="muted" style="margin-top:8px">${cur ? `Gerade: <b>${cur.e} ${seasonName(cur)}</b>${s === "auto" ? " (nach dem Datum)" : ""}.` : "Aus – die App sieht immer gleich aus."} Automatisch wechselt die App von selbst: 🌸 Frühling (März–Mai), ☀️ Sommer (Juni–August), 🍂 Herbst (September–November), ❄️ Winter (Dezember–Februar). Vom 1. Advent bis 6. Januar ist 🎄 Weihnachtszeit mit Schnee und Lichterkette.${s === "auto" ? "" : ` Nach dem Datum wäre jetzt ${auto.e} ${auto.n}${isXmas() ? " (Weihnachtszeit)" : ""}.`}</div>`;
 }
 
+/* ======================= ANLEITUNG + WAS IST NEU (1.32) =======================
+   Wunsch: „eine Anleitung und die Rubrik ‚Was ist neu?‘, damit man immer weiß, was bei der neuen Version dazugekommen ist“.
+   BEI JEDER NEUEN VERSION: oben in CHANGELOG einen Eintrag ergänzen (kurze, einfache Sätze für Eltern/Kinder) und die GUIDE anpassen,
+   wenn sich etwas ändert, das dort erklärt wird. Dann erscheint nach dem Update einmal der Hinweis „Neu in Version …“. */
+const CHANGELOG = [
+  { v: "1.32.0", d: "07.12.2026", t: [
+    "📖 <b>Anleitung:</b> Hier steht jetzt alles Wichtige zur App in einfachen Worten – auf der Startseite und in den Einstellungen.",
+    "🆕 <b>Was ist neu?</b> Die Liste hier. Nach jedem Update zeigt die App einmal einen Hinweis, was dazugekommen ist." ] },
+  { v: "1.31.1", d: "06.12.2026", t: [
+    "🌳 <b>Lumis Baumhaus:</b> Aus jedem Zimmer kommst du jetzt leicht zurück zur Übersicht: großer Knopf „Zurück zum Baum“ unten, der Pfeil oben links und die Zurück-Taste vom Handy." ] },
+  { v: "1.31.0", d: "06.12.2026", t: [
+    "🌳 <b>Lumis Haus ist jetzt ein Baumhaus</b> mit 4 Etagen: Spielzimmer, Schlafzimmer, Bad und Wohnzimmer mit Küche. Du siehst den ganzen Baum und tippst ein Zimmer an.",
+    "🛁 Jedes Teil gehört in ein passendes Zimmer: Dusche, Badewanne, Klo und Waschbecken ins Bad, Herd und Kühlschrank in die Küche. Im Zimmer gibt es nur Sachen zu kaufen, die dort hineinpassen.",
+    "🧼 17 neue Teile: Waschbecken, Waage, Seife, Zahnbürste, Badeente, Herd, Kühlschrank, Esstisch, Kamin, Suppe, Kaffee, Wecker, Schaukelpferd, Bauklötze, Mal-Ecke und mehr.",
+    "🌻 Der Garten ist größer: unten im Baum gibt es jetzt <b>zwei Gärten</b>, den Garten und die Wiese.",
+    "📦 Dein altes Haus zieht beim ersten Öffnen automatisch in die passenden Zimmer um. Nichts geht verloren." ] },
+  { v: "1.30.0", d: "06.12.2026", t: [
+    "🎯 <b>Zusammen spielen:</b> Passendere Aufgaben. Kein Englisch mehr in Klasse 1 und 2, in Klasse 6 deutlich weniger Bruchrechnen.",
+    "👆 Nach jeder Antwort scrollt die Ansicht von selbst nach oben, damit du siehst, wie die Spielfiguren laufen. Der Knopf „Weiter“ bleibt unten sichtbar." ] },
+  { v: "1.29.1", t: [
+    "🦊 <b>Hasen-Abenteuer:</b> Der Fuchs schleicht herum und klaut Karotten. Wer ihn austrickst, bekommt die Beute zurück. Fuchs und Jäger lassen sich einzeln abschalten." ] },
+  { v: "1.29.0", t: [
+    "🐰 <b>Hasen-Abenteuer</b> – neues Brettspiel für 1–4 Spieler: Karotten sammeln, durch den Hasenbau abkürzen, dem Jäger entkommen, zum Hasenarzt gehen." ] },
+  { v: "1.28", t: [
+    "🐱 <b>Katzenrennen</b> mit Trockenfutter, Spielball, Kratzbaum und Tierarzt. 12 gezeichnete Katzen.",
+    "🎲 Im Würfel-Abenteuer geht man bei einer falschen Antwort jetzt ein Feld <b>zurück</b>." ] },
+  { v: "1.27", t: [
+    "🛡️ Spiele sind geschützt: Wer aus Versehen „Zurück“ drückt, wird erst gefragt, ob das Spiel wirklich enden soll.",
+    "📺 Spiele und Malen im Vollbild, ohne Handy-Knöpfe.",
+    "🐢 Die Aufgaben passen sich an: Wer oft falsch liegt, bekommt leichtere, wer gut ist, wieder normale.",
+    "🖍️ Beim Malen entstehen beim Vergrößern der Stempel keine neuen Stempel mehr." ] },
+  { v: "1.26", t: [
+    "👥 <b>Zusammen spielen:</b> neue Kachel mit Pferderennen, Autorennen, <b>Würfel-Abenteuer</b> (Leitern, Rutschen, Schatzkisten) und <b>Memory für mehrere</b>." ] },
+  { v: "1.25", t: [
+    "🏎️ <b>Autorennen</b> mit Schikanen, Reifenplatzer und Boxenstopp. Jeder sucht sich sein eigenes Pferd oder Auto aus (12 Pferde, 12 Autos)." ] },
+  { v: "1.24", t: [
+    "ℹ️ <b>Über die App:</b> Idee, Umsetzung, Hinweise und Datenschutz in den Einstellungen." ] },
+  { v: "1.23", t: [
+    "🔄 Fortschritt zurücksetzen (nur Lernfortschritt oder alles) – mit „Zurückholen“.",
+    "🎨 Gemalte Bilder werden automatisch gespeichert.",
+    "💾 Erinnerung, den Fortschritt als Sicherung zu speichern." ] },
+  { v: "1.22", t: [
+    "🌦️ <b>Jahreszeiten:</b> Die App ändert sich mit Frühling, Sommer, Herbst und Winter – mit Schnee, Blättern oder Blüten. Ab dem 1. Advent gibt es Weihnachtslichter.",
+    "📲 App direkt per WhatsApp weiterschicken." ] },
+  { v: "1.21", t: [
+    "🇬🇧 <b>Englisch</b>, 📚 <b>Lesen</b>, 🌍 <b>Welt und Natur</b> und 📐 <b>Formen</b> als neue Fächer – zusammen über 100 neue Lektionen für Klasse 1–6." ] },
+  { v: "1.0 – 1.20", t: [
+    "🦉 Die Grundlagen: Buchstaben, Zahlen, Rechnen, Schreiben mit dem Finger, Deutsch, Textaufgaben und „Was ist das?“ mit Sprechen.",
+    "🎁 Punkte, Taler, Belohnungen, Shop und Mini-Spiele.",
+    "🏠 Lumis Haus mit Möbeln und Garten, Lumi verkleiden.",
+    "🎨 Malen mit 100 Ausmalbildern, Stempeln und Pinseln.",
+    "📱 Als Android-App zum Installieren, mit Vorlesen und Spracherkennung.",
+    "🔥 Serien-Lob mit „Wow“-Ton, Wiederholen mit Lernkästen, Sterne und Sticker." ] }
+];
+
+const GUIDE = [
+  { e: "🦉", n: "So fängt es an", p: [
+    "Beim ersten Start legst du ein Kind an: <b>Name, Klasse (1–6) und ein Tier</b>. Du kannst mehrere Kinder anlegen – jedes hat seinen eigenen Fortschritt.",
+    "Zum Wechseln tippst du oben links auf das Tier-Bild. Name oder Klasse änderst du dort auch.",
+    "Auf der Startseite siehst du Lumi, die Lern-Eule, deine Sterne, die Tage in Folge und das <b>Tagesziel</b> (einstellbar unter ⚙️). Der große Knopf „Heute dran“ schlägt dir eine passende Übung vor." ] },
+  { e: "📚", n: "Lernen und Sterne", p: [
+    "Tippe ein Fach an (zum Beispiel Rechnen) und dann eine Lektion. Jede Runde hat mehrere Aufgaben. Die Aufgaben passen zur Klasse des Kindes.",
+    "Bei einer falschen Antwort gibt es eine zweite Chance. Was beim ersten Mal falsch war, kommt am Ende der Runde noch einmal.",
+    "<b>Sterne:</b> 3 Sterne bei mindestens 90 % richtig im ersten Versuch, 2 Sterne ab 70 %. Ab 2 Sternen gibt es einen neuen <b>Sticker</b> fürs Sticker-Album (unter „Mein Fortschritt“).",
+    "Mehrere richtige Antworten hintereinander gibt eine 🔥 Serie mit Lob und Bonus-Punkten.",
+    "Aufgaben werden <b>vorgelesen</b>. Tippe auf den Lautsprecher, um sie noch einmal zu hören. Ob automatisch vorgelesen wird, stellst du unter ⚙️ ein." ] },
+  { e: "✍️", n: "Schreiben und Sprechen", p: [
+    "Beim <b>Schreiben</b> fährst du die Buchstaben und Zahlen mit dem Finger nach. Die grünen Punkte zeigen den Start, „Zeig mir“ malt die Striche vor.",
+    "Bei Aufgaben mit 🎤 sprichst du die Antwort. Das klappt, wenn das Handy eine Spracherkennung hat (Chrome oder die Android-App) und das Mikrofon erlaubt ist. Sonst tippst du auf „Lieber antippen“." ] },
+  { e: "🔁", n: "Wiederholen", p: [
+    "Jede Aufgabe, die du übst, merkt sich die App. Fehler und ältere Aufgaben kommen nach ein paar Tagen wieder – das ist die Kachel „🔁 Wiederholen“. Eine rote Zahl zeigt, wie viele gerade dran sind.",
+    "Lektionen, die schon länger nicht geübt wurden, stehen unter „Schon länger nicht geübt“." ] },
+  { e: "🎁", n: "Punkte, Taler und Belohnungen", p: [
+    "Für richtige Antworten gibt es <b>Punkte</b>. Alle 150 Punkte steigt das Level. Punkte gehen nie weg und schalten nach und nach Belohnungen frei.",
+    "Aus Punkten werden auch <b>Taler 🪙</b> (Spielgeld). Mit Talern kaufst du im Shop Verkleidungen für Lumi, Haustiere, Hintergründe, Malsachen und Teile für Lumis Haus.",
+    "Die Mini-Spiele im Shop kosten 3 Taler pro Runde. Wer gut spielt, bekommt einen Pokal 🥉🥈🥇 und Taler zurück. Lernspiele mit 📚 bringen sogar Punkte." ] },
+  { e: "🌳", n: "Lumis Baumhaus", p: [
+    "Auf der Startseite findest du „Lumis Haus“. Du siehst einen <b>großen Baum mit 4 Hütten</b>: Spielzimmer, Schlafzimmer, Bad und Wohnzimmer mit Küche. Unten im Baum liegen der <b>Garten</b> und die <b>Wiese</b>.",
+    "<b>Zimmer betreten:</b> Tippe eine Hütte an oder nutze die Knöpfe ganz oben (🌳 🧸 🛏️ 🛁 🛋️ 🌳 🌻). Zurück zur Übersicht kommst du mit dem großen Knopf „Zurück zum Baum“ unten oder mit dem Pfeil oben links.",
+    "<b>Einrichten:</b> Unter dem Zimmer stehen die Sachen zum Kaufen. Jedes Zimmer zeigt nur Teile, die dort hineinpassen – die Dusche gibt es nur im Bad, der Herd nur in der Küche. Dekoration, Fenster und Türen passen überall.",
+    "Tippe ein Teil an und schieb es mit dem Finger an einen anderen Platz. Mit ➖ und ➕ machst du es kleiner oder größer, mit 📦 räumst du es wieder weg (es gehört dir weiter). Auch Lumi kannst du verschieben.",
+    "Jedes Teil kann nur an einem Ort stehen. Steht es schon in einem anderen Zimmer, holst du es mit „holen“ hierher.",
+    "Tapeten und Fußböden stellst du für jedes Zimmer einzeln ein." ] },
+  { e: "👥", n: "Zusammen spielen", p: [
+    "Die Kachel „Zusammen spielen“ hat Spiele für <b>1–4 Spieler</b>: Pferderennen, Autorennen, Katzenrennen, Würfel-Abenteuer, Hasen-Abenteuer und Memory für mehrere. Sie kosten keine Taler.",
+    "Jeder Spieler hat einen <b>Namen</b> und seine <b>eigene Klasse</b>, bekommt also Aufgaben, die zu ihm passen. Das Handy wird weitergegeben: „X ist dran“ – ▶️ Los.",
+    "Richtig antworten heißt vorankommen, bei Rennen je schneller, desto weiter. Wer oft falsch liegt, bekommt automatisch leichtere Aufgaben (🐢).",
+    "Nach jeder Antwort scrollt die Ansicht hoch zu den Spielfiguren. Der Knopf „Weiter“ bleibt unten sichtbar.",
+    "Aus Versehen „Zurück“ gedrückt? Die App fragt erst, ob das Spiel wirklich enden soll." ] },
+  { e: "🎨", n: "Malen", p: [
+    "Unter „Malen“ gibt es ein leeres Blatt und über 100 Ausmalbilder. Du hast Pinsel, 🪣 Füllen, Schwamm und Stempel. ↩️ macht den letzten Schritt rückgängig.",
+    "Mit „⛶ Ganzer Bildschirm“ wird die Malfläche größer. Bilder werden automatisch unter „Meine Bilder“ gespeichert; mit 💾 kommen sie als Datei aufs Handy." ] },
+  { e: "💾", n: "Sicherung und Zurücksetzen", p: [
+    "Alles wird nur auf diesem Handy gespeichert. Damit nichts verloren geht, speicherst du unter ⚙️ → „Sicherung“ eine <b>Datei</b>. Dort lädst du sie auch wieder ein, zum Beispiel auf einem neuen Handy. Die App erinnert dich auch daran.",
+    "Unter ⚙️ kannst du den Fortschritt eines Kindes zurücksetzen (nur Lernfortschritt oder alles). „Zurückholen“ macht es rückgängig, bis du wieder zurücksetzt." ] },
+  { e: "📲", n: "App installieren, weitergeben, Updates", p: [
+    "<b>Android-App:</b> Installieren mit der APK-Datei. Den Link findest du unter ⚙️ → „App an andere schicken“. Falls das auf deinem Handy nicht geht, kannst du die App im Browser (Chrome) öffnen und mit ⋮ → „App installieren“ auf den Startbildschirm legen.",
+    "Mit „💬 Per WhatsApp schicken“ verschickst du die App an Familie und Freunde. Jedes Handy hat seinen eigenen Fortschritt.",
+    "<b>Updates:</b> Neue Inhalte kommen von selbst. Schließe die App ganz und öffne sie neu, falls noch die alte Version zu sehen ist. Was neu ist, steht unter „🆕 Was ist neu?“ – nach einem Update erscheint auch ein Hinweis." ] },
+  { e: "❓", n: "Wenn etwas nicht klappt", p: [
+    "<b>Kein Ton:</b> Lautstärke und „Töne“ unter ⚙️ prüfen. Zum Vorlesen braucht das Handy eine deutsche Stimme.",
+    "<b>Mikrofon geht nicht:</b> Erlaube das Mikrofon, wenn das Handy fragt (Android: Einstellungen → Apps → Lern-App → Berechtigungen). Sonst auf „Lieber antippen“ tippen.",
+    "<b>Alte Version sichtbar:</b> App ganz schließen (aus der Übersicht wegwischen) und neu öffnen.",
+    "<b>Neues Handy:</b> Auf dem alten Handy eine Sicherung speichern, auf dem neuen unter ⚙️ laden." ] }
+];
+
+const newsUnseen = () => { try { return localStorage.getItem("lernapp_seen") !== APP_VER; } catch (e) { return false; } };
+const newsMark = () => { try { localStorage.setItem("lernapp_seen", APP_VER); } catch (e) {} };
+
+function renderGuide() {
+  app().innerHTML = `<div class="wrap">
+    <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">📖 Anleitung</div></div>
+    <p class="muted" style="margin:6px 2px 12px">Alles Wichtige in einfachen Worten. Tippe auf ein Thema, um es aufzuklappen.</p>
+    ${GUIDE.map((g, i) => `<details class="gd"${i === 0 ? " open" : ""}><summary><span class="e">${g.e}</span>${g.n}</summary><div class="gd-b">${g.p.map(x => `<p>${x}</p>`).join("")}</div></details>`).join("")}
+    <button class="unit" data-go="news" style="--c:var(--sky);margin-top:14px"><span class="ic">🆕</span><span class="sp"><span class="n">Was ist neu?</span><span class="muted">Das ist in den neuen Versionen dazugekommen</span></span><span style="font-size:22px">›</span></button>
+    <p class="muted" style="text-align:center;margin-top:18px">Lern-App Klasse 1–6 · Version ${APP_VER}</p>
+  </div>`;
+}
+function renderNews() {
+  newsMark();
+  app().innerHTML = `<div class="wrap">
+    <div class="head"><button class="icon-btn" data-act="back" aria-label="Zurück">⬅️</button><div class="t">🆕 Was ist neu?</div></div>
+    <p class="muted" style="margin:6px 2px 12px">Du hast Version <b>${APP_VER}</b>. Oben steht das Neueste.</p>
+    ${CHANGELOG.map((c, i) => `<section class="card news${i === 0 ? " cur" : ""}"><div class="news-h"><b>Version ${c.v}</b>${c.d ? `<span class="muted">${c.d}</span>` : ""}${i === 0 ? `<span class="news-tag">aktuell</span>` : ""}</div><ul>${c.t.map(x => `<li>${x}</li>`).join("")}</ul></section>`).join("")}
+    <button class="unit" data-go="guide" style="--c:var(--sky);margin-top:6px"><span class="ic">📖</span><span class="sp"><span class="n">Anleitung</span><span class="muted">So funktioniert die App</span></span><span style="font-size:22px">›</span></button>
+  </div>`;
+}
+
+/* Nach einem Update einmal fragen, ob man sehen will, was neu ist (nicht bei ganz frischer Installation) */
+function newsPopup(tries = 0) {
+  let last = null;
+  try { last = localStorage.getItem("lernapp_seen"); } catch (e) { return; }
+  if (last === APP_VER) return;
+  if (!P()) { if (!(G.profiles && G.profiles.length)) newsMark(); return; } // noch kein Kind angelegt: nichts anzeigen
+  if (!last && !(G.profiles && G.profiles.length)) { newsMark(); return; }
+  if (SES || GAME || document.querySelector(".modal")) { if (tries < 20) setTimeout(() => newsPopup(tries + 1), 15000); return; }
+  newsMark();
+  const c = CHANGELOG[0];
+  ask(`🆕 <b>Neu in Version ${APP_VER}</b><br><small>${c.t.map(x => "• " + x).join("<br>")}</small>`, "Alles ansehen", "Später", "🎉")
+    .then(ok => { if (ok) go({ v: "news" }); });
+}
+setTimeout(newsPopup, 3000);
+
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.31.1";
+const APP_VER = "1.32.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -6431,6 +6592,8 @@ function render() {
   if (VIEW.v === "shop") return renderShop();
   if (VIEW.v === "house") return renderHouse();
   if (VIEW.v === "impr") return renderImpr();
+  if (VIEW.v === "guide") return renderGuide();
+  if (VIEW.v === "news") return renderNews();
   if (VIEW.v === "multi") return renderMulti();
   renderHome();
 }
@@ -6499,6 +6662,7 @@ function renderHome() {
       <button class="tile c-grn" data-go="prog"><span class="ic">🏆</span><span><b>Mein Fortschritt</b><small>Sterne und Sticker</small></span></button>
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
+    <div class="help-row"><button data-go="guide">📖 Anleitung</button><button data-go="news">🆕 Was ist neu?${newsUnseen() ? ' <i class="dot"></i>' : ""}</button></div>
     <button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button>
     <div class="sec"><h3>Andere Klassen</h3></div>
     <div class="muted">Du kannst auch Sachen aus anderen Klassen üben: Tippe auf ein Fach und dann oben auf die Klasse.</div>
@@ -6617,6 +6781,8 @@ function renderSet() {
       <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
     </div>
     <div class="sec"><h3>ℹ️ Über die App</h3></div>
+    <button class="unit" data-go="guide" style="--c:var(--grn, #4caf50)"><span class="ic">📖</span><span class="sp"><span class="n">Anleitung</span><span class="muted">So funktioniert die App</span></span><span style="font-size:22px">›</span></button>
+    <button class="unit" data-go="news" style="--c:var(--sun, #ffb020);margin-top:10px"><span class="ic">🆕</span><span class="sp"><span class="n">Was ist neu?</span><span class="muted">Neues in Version ${APP_VER}</span></span><span style="font-size:22px">›</span></button>
     <button class="unit" data-go="impr" style="--c:var(--sky)"><span class="ic">ℹ️</span><span class="sp"><span class="n">Über die App</span><span class="muted">Idee, Umsetzung, Datenschutz</span></span><span style="font-size:22px">›</span></button>
     <p class="muted" style="text-align:center;margin-top:22px">Lern-App Klasse 1–6 · Version ${APP_VER}${NATIVE ? " · Android-App" : ""}</p>
   </div>`;

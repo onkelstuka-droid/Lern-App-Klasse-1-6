@@ -59,6 +59,11 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
   - 1.31.1 (Nutzer kam aus dem Wohnzimmer nicht mehr zur Übersicht zurück): großer Knopf „⬅️ 🌳 Zurück zum Baum“ ganz unten im Zimmer (`.hz-tree-btn`, sticky, bleibt beim Scrollen sichtbar); Pfeil ⬅️ oben und Handy-Zurück-Taste führen im Zimmer erst zur Übersicht (`hGo()`: beim Betreten eines Zimmers aus der Übersicht `pushLayer`, `HLAYER`), erst dort zur Startseite.
   - Tapete/Boden je Zimmer; Bad hat von Anfang an Fliesen (`fl_fliesen` jetzt `free`). Die „Ins Haus / In den Garten“-Knöpfe (`.hz-go`) gibt es nicht mehr. `hIndoor()` (für season.js: drinnen keine Jahreszeiten-Effekte). Baumkrone wird im Herbst orange, im Winter blass (CSS).
 
+## Anleitung + Was ist neu (1.32, `src/help.js`, im Build vor app.js)
+- Wunsch: Anleitung und Rubrik „Was ist neu?“, damit man bei jeder Version sieht, was dazukam. `GUIDE` (11 aufklappbare Themen, `renderGuide`, `VIEW.v = "guide"`) und `CHANGELOG` (neueste zuerst, `renderNews`, `VIEW.v = "news"`). Zugang: zwei Knöpfe auf der Startseite (roter Punkt bei ungesehenem Update, `newsUnseen()`) und in den Einstellungen über „Über die App“.
+- Nach einem Update fragt `newsPopup()` einmal (localStorage `lernapp_seen` = APP_VER; nicht bei frischer Installation, nicht in Übung/Spiel).
+- **REGEL: Bei JEDER neuen Version einen Eintrag oben in `CHANGELOG` ergänzen (einfache Sätze) und die `GUIDE` anpassen, wenn sich Erklärtes ändert.**
+
 ## Schreiben mit dem Finger (glyphs.js)
 - `GLY`: Druckschrift A–Z, Ä Ö Ü, a–z, ä ö ü ß, 0–9 als SVG-Striche in Schreibreihenfolge. Lineatur: Oberlinie 10, Mittellinie 40, Grundlinie 70, Unterlinie 92.
 - Vorlage zeigt grüne Startpunkte mit Nummer und Richtungspfeil; „Zeig mir“ malt die Striche vor.
