@@ -2,6 +2,7 @@
    Speicher: localStorage „denksport_v1“ = {cfg:{group,name,sol,big,skip}, mappe:[{id,seed}], cat, tip}
    Drucken: Blätter werden in #print geschrieben, dann window.print() → „Als PDF speichern“. */
 
+const APP_VER = "1.5"; // Versionsnummer – bei jeder Änderung erhöhen (wird oben, unten und in den Einstellungen angezeigt)
 const KEY = "denksport_v1";
 const ST = Object.assign({ cfg: { group: "", name: true, sol: true, big: false, skip: true }, mappe: [], cat: "all", tip: true }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
@@ -87,12 +88,13 @@ function listHtml() {
   const q = QUERY.trim().toLowerCase();
   const list = SHEETS.filter(s => (ST.cat === "all" || s.cat === ST.cat) && (!q || (s.title + " " + s.desc + " " + numOf(s)).toLowerCase().includes(q)));
   const cfg = ST.cfg;
-  return `<header><div class="hrow"><h1>🧠 Lernspiele für Senioren</h1><button class="gear" data-go="settings" aria-label="Einstellungen">⚙️<span>Einstellungen</span></button></div><p>${SHEETS.length} Rätsel- und Spielblätter zum Ausdrucken – mit Lösungen. Jedes Blatt kann immer wieder neu gemischt werden.</p></header>
+  return `<header><div class="hrow"><h1>🧠 Lernspiele für Senioren</h1><button class="gear" data-go="settings" aria-label="Einstellungen">⚙️<span>Einstellungen</span></button></div><p>${SHEETS.length} Rätsel- und Spielblätter zum Ausdrucken – mit Lösungen. Jedes Blatt kann immer wieder neu gemischt werden. <span class="ver">Version ${APP_VER}</span></p></header>
+<button class="share-home" data-act="share-wa">💬 App per WhatsApp an andere schicken</button>
 ${ST.tip ? `<div class="tip"><b>So wird ein PDF daraus:</b> Blatt ansehen → <b>🖨️ Drucken / PDF</b> → im Fenster oben bei „Drucker“ <b>„Als PDF speichern“</b> wählen → runder PDF-Knopf. Die Datei liegt dann unter „Downloads“. Oder gleich einen Drucker wählen.<br><b>Gedächtnis-Blätter</b> haben Vorder- und Rückseite: beidseitig drucken (oder zwei Blätter).<button class="x" data-act="tipoff" aria-label="Hinweis schließen">✖</button></div>` : ""}
 <div class="cats"><button class="chip${ST.cat === "all" ? " on" : ""}" data-cat="all">Alle (${SHEETS.length})</button>${CATS.map(c => `<button class="chip${ST.cat === c[0] ? " on" : ""}" data-cat="${c[0]}">${c[1]} ${c[2]} (${SHEETS.filter(s => s.cat === c[0]).length})</button>`).join("")}</div>
 <input id="q" class="search" type="search" placeholder="🔎 Suchen, z. B. Sudoku, Weihnachten, Nr. 12" value="${esc(QUERY)}">
 <div class="grid">${list.map(s => `<div class="card"><button class="open" data-show="${s.id}"><span class="ic">${s.icon}</span><span class="tx"><small>Nr. ${numOf(s)} · ${catOf(s.cat)[2]}</small><b>${esc(s.title)}</b><span>${esc(s.desc)}</span></span></button><button class="add${inMappe(s.id) ? " on" : ""}" data-add="${s.id}" aria-label="In die Mappe">${inMappe(s.id) ? "✓" : "＋"}</button></div>`).join("") || "<p>Nichts gefunden.</p>"}</div>
-<footer>Lernspiele für Senioren · kostenlos · Inhalte werden auf diesem Gerät erzeugt, nichts wird verschickt.</footer>${bar()}`;
+<footer>Lernspiele für Senioren · Version ${APP_VER} · kostenlos · Inhalte werden auf diesem Gerät erzeugt, nichts wird verschickt.</footer>${bar()}`;
 }
 /* Einstellungen (Wunsch 08.12.2026: „Einstellungsknopf, wo ich auch die App per WhatsApp teilen kann“) */
 function settingsHtml() {
@@ -111,7 +113,7 @@ ${SHOW_INST ? `<div class="tip">${PROMPT ? "" : "<b>So wird es eine App:</b> In 
 <label class="ck"><input type="checkbox" data-cfg="big"${cfg.big ? " checked" : ""}> Größere Schrift</label>
 <label class="ck"><input type="checkbox" data-cfg="skip"${cfg.skip ? " checked" : ""}> Bei „A bis Z“ die schweren Buchstaben Q, X, Y weglassen</label>
 <div class="approw"><button class="b2" data-act="help">❓ Hilfe zum Drucken</button>${ST.tip ? "" : '<button class="b2" data-act="tipon">💡 PDF-Hinweis wieder zeigen</button>'}</div></div>
-<div class="set sbox"><h3>ℹ️ Über die App</h3><p class="hint">Lernspiele für Senioren · kostenlos, ohne Anmeldung und ohne Werbung. Die Blätter werden auf diesem Gerät erzeugt, es wird nichts verschickt. Idee: Hans-Jürgen S. · Umsetzung: Claude (Anthropic).</p></div>`;
+<div class="set sbox"><h3>ℹ️ Über die App</h3><p class="hint">Lernspiele für Senioren · kostenlos, ohne Anmeldung und ohne Werbung. Die Blätter werden auf diesem Gerät erzeugt, es wird nichts verschickt. Idee: Hans-Jürgen S. · Umsetzung: Claude (Anthropic).</p><p class="ver big">Version ${APP_VER}</p></div>`;
 }
 function showHtml() {
   const s = byId(VIEW.id), d = build(VIEW.id, VIEW.seed), inm = ST.mappe.find(m => m.id === s.id && m.seed === VIEW.seed);
