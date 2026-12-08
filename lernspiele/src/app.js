@@ -51,7 +51,9 @@ function listHtml() {
   const q = QUERY.trim().toLowerCase();
   const list = SHEETS.filter(s => (ST.cat === "all" || s.cat === ST.cat) && (!q || (s.title + " " + s.desc + " " + numOf(s)).toLowerCase().includes(q)));
   const cfg = ST.cfg;
-  return `<header><h1>🧠 Lernspiele für Senioren</h1><p>${SHEETS.length} Rätsel- und Spielblätter zum Ausdrucken – mit Lösungen. Jedes Blatt kann immer wieder neu gemischt werden.</p></header>
+  return `<header><h1>🧠 Lernspiele für Senioren</h1><p>${SHEETS.length} Rätsel- und Spielblätter zum Ausdrucken – mit Lösungen. Jedes Blatt kann immer wieder neu gemischt werden.</p>
+<div class="approw">${isApp() ? "" : '<button class="b2" data-act="install">📲 Als App installieren</button>'}<button class="b2 wa" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="b2" data-act="share">📤 Anders teilen</button></div>
+${SHOW_INST ? `<div class="tip">${PROMPT ? "" : "<b>So wird es eine App:</b> In Chrome oben rechts auf <b>⋮</b> tippen → <b>„App installieren“</b> (oder „Zum Startbildschirm hinzufügen“). Danach ist „Lernspiele“ mit eigenem Symbol auf dem Startbildschirm und funktioniert auch ohne Internet."}<button class="x" data-act="instoff" aria-label="Hinweis schließen">✖</button></div>` : ""}</header>
 ${ST.tip ? `<div class="tip"><b>So wird ein PDF daraus:</b> Blatt ansehen → <b>🖨️ Drucken / PDF</b> → im Fenster oben bei „Drucker“ <b>„Als PDF speichern“</b> wählen → runder PDF-Knopf. Die Datei liegt dann unter „Downloads“. Oder gleich einen Drucker wählen.<br><b>Gedächtnis-Blätter</b> haben Vorder- und Rückseite: beidseitig drucken (oder zwei Blätter).<button class="x" data-act="tipoff" aria-label="Hinweis schließen">✖</button></div>` : ""}
 <details class="set"><summary>⚙️ Einstellungen für den Druck</summary>
 <label>Überschrift oben auf jedem Blatt (z. B. Name der Gruppe)<input id="grp" value="${esc(cfg.group)}" placeholder="z. B. Seniorensport Dienstag"></label>
@@ -90,6 +92,42 @@ function surprise() {
   save(); VIEW = { v: "mappe" }; render(); scrollTo(0, 0);
 }
 
+/* ---------- Als App installieren + weitergeben ---------- */
+const WEB_URL = "https://onkelstuka-droid.github.io/Lern-App-Klasse-1-6/lernspiele/";
+let PROMPT = null, SHOW_INST = false;
+const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); PROMPT = e; });
+addEventListener("appinstalled", () => { PROMPT = null; SHOW_INST = false; toast("✅ Installiert – „Lernspiele“ ist jetzt auf dem Startbildschirm."); render(); });
+async function install() {
+  if (PROMPT) { PROMPT.prompt(); try { await PROMPT.userChoice; } catch (e) { } PROMPT = null; return; }
+  SHOW_INST = true; render();
+}
+const shareMsg = () => `Hallo! 👋 Hier sind die „Lernspiele für Senioren“ – über 270 Rätsel- und Spielblätter zum Ausdrucken (Stadt–Land–Fluss, Gedächtnis, Wörter bilden, Sudoku, Quiz …), mit Lösungen. Kostenlos, ohne Anmeldung, ohne Werbung:
+
+${WEB_URL}
+
+📲 Als App: Link in Chrome öffnen → oben ⋮ → „App installieren“.`;
+/* Direkt in WhatsApp (Kontaktliste), NICHT über die Internetseite wa.me:
+   Android: intent://-Link mit Paket com.whatsapp → öffnet WhatsApp „Senden an …“; nur wenn WhatsApp fehlt, nimmt Chrome die Ersatz-Seite.
+   Andere Geräte: whatsapp://send, nach 1,5 s wa.me, falls die Seite noch sichtbar ist. */
+function shareWhatsApp() {
+  const t = encodeURIComponent(shareMsg()), web = "https://wa.me/?text=" + t, app = "whatsapp://send?text=" + t;
+  if (/Android/i.test(navigator.userAgent)) { location.href = `intent://send?text=${t}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`; return; }
+  let left = false; const hid = () => { if (document.hidden) left = true; };
+  document.addEventListener("visibilitychange", hid);
+  location.href = app;
+  setTimeout(() => { document.removeEventListener("visibilitychange", hid); if (!left && !document.hidden) window.open(web, "_blank"); }, 1500);
+}
+async function shareOther() {
+  const text = shareMsg();
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Nachricht kopiert – jetzt z. B. in WhatsApp oder eine SMS einfügen."); } catch (e) { toast("Bitte den Link abschreiben: " + WEB_URL); }
+}
+function toast(msg) {
+  let el = $("#toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+  el.textContent = msg; el.className = "show"; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "", 4000);
+}
+
 /* ---------- Bedienung ---------- */
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
@@ -108,6 +146,10 @@ document.addEventListener("click", e => {
   else if (d.act === "printall") doPrint(ST.mappe, `Lernspiele-Mappe-${today()}`);
   else if (d.act === "clear") { if (d.sure) { ST.mappe = []; save(); render(); } else { d.sure = "1"; t.textContent = "❗ Wirklich leeren? Nochmal tippen"; } }
   else if (d.act === "surprise") surprise();
+  else if (d.act === "install") install();
+  else if (d.act === "instoff") { SHOW_INST = false; render(); }
+  else if (d.act === "share-wa") shareWhatsApp();
+  else if (d.act === "share") shareOther();
 });
 document.addEventListener("change", e => {
   const t = e.target;
