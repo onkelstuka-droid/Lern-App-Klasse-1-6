@@ -1,4 +1,4 @@
-/* ======================= DENKSPORT: BLÄTTER =======================
+/* ======================= LERNSPIELE FÜR SENIOREN: BLÄTTER =======================
    Jedes Blatt: SH(id, Gruppe, Symbol, Titel, Beschreibung, gen, {leader, fix})
    gen(r) bekommt einen Zufallsgenerator (fester Startwert → gleiche Vorschau und gleicher Druck)
    und liefert {pages:[{instr, body}], sol: HTML oder null}. */

@@ -1,4 +1,4 @@
-/* ======================= DENKSPORT: INHALTE =======================
+/* ======================= LERNSPIELE FÜR SENIOREN: INHALTE =======================
    Zusätzlich zu den Inhalten von Kopf-Fit (../kopf-fit/src/data.js: SPRICH_L, LIEDER_L, GEGEN_L, PAARE_L,
    SAETZE_L, DAMALS_L, MAERCHEN_L, WISSEN_L, BILDER, GRUPPEN, ABLAUF, WAREN, TAGE, MONATE).
    Alle Namen hier beginnen mit D_, damit nichts mit Kopf-Fit zusammenstößt. */
