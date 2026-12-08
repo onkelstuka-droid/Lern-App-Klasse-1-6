@@ -29,12 +29,43 @@ function docFor(list) {
   const parts = list.map(m => build(m.id, m.seed));
   return parts.map(p => p.pages).join("") + (ST.cfg.sol ? solSection(parts.map(p => p.sol)) : "");
 }
+/* Drucken (Fix 08.12.2026, Nutzer: „Drucker nicht gefunden, geschlossen – danach öffnet sich nichts mehr“):
+   Chrome sperrt window.print() nach einem abgebrochenen Druck für 2 s, bei jedem weiteren Abbruch doppelt so lange (bis 32 s).
+   Darum: print() sofort im Tippen aufrufen (nicht erst nach Schrift-Laden), prüfen ob das Druckfenster kam
+   (beforeprint / Seite verliert Fokus) – sonst Hilfe-Fenster mit „Nochmal versuchen“ und Tipps zum Drucker. */
+let PRINT_SEEN = false, LAST_PRINT = null;
+const seen = () => { PRINT_SEEN = true; };
+addEventListener("beforeprint", seen); addEventListener("blur", seen);
+document.addEventListener("visibilitychange", () => { if (document.hidden) seen(); });
+addEventListener("afterprint", () => { if (LAST_PRINT) document.title = "Lernspiele für Senioren"; });
 function doPrint(list, name) {
   $("#print").innerHTML = docFor(list);
-  const old = document.title;
   document.title = name;
-  const go = () => { window.print(); setTimeout(() => { document.title = old; }, 1500); };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 250));
+  LAST_PRINT = { list, name }; PRINT_SEEN = false; closeHelp();
+  const t0 = Date.now();
+  try { window.print(); } catch (e) { }
+  if (Date.now() - t0 > 400) PRINT_SEEN = true; // Druckfenster hat die Seite angehalten = es war offen
+  setTimeout(() => { if (!PRINT_SEEN && !document.hidden) printHelp(true); }, 1600);
+}
+let HELP_T = null;
+function closeHelp() { const m = $("#modal"); if (m) m.remove(); clearInterval(HELP_T); }
+function printHelp(failed) {
+  closeHelp();
+  const m = document.createElement("div"); m.id = "modal";
+  m.innerHTML = `<div class="mbox">${failed ? `<h3>🖨️ Das Druckfenster ist nicht aufgegangen</h3>
+<p>Nach dem <b>Schließen/Abbrechen</b> sperrt Chrome das Drucken für kurze Zeit – je öfter abgebrochen wurde, desto länger (bis zu einer halben Minute). Das ist kein Fehler der App.</p>
+<p class="cd">⏳ Bitte noch <b id="cdn">30</b> Sekunden warten, dann:</p>
+<button class="b1" data-act="reprint">🖨️ Nochmal versuchen</button>` : `<h3>🖨️ Hilfe zum Drucken</h3>`}
+<h4>Drucker wird nicht gefunden?</h4>
+<ul><li>Handy und Drucker müssen im <b>gleichen WLAN</b> sein (Drucker kurz aus- und wieder einschalten hilft oft).</li>
+<li>Android braucht einen <b>Druckdienst</b>: Handy-Einstellungen → „Verbundene Geräte“ → „Verbindungseinstellungen“ → <b>„Drucken“</b> → „Standard-Druckdienst“ einschalten. Findet der nichts, im Play Store das Druck-Plugin des Herstellers laden (z. B. „HP Print Service Plugin“, „Canon Print Service“, „Epson Print Enabler“, „Brother Print Service Plugin“) oder „Mopria Print Service“ – danach dort einschalten.</li>
+<li>Danach im Druckfenster oben auf den Druckernamen tippen → „Alle Drucker …“ → Drucker auswählen.</li></ul>
+<h4>Erst als PDF speichern (klappt immer)</h4>
+<ul><li>Im Druckfenster oben auf den Druckernamen tippen → <b>„Als PDF speichern“</b> → runder PDF-Knopf. Die Datei liegt unter „Downloads“.</li>
+<li>Das PDF kann man dann mit der App des Druckers drucken (z. B. HP Smart, Epson Smart Panel, Canon PRINT) oder per WhatsApp an jemanden mit Drucker schicken.</li></ul>
+<button class="b2" data-act="helpclose">Schließen</button></div>`;
+  document.body.appendChild(m);
+  if (failed) { let n = 30; HELP_T = setInterval(() => { n--; const c = $("#cdn"); if (c) c.textContent = Math.max(0, n); if (n <= 0) { clearInterval(HELP_T); const p = $(".cd"); if (p) p.innerHTML = "✅ Jetzt sollte es klappen:"; } }, 1000); }
 }
 const today = () => new Date().toLocaleDateString("de-DE").replace(/\./g, "-");
 
@@ -44,6 +75,8 @@ function render() {
   if (VIEW.v === "show") app.innerHTML = showHtml();
   else if (VIEW.v === "mappe") app.innerHTML = mappeHtml();
   else app.innerHTML = listHtml();
+  // auch Drucken über das Chrome-Menü (⋮ → Teilen → Drucken) druckt das geöffnete Blatt bzw. die Mappe
+  $("#print").innerHTML = VIEW.v === "show" ? docFor([{ id: VIEW.id, seed: VIEW.seed }]) : VIEW.v === "mappe" && ST.mappe.length ? docFor(ST.mappe) : '<section class="pg"><h1>Bitte zuerst ein Blatt öffnen</h1><p>Auf der Startseite ein Blatt antippen und dann „🖨️ Drucken / PDF“.</p></section>';
   fitPreview();
 }
 const bar = () => `<div class="bar"><button class="b2" data-go="mappe">📁 Mappe <b>${ST.mappe.length}</b></button><button class="b2" data-act="surprise">🎲 Überraschungs-Mappe</button></div>`;
@@ -71,7 +104,7 @@ function showHtml() {
   const s = byId(VIEW.id), d = build(VIEW.id, VIEW.seed), inm = ST.mappe.find(m => m.id === s.id && m.seed === VIEW.seed);
   return `<div class="top"><button class="b2" data-go="list">⬅️ Zurück</button><span>Nr. ${numOf(s)}</span></div>
 <h2 class="ttl">${s.icon} ${esc(s.title)}</h2>
-<div class="acts"><button class="b1" data-act="print1">🖨️ Drucken / PDF</button>${s.fix ? "" : '<button class="b2" data-act="reseed">🔀 Neue Variante</button>'}<button class="b2${inm ? " on" : ""}" data-act="addcur">${inm ? "✓ In der Mappe" : "➕ In die Mappe"}</button></div>
+<div class="acts"><button class="b1" data-act="print1">🖨️ Drucken / PDF</button><button class="b2" data-act="help">❓ Hilfe</button>${s.fix ? "" : '<button class="b2" data-act="reseed">🔀 Neue Variante</button>'}<button class="b2${inm ? " on" : ""}" data-act="addcur">${inm ? "✓ In der Mappe" : "➕ In die Mappe"}</button></div>
 <div class="pv">${d.pages}${ST.cfg.sol && d.sol ? solSection([d.sol]) : ""}</div>${bar()}`;
 }
 function mappeHtml() {
@@ -79,7 +112,7 @@ function mappeHtml() {
 <h2 class="ttl">📁 Meine Mappe</h2>
 <p class="hint">Mehrere Blätter auf einmal drucken – zum Beispiel alles für die nächste Gruppenstunde. Die Lösungen kommen gesammelt ans Ende.</p>
 ${ST.mappe.length ? `<ol class="mlist">${ST.mappe.map((m, i) => { const s = byId(m.id); return s ? `<li><span>${s.icon} <b>Nr. ${numOf(s)}</b> ${esc(s.title)}</span><span class="mb"><button data-mv="${i},-1" aria-label="Nach oben">▲</button><button data-mv="${i},1" aria-label="Nach unten">▼</button><button data-see="${i}" aria-label="Ansehen">👁️</button><button data-del="${i}" aria-label="Entfernen">✖</button></span></li>` : ""; }).join("")}</ol>
-<div class="acts"><button class="b1" data-act="printall">🖨️ Alles drucken / PDF</button><button class="b2" data-act="clear">🗑️ Mappe leeren</button></div>` : `<p class="hint">Die Mappe ist leer. Tippen Sie in der Liste auf <b>＋</b> neben einem Blatt – oder lassen Sie sich überraschen:</p>`}
+<div class="acts"><button class="b1" data-act="printall">🖨️ Alles drucken / PDF</button><button class="b2" data-act="help">❓ Hilfe</button><button class="b2" data-act="clear">🗑️ Mappe leeren</button></div>` : `<p class="hint">Die Mappe ist leer. Tippen Sie in der Liste auf <b>＋</b> neben einem Blatt – oder lassen Sie sich überraschen:</p>`}
 <div class="acts"><button class="b2" data-act="surprise">🎲 Überraschungs-Mappe (6 Blätter)</button></div>
 ${ST.mappe.length ? `<details class="set"><summary>👁️ Vorschau der ganzen Mappe</summary><div class="pv">${docFor(ST.mappe)}</div></details>` : ""}`;
 }
@@ -147,6 +180,9 @@ document.addEventListener("click", e => {
   else if (d.act === "clear") { if (d.sure) { ST.mappe = []; save(); render(); } else { d.sure = "1"; t.textContent = "❗ Wirklich leeren? Nochmal tippen"; } }
   else if (d.act === "surprise") surprise();
   else if (d.act === "install") install();
+  else if (d.act === "help") printHelp(false);
+  else if (d.act === "helpclose") closeHelp();
+  else if (d.act === "reprint") { if (LAST_PRINT) doPrint(LAST_PRINT.list, LAST_PRINT.name); }
   else if (d.act === "instoff") { SHOW_INST = false; render(); }
   else if (d.act === "share-wa") shareWhatsApp();
   else if (d.act === "share") shareOther();
