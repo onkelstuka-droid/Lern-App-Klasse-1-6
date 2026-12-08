@@ -62,6 +62,7 @@ footer { text-align: center; color: #8894a0; font-size: .8em; margin: 26px 0; }
 #modal .mbox { background: #fff; border-radius: 16px; padding: 16px 18px; max-width: 560px; width: 100%; font-size: .95em; }
 #modal h3 { margin: 0 0 8px; } #modal h4 { margin: 14px 0 4px; } #modal ul { margin: 0; padding-left: 1.2em; } #modal li { margin: 4px 0; }
 #modal .b1, #modal .b2 { width: 100%; margin-top: 10px; }
+.phint { font-size: .85em; color: #6b4f00; background: #fff8d6; border-radius: 10px; padding: 6px 10px; margin: -4px 0 12px; }
 .cd { background: #fff8d6; border-radius: 10px; padding: 8px 10px; }
 @media print { #toast, #modal { display: none !important; } }
 
@@ -255,7 +256,7 @@ table.strike td.cnt { border: 1.3px solid #000; width: 12mm; }
 }
 .pg.big table.abc td { padding: 0 2mm; line-height: 1.05; }
 </style>
-<script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
 <div id="app"></div>
 <div id="print"></div>
@@ -1831,7 +1832,9 @@ function printHelp(failed) {
 <p class="cd">⏳ Bitte noch <b id="cdn">30</b> Sekunden warten, dann:</p>
 <button class="b1" data-act="reprint">🖨️ Nochmal versuchen</button>` : `<h3>🖨️ Hilfe zum Drucken</h3>`}
 <h4>Drucker wird nicht gefunden?</h4>
-<ul><li>Handy und Drucker müssen im <b>gleichen WLAN</b> sein (Drucker kurz aus- und wieder einschalten hilft oft).</li>
+<ul><li><b>Ist das Handy im WLAN?</b> Oben in der Handy-Leiste muss das WLAN-Zeichen (Fächer) zu sehen sein – steht dort nur „5G“, „LTE“ oder „4G“, ist das Handy im Mobilfunk und findet den Drucker zu Hause nicht. Dann WLAN einschalten.</li>
+<li>Steht am Drucker „Tiefschlaf“: eine Taste am Drucker drücken, damit er aufwacht, dann nochmal drucken.</li>
+<li>Handy und Drucker müssen im <b>gleichen WLAN</b> sein (Drucker kurz aus- und wieder einschalten hilft oft).</li>
 <li>Android braucht einen <b>Druckdienst</b>: Handy-Einstellungen → „Verbundene Geräte“ → „Verbindungseinstellungen“ → <b>„Drucken“</b> → „Standard-Druckdienst“ einschalten. Findet der nichts, im Play Store das Druck-Plugin des Herstellers laden (z. B. „HP Print Service Plugin“, „Canon Print Service“, „Epson Print Enabler“, „Brother Print Service Plugin“) oder „Mopria Print Service“ – danach dort einschalten.</li>
 <li>Danach im Druckfenster oben auf den Druckernamen tippen → „Alle Drucker …“ → Drucker auswählen.</li></ul>
 <h4>Erst als PDF speichern (klappt immer)</h4>
@@ -1879,6 +1882,7 @@ function showHtml() {
   return `<div class="top"><button class="b2" data-go="list">⬅️ Zurück</button><span>Nr. ${numOf(s)}</span></div>
 <h2 class="ttl">${s.icon} ${esc(s.title)}</h2>
 <div class="acts"><button class="b1" data-act="print1">🖨️ Drucken / PDF</button><button class="b2" data-act="help">❓ Hilfe</button>${s.fix ? "" : '<button class="b2" data-act="reseed">🔀 Neue Variante</button>'}<button class="b2${inm ? " on" : ""}" data-act="addcur">${inm ? "✓ In der Mappe" : "➕ In die Mappe"}</button></div>
+<p class="phint">Kommt nach dem Tippen nichts? Nach „Abbrechen“ sperrt Chrome das Drucken kurz – bis zu einer halben Minute. Einfach etwas warten und nochmal tippen.</p>
 <div class="pv">${d.pages}${ST.cfg.sol && d.sol ? solSection([d.sol]) : ""}</div>${bar()}`;
 }
 function mappeHtml() {
