@@ -66,7 +66,7 @@ self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("lernapp-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
   if(u.origin!==location.origin&&!/^fonts\\.(googleapis|gstatic)\\.com$/.test(u.hostname))return; // z. B. GitHub-Abfrage nach neuer App-Version: nie zwischenspeichern
-  if(u.origin===location.origin&&u.pathname.includes("/kopf-fit/"))return; // Kopf-Fit (Unterordner) hat einen eigenen Offline-Speicher
+  if(u.origin===location.origin&&/\\/(kopf-fit|denksport)\\//.test(u.pathname))return; // Kopf-Fit und Denksport (Unterordner) gehören nicht zur Lern-App
   if(r.mode==="navigate"||u.pathname.endsWith("/index.html")){ // Seite: erst online (für Updates), sonst aus dem Speicher
     e.respondWith(fetch(r.url,{cache:"no-store"}).then(res=>{if(!res.ok)throw 0;const c=res.clone();caches.open(CACHE).then(x=>x.put("index.html",c));return res}).catch(()=>caches.match("index.html")));return}
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res})))});
