@@ -53,6 +53,12 @@ header p { margin: 0 0 12px; color: #4a5866; }
 .mb button { border: 1px solid #ccd; background: #fff; border-radius: 8px; padding: 5px 9px; margin-left: 3px; }
 footer { text-align: center; color: #8894a0; font-size: .8em; margin: 26px 0; }
 
+.hrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.gear { flex: none; display: flex; flex-direction: column; align-items: center; border: 2px solid #cfd8e3; background: #fff; border-radius: 14px; padding: 4px 8px; font-size: 1.5em; line-height: 1.1; margin-top: 4px; }
+.gear span { font-size: .45em; font-weight: 700; color: var(--blue); }
+.sbox h3 { margin: 4px 0 6px; }
+.sbox .hint { margin: 0 0 10px; font-size: .95em; }
+.link { font-size: .8em; color: #6b7886; word-break: break-all; margin: 6px 0 2px; }
 .approw { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .approw .b2 { flex: 1 1 150px; }
 .b2.wa { background: #25d366; border-color: #1ea952; color: #fff; }
@@ -1851,6 +1857,7 @@ function render() {
   const app = $("#app");
   if (VIEW.v === "show") app.innerHTML = showHtml();
   else if (VIEW.v === "mappe") app.innerHTML = mappeHtml();
+  else if (VIEW.v === "settings") app.innerHTML = settingsHtml();
   else app.innerHTML = listHtml();
   // auch Drucken über das Chrome-Menü (⋮ → Teilen → Drucken) druckt das geöffnete Blatt bzw. die Mappe
   $("#print").innerHTML = VIEW.v === "show" ? docFor([{ id: VIEW.id, seed: VIEW.seed }]) : VIEW.v === "mappe" && ST.mappe.length ? docFor(ST.mappe) : '<section class="pg"><h1>Bitte zuerst ein Blatt öffnen</h1><p>Auf der Startseite ein Blatt antippen und dann „🖨️ Drucken / PDF“.</p></section>';
@@ -1861,21 +1868,31 @@ function listHtml() {
   const q = QUERY.trim().toLowerCase();
   const list = SHEETS.filter(s => (ST.cat === "all" || s.cat === ST.cat) && (!q || (s.title + " " + s.desc + " " + numOf(s)).toLowerCase().includes(q)));
   const cfg = ST.cfg;
-  return `<header><h1>🧠 Lernspiele für Senioren</h1><p>${SHEETS.length} Rätsel- und Spielblätter zum Ausdrucken – mit Lösungen. Jedes Blatt kann immer wieder neu gemischt werden.</p>
-<div class="approw">${isApp() ? "" : '<button class="b2" data-act="install">📲 Als App installieren</button>'}<button class="b2 wa" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="b2" data-act="share">📤 Anders teilen</button></div>
-${SHOW_INST ? `<div class="tip">${PROMPT ? "" : "<b>So wird es eine App:</b> In Chrome oben rechts auf <b>⋮</b> tippen → <b>„App installieren“</b> (oder „Zum Startbildschirm hinzufügen“). Danach ist „Lernspiele“ mit eigenem Symbol auf dem Startbildschirm und funktioniert auch ohne Internet."}<button class="x" data-act="instoff" aria-label="Hinweis schließen">✖</button></div>` : ""}</header>
+  return `<header><div class="hrow"><h1>🧠 Lernspiele für Senioren</h1><button class="gear" data-go="settings" aria-label="Einstellungen">⚙️<span>Einstellungen</span></button></div><p>${SHEETS.length} Rätsel- und Spielblätter zum Ausdrucken – mit Lösungen. Jedes Blatt kann immer wieder neu gemischt werden.</p></header>
 ${ST.tip ? `<div class="tip"><b>So wird ein PDF daraus:</b> Blatt ansehen → <b>🖨️ Drucken / PDF</b> → im Fenster oben bei „Drucker“ <b>„Als PDF speichern“</b> wählen → runder PDF-Knopf. Die Datei liegt dann unter „Downloads“. Oder gleich einen Drucker wählen.<br><b>Gedächtnis-Blätter</b> haben Vorder- und Rückseite: beidseitig drucken (oder zwei Blätter).<button class="x" data-act="tipoff" aria-label="Hinweis schließen">✖</button></div>` : ""}
-<details class="set"><summary>⚙️ Einstellungen für den Druck</summary>
+<div class="cats"><button class="chip${ST.cat === "all" ? " on" : ""}" data-cat="all">Alle (${SHEETS.length})</button>${CATS.map(c => `<button class="chip${ST.cat === c[0] ? " on" : ""}" data-cat="${c[0]}">${c[1]} ${c[2]} (${SHEETS.filter(s => s.cat === c[0]).length})</button>`).join("")}</div>
+<input id="q" class="search" type="search" placeholder="🔎 Suchen, z. B. Sudoku, Weihnachten, Nr. 12" value="${esc(QUERY)}">
+<div class="grid">${list.map(s => `<div class="card"><button class="open" data-show="${s.id}"><span class="ic">${s.icon}</span><span class="tx"><small>Nr. ${numOf(s)} · ${catOf(s.cat)[2]}</small><b>${esc(s.title)}</b><span>${esc(s.desc)}</span></span></button><button class="add${inMappe(s.id) ? " on" : ""}" data-add="${s.id}" aria-label="In die Mappe">${inMappe(s.id) ? "✓" : "＋"}</button></div>`).join("") || "<p>Nichts gefunden.</p>"}</div>
+<footer>Lernspiele für Senioren · kostenlos · Inhalte werden auf diesem Gerät erzeugt, nichts wird verschickt.</footer>${bar()}`;
+}
+/* Einstellungen (Wunsch 08.12.2026: „Einstellungsknopf, wo ich auch die App per WhatsApp teilen kann“) */
+function settingsHtml() {
+  const cfg = ST.cfg;
+  return `<div class="top"><button class="b2" data-go="list">⬅️ Zurück</button><span></span></div>
+<h2 class="ttl">⚙️ Einstellungen</h2>
+<div class="set sbox"><h3>📲 App weitergeben</h3><p class="hint">Schicken Sie die Lernspiele an Familie, Freunde oder andere Übungsleiter. „Per WhatsApp“ öffnet direkt WhatsApp mit Ihrer Kontaktliste.</p>
+<div class="approw"><button class="b2 wa" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="b2" data-act="share">📤 Anders teilen</button></div>
+<p class="link">${WEB_URL}</p></div>
+${isApp() ? "" : `<div class="set sbox"><h3>📱 Als App auf dem Handy</h3><p class="hint">Mit eigenem Symbol auf dem Startbildschirm – funktioniert auch ohne Internet.</p><div class="approw"><button class="b2" data-act="install">📲 Als App installieren</button></div>
+${SHOW_INST ? `<div class="tip">${PROMPT ? "" : "<b>So wird es eine App:</b> In Chrome oben rechts auf <b>⋮</b> tippen → <b>„App installieren“</b> (oder „Zum Startbildschirm hinzufügen“). Danach ist „Lernspiele“ mit eigenem Symbol auf dem Startbildschirm und funktioniert auch ohne Internet."}<button class="x" data-act="instoff" aria-label="Hinweis schließen">✖</button></div>` : ""}</div>`}
+<div class="set sbox"><h3>🖨️ Drucken</h3>
 <label>Überschrift oben auf jedem Blatt (z. B. Name der Gruppe)<input id="grp" value="${esc(cfg.group)}" placeholder="z. B. Seniorensport Dienstag"></label>
 <label class="ck"><input type="checkbox" data-cfg="name"${cfg.name ? " checked" : ""}> Zeile für Name und Datum</label>
 <label class="ck"><input type="checkbox" data-cfg="sol"${cfg.sol ? " checked" : ""}> Lösungen hinten anhängen (für die Leitung)</label>
 <label class="ck"><input type="checkbox" data-cfg="big"${cfg.big ? " checked" : ""}> Größere Schrift</label>
 <label class="ck"><input type="checkbox" data-cfg="skip"${cfg.skip ? " checked" : ""}> Bei „A bis Z“ die schweren Buchstaben Q, X, Y weglassen</label>
-</details>
-<div class="cats"><button class="chip${ST.cat === "all" ? " on" : ""}" data-cat="all">Alle (${SHEETS.length})</button>${CATS.map(c => `<button class="chip${ST.cat === c[0] ? " on" : ""}" data-cat="${c[0]}">${c[1]} ${c[2]} (${SHEETS.filter(s => s.cat === c[0]).length})</button>`).join("")}</div>
-<input id="q" class="search" type="search" placeholder="🔎 Suchen, z. B. Sudoku, Weihnachten, Nr. 12" value="${esc(QUERY)}">
-<div class="grid">${list.map(s => `<div class="card"><button class="open" data-show="${s.id}"><span class="ic">${s.icon}</span><span class="tx"><small>Nr. ${numOf(s)} · ${catOf(s.cat)[2]}</small><b>${esc(s.title)}</b><span>${esc(s.desc)}</span></span></button><button class="add${inMappe(s.id) ? " on" : ""}" data-add="${s.id}" aria-label="In die Mappe">${inMappe(s.id) ? "✓" : "＋"}</button></div>`).join("") || "<p>Nichts gefunden.</p>"}</div>
-<footer>Lernspiele für Senioren · kostenlos · Inhalte werden auf diesem Gerät erzeugt, nichts wird verschickt.</footer>${bar()}`;
+<div class="approw"><button class="b2" data-act="help">❓ Hilfe zum Drucken</button>${ST.tip ? "" : '<button class="b2" data-act="tipon">💡 PDF-Hinweis wieder zeigen</button>'}</div></div>
+<div class="set sbox"><h3>ℹ️ Über die App</h3><p class="hint">Lernspiele für Senioren · kostenlos, ohne Anmeldung und ohne Werbung. Die Blätter werden auf diesem Gerät erzeugt, es wird nichts verschickt. Idee: Hans-Jürgen S. · Umsetzung: Claude (Anthropic).</p></div>`;
 }
 function showHtml() {
   const s = byId(VIEW.id), d = build(VIEW.id, VIEW.seed), inm = ST.mappe.find(m => m.id === s.id && m.seed === VIEW.seed);
@@ -1959,6 +1976,7 @@ document.addEventListener("click", e => {
   else if (d.act === "surprise") surprise();
   else if (d.act === "install") install();
   else if (d.act === "help") printHelp(false);
+  else if (d.act === "tipon") { ST.tip = true; save(); render(); }
   else if (d.act === "helpclose") closeHelp();
   else if (d.act === "reprint") { if (LAST_PRINT) doPrint(LAST_PRINT.list, LAST_PRINT.name); }
   else if (d.act === "instoff") { SHOW_INST = false; render(); }
