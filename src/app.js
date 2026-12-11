@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.32.0";
+const APP_VER = "1.33.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -417,7 +417,7 @@ function renderHome() {
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
     <div class="help-row"><button data-go="guide">📖 Anleitung</button><button data-go="news">🆕 Was ist neu?${newsUnseen() ? ' <i class="dot"></i>' : ""}</button></div>
-    <button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button>
+    <div class="share-row"><button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button><button class="share-home qr" data-act="share-qr" >🔳 App per QR-Code zeigen</button></div>
     <div class="sec"><h3>Andere Klassen</h3></div>
     <div class="muted">Du kannst auch Sachen aus anderen Klassen üben: Tippe auf ein Fach und dann oben auf die Klasse.</div>
     ${AREAS.some(a => !unitsFor(a.id, p.cls).length) ? `<div class="chips" style="margin-top:10px">${AREAS.filter(a => !unitsFor(a.id, p.cls).length).map(a => `<button class="chip" data-area="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>` : ""}
@@ -532,7 +532,8 @@ function renderSet() {
     <div class="card">
       <div class="muted">Schick die App z. B. per WhatsApp an Familie und Freunde. Sie ist kostenlos und braucht keine Anmeldung. Jedes Handy hat seine eigene App mit eigenem Fortschritt.</div>
       <div class="share-links"><b>📱 Android-App zum Installieren:</b><span>${APK_URL}</span><b>🌐 Falls das nicht geht – im Browser:</b><span>${WEB_URL}</span></div>
-      <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
+      <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-qr">🔳 QR-Code zeigen</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
+      <div class="muted" style="margin-top:8px">🔳 <b>QR-Code:</b> Das andere Handy scannt ihn einfach mit der Kamera – praktisch, wenn ihr nebeneinander sitzt.</div>
     </div>
     <div class="sec"><h3>ℹ️ Über die App</h3></div>
     <button class="unit" data-go="guide" style="--c:var(--grn, #4caf50)"><span class="ic">📖</span><span class="sp"><span class="n">Anleitung</span><span class="muted">So funktioniert die App</span></span><span style="font-size:22px">›</span></button>
@@ -659,6 +660,27 @@ function ask(msg, ok = "Ja", cancel = "Nein", icon = "🦉") {
     d.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b || e.target === d) { e.stopPropagation(); d.remove(); res(!!b && b.dataset.m === "1"); } });
     document.body.appendChild(d);
   });
+}
+/* QR-Code zeigen (1.33, Wunsch: „App auch anders teilen, per QR-Code“): das andere Handy scannt mit der Kamera.
+   Zwei Codes: Android-App (APK) und Browser-Link (geht auf jedem Handy, auch iPhone). Muster fertig in src/qr.js. */
+let QR_KEY = "apk";
+function showQR(key) {
+  if (key) QR_KEY = key;
+  let d = $("#qrModal");
+  const fresh = !d;
+  if (fresh) { d = document.createElement("div"); d.id = "qrModal"; d.className = "modal qr-modal"; document.body.appendChild(d); }
+  const apk = QR_KEY === "apk";
+  d.innerHTML = `<div class="modal-box qr-box"><div class="seg qr-seg"><button data-qr="apk" aria-pressed="${apk}">📱 Android-App</button><button data-qr="web" aria-pressed="${!apk}">🌐 Browser · iPhone</button></div>
+    <div class="qr-code">${qrSvg(QR_KEY)}</div>
+    <div class="qr-help">${apk
+      ? "📷 Mit der <b>Kamera</b> vom anderen Handy auf den Code halten und den Link antippen.<br>Dann die Datei öffnen → <b>„Installieren“</b>. Falls das Handy fragt: „Aus dieser Quelle zulassen“.<br><small>Nur für Android. Klappt es nicht? Oben „🌐 Browser“ wählen.</small>"
+      : "📷 Mit der <b>Kamera</b> auf den Code halten und den Link antippen – die App öffnet sich im Browser.<br>Das geht auf <b>jedem Handy</b>, auch iPhone und Tablet.<br><small>Tipp: Im Browser-Menü „Zum Startbildschirm“ bzw. „App installieren“ wählen.</small>"}</div>
+    <button class="btn green wide" data-qr="close">Fertig</button></div>`;
+  if (fresh) {
+    d.addEventListener("click", e => { const b = e.target.closest("[data-qr]"); if (e.target === d || (b && b.dataset.qr === "close")) { e.stopPropagation(); back(); return; } if (b) { e.stopPropagation(); showQR(b.dataset.qr); } });
+    pushLayer(() => { const m = $("#qrModal"); if (m) m.remove(); });
+    say(apk ? "Scanne den Code mit der Kamera vom anderen Handy." : "Scanne den Code mit der Kamera. Das geht auf jedem Handy.");
+  }
 }
 /* App weitergeben (1.20): Nachricht mit beiden Links – erst die Android-App (APK), darunter der Browser-Link,
    falls das Installieren nicht geht (z. B. Diensthandy mit Arbeitsprofil). */
@@ -1153,6 +1175,7 @@ document.addEventListener("click", e => {
     case "backup": return backup();
     case "restore": return $("#restoreFile").click();
     case "share-app": return shareApp();
+    case "share-qr": return showQR();
     case "share-wa": return shareWhatsApp();
   }
   if (!SES) return;

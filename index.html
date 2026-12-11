@@ -956,6 +956,18 @@ body[data-season="winter"] .tr-crown { filter: saturate(.35) brightness(1.3); }
 .news-tag { background: var(--sky); color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 13px; font-weight: 700; }
 .news ul { margin: 0; padding-left: 20px; }
 .news li { margin-bottom: 6px; font-size: 16px; line-height: 1.4; }
+
+/* ===== QR-Code zum Teilen 1.33 ===== */
+.share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.share-row .share-home { margin-top: 0; flex: 1 1 210px; min-width: 0; }
+.share-row .share-home.qr { flex: 1 1 auto; border-color: #4a5568; color: #2d3748; padding: 12px 14px; }
+.qr-box { width: min(380px, 100%); padding: 16px; }
+.qr-seg { margin: 0 0 12px; }
+.qr-seg button { font-size: 15px; }
+.qr-code { background: #fff; border-radius: 16px; padding: 4px; box-shadow: inset 0 0 0 2px var(--line); }
+.qr-svg { display: block; width: min(300px, 74vw); height: auto; margin: 0 auto; image-rendering: pixelated; }
+.qr-help { font-size: 16px; line-height: 1.4; margin: 12px 2px; text-align: left; }
+.qr-help small { color: var(--muted); font-size: 14px; }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -6106,6 +6118,9 @@ function seasonSetHtml() {
    BEI JEDER NEUEN VERSION: oben in CHANGELOG einen Eintrag ergänzen (kurze, einfache Sätze für Eltern/Kinder) und die GUIDE anpassen,
    wenn sich etwas ändert, das dort erklärt wird. Dann erscheint nach dem Update einmal der Hinweis „Neu in Version …“. */
 const CHANGELOG = [
+  { v: "1.33.0", d: "11.12.2026", t: [
+    "🔳 <b>QR-Code:</b> Die App kannst du jetzt auch per QR-Code weitergeben. Tippe auf der Startseite auf „🔳 QR-Code“ (oder ⚙️ → „App an andere schicken“). Das andere Handy scannt den Code einfach mit der Kamera.",
+    "📱 Es gibt zwei Codes: einen für die <b>Android-App</b> und einen für den <b>Browser</b> – der klappt auf jedem Handy, auch auf dem iPhone." ] },
   { v: "1.32.0", d: "07.12.2026", t: [
     "📖 <b>Anleitung:</b> Hier steht jetzt alles Wichtige zur App in einfachen Worten – auf der Startseite und in den Einstellungen.",
     "🆕 <b>Was ist neu?</b> Die Liste hier. Nach jedem Update zeigt die App einmal einen Hinweis, was dazugekommen ist." ] },
@@ -6199,6 +6214,7 @@ const GUIDE = [
   { e: "📲", n: "App installieren, weitergeben, Updates", p: [
     "<b>Android-App:</b> Installieren mit der APK-Datei. Den Link findest du unter ⚙️ → „App an andere schicken“. Falls das auf deinem Handy nicht geht, kannst du die App im Browser (Chrome) öffnen und mit ⋮ → „App installieren“ auf den Startbildschirm legen.",
     "Mit „💬 Per WhatsApp schicken“ verschickst du die App an Familie und Freunde. Jedes Handy hat seinen eigenen Fortschritt.",
+    "Mit „🔳 QR-Code“ zeigst du einen Code, den das andere Handy einfach mit der Kamera scannt – einmal für die Android-App, einmal für den Browser (geht auch auf dem iPhone).",
     "<b>Updates:</b> Neue Inhalte kommen von selbst. Schließe die App ganz und öffne sie neu, falls noch die alte Version zu sehen ist. Was neu ist, steht unter „🆕 Was ist neu?“ – nach einem Update erscheint auch ein Hinweis." ] },
   { e: "❓", n: "Wenn etwas nicht klappt", p: [
     "<b>Kein Ton:</b> Lautstärke und „Töne“ unter ⚙️ prüfen. Zum Vorlesen braucht das Handy eine deutsche Stimme.",
@@ -6244,10 +6260,22 @@ function newsPopup(tries = 0) {
 }
 setTimeout(newsPopup, 3000);
 
+/* QR-Codes (erzeugt von tools/make_qr.py – nicht von Hand ändern). Je Zeile ein Bit-Muster in Hex. */
+const QR_DATA = {
+  web: { url: "https://onkelstuka-droid.github.io/Lern-App-Klasse-1-6/", n: 33, rows: "fe04203f8 82f004a08 bab3162e8 baabedae8 ba4bd42e8 82134c208 feaaaabf8 009b82000 82864be70 781f350e0 838f466b0 ec8ca83f0 ba5d31f10 753871b58 5e93aefd0 10f882ca8 8a4dd2d88 a1c3fb268 3f8517168 68d80bce8 5aa4334d8 fd54393c0 aa520ee50 98e1aaf78 c70eb9fe8 00ebf08a8 fe1fc9aa0 824f698e0 ba5182fc0 ba4e7e5d8 ba21125f8 8206331e0 febb43d10" },
+  apk: { url: "https://github.com/onkelstuka-droid/Lern-App-Klasse-1-6/releases/latest/download/Lern-App.apk", n: 41, rows: "feaba6063f8 828b580b208 bab9fd1a2e8 ba1f9b8eae8 babbb327ae8 82624d48208 feaaaaaabf8 004caa79000 9fb6d18d4b8 ecd597f7188 03f641182a0 d450c9258d0 73f0b0dc600 499af8623d8 7ebb5df16b8 25870b38df8 c6140ac0408 3464fe91cc0 5e96f9f97c8 4592844baf0 33f5accd268 451f17d71c0 82a0a3d6320 3126519c3d8 d61d1990b40 682e457cba8 5b8e1c59858 f00f9b0b6e8 77613a41140 b5794fb7a80 cb16695b4b8 e9af02c1b70 fea2c03fff8 00a571528d0 fec9055fac0 828e38d58c8 baf15741f88 bac4a778930 ba20d890588 8222ea824e8 fed6cbd1ac0" },
+};
+function qrSvg(key) { // weißer Rand (4 Felder), schwarze Felder als ein Pfad
+  const q = QR_DATA[key], n = q.n, B = 4, rows = q.rows.split(" ");
+  let d = "";
+  rows.forEach((h, y) => { const bits = h.split("").map(c => parseInt(c, 16).toString(2).padStart(4, "0")).join(""); for (let x = 0; x < n; x++) if (bits[x] === "1") d += `M${x + B} ${y + B}h1v1h-1z`; });
+  return `<svg class="qr-svg" viewBox="0 0 ${n + 2 * B} ${n + 2 * B}" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.32.0";
+const APP_VER = "1.33.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -6663,7 +6691,7 @@ function renderHome() {
       <button class="tile c-sky" data-go="paint" style="--c:#8f7cf0"><span class="ic">🎨</span><span><b>Malen</b><small>Male ein Bild</small></span></button>
     </div>
     <div class="help-row"><button data-go="guide">📖 Anleitung</button><button data-go="news">🆕 Was ist neu?${newsUnseen() ? ' <i class="dot"></i>' : ""}</button></div>
-    <button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button>
+    <div class="share-row"><button class="share-home" data-act="share-wa">📲 App an Familie und Freunde schicken</button><button class="share-home qr" data-act="share-qr" >🔳 App per QR-Code zeigen</button></div>
     <div class="sec"><h3>Andere Klassen</h3></div>
     <div class="muted">Du kannst auch Sachen aus anderen Klassen üben: Tippe auf ein Fach und dann oben auf die Klasse.</div>
     ${AREAS.some(a => !unitsFor(a.id, p.cls).length) ? `<div class="chips" style="margin-top:10px">${AREAS.filter(a => !unitsFor(a.id, p.cls).length).map(a => `<button class="chip" data-area="${a.id}">${a.icon} ${a.name}</button>`).join("")}</div>` : ""}
@@ -6778,7 +6806,8 @@ function renderSet() {
     <div class="card">
       <div class="muted">Schick die App z. B. per WhatsApp an Familie und Freunde. Sie ist kostenlos und braucht keine Anmeldung. Jedes Handy hat seine eigene App mit eigenem Fortschritt.</div>
       <div class="share-links"><b>📱 Android-App zum Installieren:</b><span>${APK_URL}</span><b>🌐 Falls das nicht geht – im Browser:</b><span>${WEB_URL}</span></div>
-      <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
+      <div class="padbar" style="justify-content:flex-start"><button class="btn small green" data-act="share-wa">💬 Per WhatsApp schicken</button><button class="btn small ghost" data-act="share-qr">🔳 QR-Code zeigen</button><button class="btn small ghost" data-act="share-app">📤 Anders teilen</button></div>
+      <div class="muted" style="margin-top:8px">🔳 <b>QR-Code:</b> Das andere Handy scannt ihn einfach mit der Kamera – praktisch, wenn ihr nebeneinander sitzt.</div>
     </div>
     <div class="sec"><h3>ℹ️ Über die App</h3></div>
     <button class="unit" data-go="guide" style="--c:var(--grn, #4caf50)"><span class="ic">📖</span><span class="sp"><span class="n">Anleitung</span><span class="muted">So funktioniert die App</span></span><span style="font-size:22px">›</span></button>
@@ -6905,6 +6934,27 @@ function ask(msg, ok = "Ja", cancel = "Nein", icon = "🦉") {
     d.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b || e.target === d) { e.stopPropagation(); d.remove(); res(!!b && b.dataset.m === "1"); } });
     document.body.appendChild(d);
   });
+}
+/* QR-Code zeigen (1.33, Wunsch: „App auch anders teilen, per QR-Code“): das andere Handy scannt mit der Kamera.
+   Zwei Codes: Android-App (APK) und Browser-Link (geht auf jedem Handy, auch iPhone). Muster fertig in src/qr.js. */
+let QR_KEY = "apk";
+function showQR(key) {
+  if (key) QR_KEY = key;
+  let d = $("#qrModal");
+  const fresh = !d;
+  if (fresh) { d = document.createElement("div"); d.id = "qrModal"; d.className = "modal qr-modal"; document.body.appendChild(d); }
+  const apk = QR_KEY === "apk";
+  d.innerHTML = `<div class="modal-box qr-box"><div class="seg qr-seg"><button data-qr="apk" aria-pressed="${apk}">📱 Android-App</button><button data-qr="web" aria-pressed="${!apk}">🌐 Browser · iPhone</button></div>
+    <div class="qr-code">${qrSvg(QR_KEY)}</div>
+    <div class="qr-help">${apk
+      ? "📷 Mit der <b>Kamera</b> vom anderen Handy auf den Code halten und den Link antippen.<br>Dann die Datei öffnen → <b>„Installieren“</b>. Falls das Handy fragt: „Aus dieser Quelle zulassen“.<br><small>Nur für Android. Klappt es nicht? Oben „🌐 Browser“ wählen.</small>"
+      : "📷 Mit der <b>Kamera</b> auf den Code halten und den Link antippen – die App öffnet sich im Browser.<br>Das geht auf <b>jedem Handy</b>, auch iPhone und Tablet.<br><small>Tipp: Im Browser-Menü „Zum Startbildschirm“ bzw. „App installieren“ wählen.</small>"}</div>
+    <button class="btn green wide" data-qr="close">Fertig</button></div>`;
+  if (fresh) {
+    d.addEventListener("click", e => { const b = e.target.closest("[data-qr]"); if (e.target === d || (b && b.dataset.qr === "close")) { e.stopPropagation(); back(); return; } if (b) { e.stopPropagation(); showQR(b.dataset.qr); } });
+    pushLayer(() => { const m = $("#qrModal"); if (m) m.remove(); });
+    say(apk ? "Scanne den Code mit der Kamera vom anderen Handy." : "Scanne den Code mit der Kamera. Das geht auf jedem Handy.");
+  }
 }
 /* App weitergeben (1.20): Nachricht mit beiden Links – erst die Android-App (APK), darunter der Browser-Link,
    falls das Installieren nicht geht (z. B. Diensthandy mit Arbeitsprofil). */
@@ -7399,6 +7449,7 @@ document.addEventListener("click", e => {
     case "backup": return backup();
     case "restore": return $("#restoreFile").click();
     case "share-app": return shareApp();
+    case "share-qr": return showQR();
     case "share-wa": return shareWhatsApp();
   }
   if (!SES) return;

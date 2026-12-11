@@ -3,6 +3,9 @@
    BEI JEDER NEUEN VERSION: oben in CHANGELOG einen Eintrag ergänzen (kurze, einfache Sätze für Eltern/Kinder) und die GUIDE anpassen,
    wenn sich etwas ändert, das dort erklärt wird. Dann erscheint nach dem Update einmal der Hinweis „Neu in Version …“. */
 const CHANGELOG = [
+  { v: "1.33.0", d: "11.12.2026", t: [
+    "🔳 <b>QR-Code:</b> Die App kannst du jetzt auch per QR-Code weitergeben. Tippe auf der Startseite auf „🔳 QR-Code“ (oder ⚙️ → „App an andere schicken“). Das andere Handy scannt den Code einfach mit der Kamera.",
+    "📱 Es gibt zwei Codes: einen für die <b>Android-App</b> und einen für den <b>Browser</b> – der klappt auf jedem Handy, auch auf dem iPhone." ] },
   { v: "1.32.0", d: "07.12.2026", t: [
     "📖 <b>Anleitung:</b> Hier steht jetzt alles Wichtige zur App in einfachen Worten – auf der Startseite und in den Einstellungen.",
     "🆕 <b>Was ist neu?</b> Die Liste hier. Nach jedem Update zeigt die App einmal einen Hinweis, was dazugekommen ist." ] },
@@ -96,6 +99,7 @@ const GUIDE = [
   { e: "📲", n: "App installieren, weitergeben, Updates", p: [
     "<b>Android-App:</b> Installieren mit der APK-Datei. Den Link findest du unter ⚙️ → „App an andere schicken“. Falls das auf deinem Handy nicht geht, kannst du die App im Browser (Chrome) öffnen und mit ⋮ → „App installieren“ auf den Startbildschirm legen.",
     "Mit „💬 Per WhatsApp schicken“ verschickst du die App an Familie und Freunde. Jedes Handy hat seinen eigenen Fortschritt.",
+    "Mit „🔳 QR-Code“ zeigst du einen Code, den das andere Handy einfach mit der Kamera scannt – einmal für die Android-App, einmal für den Browser (geht auch auf dem iPhone).",
     "<b>Updates:</b> Neue Inhalte kommen von selbst. Schließe die App ganz und öffne sie neu, falls noch die alte Version zu sehen ist. Was neu ist, steht unter „🆕 Was ist neu?“ – nach einem Update erscheint auch ein Hinweis." ] },
   { e: "❓", n: "Wenn etwas nicht klappt", p: [
     "<b>Kein Ton:</b> Lautstärke und „Töne“ unter ⚙️ prüfen. Zum Vorlesen braucht das Handy eine deutsche Stimme.",
