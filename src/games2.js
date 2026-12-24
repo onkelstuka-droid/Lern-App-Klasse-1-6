@@ -16,7 +16,7 @@ function gRace(body) {
   let t = next(), score = 0, time = 60;
   const draw = () => {
     const a = Number(t.a), opts = shuffle([a, ...nearNums(a, () => a + pick([-10, -3, -2, -1, 1, 2, 3, 10]), 0)]);
-    body.innerHTML = `<div class="qcard"><div class="qtext ${t.cls || ""}">${fracHtml(t.q.replace(/\?/g, '<span class="qbox">?</span>'))}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
+    body.innerHTML = `<div class="qcard"><div class="qtext ${t.cls || ""}">${fracHtml(t.q.replace(/\?/g, '<span class="qbox">?</span>'))}</div>${t.vis ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
       <div class="opts big n4">${opts.map(o => `<button class="opt" data-gk="${o}">${fmtN(o)}</button>`).join("")}</div>`;
     gInfo(`⏱ ${time} · ✅ ${score}`);
   };
@@ -56,7 +56,7 @@ function gTTT(body) {
   };
   GAME.on = k => {
     const i = Number(k);
-    if (busy || b[i]) return;
+    if (busy || b[i] || win("k") || win("l")) return;
     b[i] = "k"; tone([700], "sine", 0, 0.08, 0.05); draw();
     if (end()) return;
     busy = true;
@@ -130,8 +130,9 @@ function gMole(body) {
 /* ---------- Buchstaben-Salat (Lernspiel): Wort aus durcheinander gewürfelten Buchstaben ---------- */
 function gScramble(body) {
   const words = sample(wordPool().filter(x => x.w.length <= 9), 6);
-  let wi = 0, score = 0, tiles = [], built = [];
+  let wi = 0, score = 0, tiles = [], built = [], busy = false;
   const setup = () => {
+    busy = false;
     const w = words[wi].w.toUpperCase();
     let t; do { t = shuffle([...w]); } while (t.join("") === w && w.length > 1);
     tiles = t.map((c, i) => ({ c, i, used: false })); built = [];
@@ -147,16 +148,17 @@ function gScramble(body) {
   };
   const next = () => { wi++; if (wi >= 6) gameOver(`Du hast ${score} von 6 Wörtern richtig gelegt!`, score, score * 3); else { setup(); draw(); } };
   GAME.on = k => {
+    if (busy) return; // Wort ist schon fertig, gleich kommt das nächste
     const w = words[wi].w.toUpperCase();
     if (k === "del") { const t = built.pop(); if (t) t.used = false; draw(); return; }
-    if (k === "skip") { draw(`Das Wort war: ${words[wi].w}`); say(words[wi].w); setTimeout(next, 1500); return; }
+    if (k === "skip") { busy = true; draw(`Das Wort war: ${words[wi].w}`); say(words[wi].w); setTimeout(next, 1500); return; }
     const t = tiles[Number(k.slice(1))];
     if (!t || t.used) return;
     t.used = true; built.push(t); tone([700], "sine", 0, 0.06, 0.04);
     if (built.length === w.length) {
-      if (built.map(x => x.c).join("") === w) { score++; draw(`🎉 Richtig: ${words[wi].w}!`); say(words[wi].w); tone([660, 880, 1100]); setTimeout(next, 1300); return; }
-      draw("Fast! Versuch es nochmal."); tone([240], "triangle", 0, 0.15, 0.06);
-      setTimeout(() => { tiles.forEach(x => (x.used = false)); built = []; draw(); }, 900);
+      if (built.map(x => x.c).join("") === w) { score++; busy = true; draw(`🎉 Richtig: ${words[wi].w}!`); say(words[wi].w); tone([660, 880, 1100]); setTimeout(next, 1300); return; }
+      busy = true; draw("Fast! Versuch es nochmal."); tone([240], "triangle", 0, 0.15, 0.06);
+      setTimeout(() => { busy = false; tiles.forEach(x => (x.used = false)); built = []; draw(); }, 900);
       return;
     }
     draw();
@@ -228,7 +230,7 @@ function gFour(body) {
   };
   GAME.on = k => {
     const c = Number(k);
-    if (busy || g[0][c]) return;
+    if (busy || g[0][c] || wins(1) || wins(2)) return;
     drop(c, 1); tone([600], "sine", 0, 0.08, 0.05); draw();
     if (end()) return;
     busy = true;
@@ -245,13 +247,13 @@ function gTF(body) {
     for (let k = 0; k < 40; k++) {
       let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
       const t = pick(ts);
-      if (!t) continue;
+      if (!t || t.autoSay || t.cls === "story") continue; // Hör-Aufgaben und lange Texte passen hier nicht
       if (t.type === "choice" && t.ot !== "emoji" && !t.labels && t.opts.length >= 2 && plain(t.q).length < 90) {
         const right = Math.random() < 0.5, ans = right ? t.a : pick(t.opts.filter(o => o !== t.a));
         return { t, ans, right };
       }
       if (t.type === "num" && !t.autoSay && plain(t.q).length < 70) {
-        const right = Math.random() < 0.5, a = Number(t.a), ans = right ? a : pick(nearNums(a, () => a + pick([-10, -2, -1, 1, 2, 10]), -1000));
+        const right = Math.random() < 0.5, a = Number(t.a), ans = right ? a : pick(nearNums(a, () => a + pick([-10, -2, -1, 1, 2, 10]), t.neg ? -1000 : 0));
         return { t, ans: fmtN(ans), right };
       }
     }
@@ -260,18 +262,18 @@ function gTF(body) {
   };
   let q = make(), n = 0, score = 0, busy = false;
   const draw = (fb) => {
-    body.innerHTML = `<div class="qcard"><div class="qtext">${fracHtml(q.t.q)}</div>${q.t.vis && q.t.vis.length < 1500 ? `<div class="race-vis">${q.t.vis}</div>` : ""}<div class="tf-ans">Antwort: <b>${fracHtml(esc(String(q.ans)))}</b></div></div>
+    body.innerHTML = `<div class="qcard"><div class="qtext">${fracHtml(q.t.q)}</div>${q.t.vis ? `<div class="race-vis">${q.t.vis}</div>` : ""}<div class="tf-ans">Antwort: <b>${fracHtml(esc(String(q.ans)))}</b></div></div>
       <div class="g-msg">${fb || `Aufgabe ${n + 1} von 15 – stimmt die Antwort?`}</div>
       <div class="opts n2"><button class="opt tf-yes" data-gk="1">✅ Stimmt</button><button class="opt tf-no" data-gk="0">❌ Stimmt nicht</button></div>`;
     gInfo(`✅ ${score}`);
   };
-  GAME.on = k => {
+  const me = GAME.on = k => {
     if (busy) return;
     busy = true;
     const ok = (k === "1") === q.right;
     if (ok) { score++; tone([660, 990], "sine", 0.06, 0.12, 0.08); } else tone([220], "triangle", 0, 0.15, 0.08);
     draw(ok ? "🎉 Richtig!" : `Nicht ganz – richtig ist: ${fracHtml(esc(String(q.t.type === "num" ? fmtN(Number(q.t.a)) : q.t.a)))}`);
-    setTimeout(() => { n++; busy = false; if (n >= 15) gameOver(`Du hast ${score} von 15 richtig erkannt!`, score, score); else { q = make(); draw(); if (G.set.auto) say(speechText(q.t.say || q.t.q)); } }, ok ? 700 : 1600);
+    setTimeout(() => { if (!GAME || GAME.on !== me) return; n++; busy = false; if (n >= 15) gameOver(`Du hast ${score} von 15 richtig erkannt!`, score, score); else { q = make(); draw(); if (G.set.auto) say(speechText(q.t.say || q.t.q)); } }, ok ? 700 : 1600);
   };
   draw();
   say("Stimmt die Antwort oder stimmt sie nicht?");

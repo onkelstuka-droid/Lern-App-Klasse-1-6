@@ -185,8 +185,8 @@ function bdAsk(rescue) {
   $("#bdPanel").innerHTML = `${q.rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : q.fox ? `<div class="cr-note bn-note"><span class="bn-hi bn-fx">${BN_FOX}</span> Der schlaue Fuchs will deine Karotten klauen! Richtig antworten – dann trickst du ihn aus${BD.foxBag ? ` und bekommst seine ${BD.foxBag} geklauten Karotten` : ""}!</div>` : q.hunt ? `<div class="cr-note bn-note"><span class="bn-hi">${BN_HUNTER}</span> Der Jäger ist ganz nah! Richtig antworten – dann versteckst du dich schnell hinter dem Busch!</div>` : ""}
     <div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span> <b>${esc(p.name)}</b><span class="sp"></span>${lim ? `<b id="hrSec">${lim}</b> s` : ""}</div>
     ${lim ? `<div class="hr-time"><i id="hrBar"></i></div>` : ""}
-    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
-    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && q.opts.some(o => o.length > 16) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
+    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
+    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && optLong(q.opts) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
   if (G.set.auto) say(t.say || plain(t.q));
   clearInterval(BD.tm);
   if (lim) {

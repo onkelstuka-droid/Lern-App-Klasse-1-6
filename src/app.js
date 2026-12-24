@@ -1,7 +1,7 @@
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.33.0";
+const APP_VER = "1.34.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -12,7 +12,20 @@ function loadG() {
   o.data = o.data || {};
   o.set = Object.assign({ auto: true, sfx: true, voice: "", rate: 1, goal: 15, autosave: true, bkremind: true }, o.set || {});
   delete o.set.style; delete o.set.vmap; // Vorlese-Figuren gibt es seit 1.3 nicht mehr
+  if ((o.fix || 0) < 134) { try { fixOldTasks(o.data); } catch (e) {} o.fix = 134; }
   return o;
+}
+/* 1.34: gemerkte Wiederhol-Aufgaben, die zwei richtige Antworten hatten, durch die verbesserten ersetzen */
+function fixOldTasks(data) {
+  for (const d of Object.values(data)) for (const [k, r] of Object.entries((d && d.rev) || {})) {
+    if (!r.t) continue;
+    const w = k.slice(2), it = ALLW.find(x => x.w === w && String(r.t.vis).includes(x.e));
+    if (/^K:.*:5$/.test(k)) r.t.q = r.t.q.replace(/^sie ___/, "sie (viele) ___");
+    else if (/^W:/.test(k) && it) r.t = speakTask(it);
+    else if (/^P:/.test(k) && it) r.t = pluralTask(it, r.t.type === "speak");
+    else if (/^(LS|VL):/.test(k) || (/^B:/.test(k) && r.t.ot === "emoji")) delete r.t; // kommt beim nächsten Üben neu dazu
+    else if (/^D:/.test(k)) { r.t.alts = DIKTAT_AUCH[w]; if (DIKTAT_SATZ[w]) r.t.say = `${w}. ${DIKTAT_SATZ[w]}`; }
+  }
 }
 let G = loadG();
 function save() {
@@ -237,13 +250,14 @@ function stopListen() { if (MIC && DICT) DICT.stop(); MIC = null; }
 /* gesprochene Antworten prüfen */
 const normDe = s => String(s).toLowerCase().replace(/[.,!?;:"„“”'’…()]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
 const FILL = new Set("der die das den dem ein eine einen ist es sind zwei viele ich glaube äh ähm hm ja ok und the a an it is s this that".split(" "));
-function speechMatch(heard, answers) {
+function speechMatch(heard, answers, no = []) { // no = Wörter, die nicht gelten (Einzahl „Hund“, wenn „Hunde“ gefragt ist)
+  const NO = new Set(no.map(normDe));
   const h = normDe(heard), toks = h.split(" ").filter(w => !FILL.has(w));
   for (const a of answers) {
     const v = normDe(a);
     if (!v) continue;
     if ((" " + h + " ").includes(" " + v + " ")) return true;
-    if (!v.includes(" ")) { for (const w of toks) { const tol = v.length >= 9 ? 2 : v.length >= 4 ? 1 : 0; if (lev(w, v) <= tol) return true; } }
+    if (!v.includes(" ")) { for (const w of toks) { if (NO.has(w) && w !== v) continue; const tol = v.length >= 9 ? 2 : v.length >= 4 ? 1 : 0; if (lev(w, v) <= tol) return true; } }
     else if (lev(toks.join(" "), v) <= Math.floor(v.length / 6)) return true;
   }
   return false;
@@ -266,16 +280,17 @@ function wordsToInt(s) {
   return any ? total + cur : null;
 }
 function parseSpokenNum(text) {
-  let s = normDe(text).replace(/(\d)\s+(?=\d{3}\b)/g, "$1").replace(/(\d)\.(\d{3})/g, "$1$2");
-  const neg = /\bminus\b|^−|^-/.test(s);
-  const dm = s.match(/-?\d+(?:[.,]\d+)?/);
-  if (dm) { const n = Number(dm[0].replace(",", ".")); return neg && n > 0 ? -n : n; }
-  s = s.replace(/\bminus\b/g, "").replace(/\s+/g, "");
-  const [a, b] = s.split("komma");
-  const ia = wordsToInt(a || "");
+  // Ziffern: „2,5“, „-3“, „1.250“, „12 345“ (vor 1.34 gingen Komma und Minus verloren)
+  const z = String(text).toLowerCase().replace(/[−–]/g, "-").replace(/(\d)[\s.](?=\d{3}(?!\d))/g, "$1").replace(/(\d)\s*(?:,|komma)\s*(?=\d)/g, "$1.");
+  const neg = /\bminus\b/.test(z) || /(^|\s)-\s*\d/.test(z);
+  const dm = z.match(/\d+(?:\.\d+)?/);
+  if (dm) { const n = Number(dm[0]); return neg && n > 0 ? -n : n; }
+  let s = normDe(text);
+  const [a, b] = s.replace(/\bminus\b/g, "").split("komma");
+  const ia = wordsToInt((a || "").replace(/\s+/g, ""));
   if (ia === null) return null;
   let n = ia;
-  if (b) { const digs = [...b].length ? b : ""; const ib = wordsToInt(digs); if (ib !== null) n = Number(ia + "." + ib); }
+  if (b && b.trim()) { const ds = b.trim().split(/\s+/).map(wordsToInt); if (ds.every(x => x !== null)) n = Number(ia + "." + ds.join("")); } // „null fünf“ → 05
   return neg ? -n : n;
 }
 
@@ -735,11 +750,17 @@ function openSession(o) {
 }
 function closeSession() {
   stopSay(); stopListen(); hideFb();
+  if (SES && !SES.done && SES.xp > 0) { // mittendrin beendet (z. B. aus Versehen zurück): Punkte trotzdem behalten (1.34)
+    const d = D(), old = d.xp; d.xp += SES.xp; gainPoints(old, d.xp); save();
+    toast(`Übung beendet. Deine ${SES.xp} Punkte behältst du! ⭐`);
+  }
   SES = null; PADS = null;
   $("#ses").hidden = true; document.body.style.overflow = "";
   render();
 }
 const curT = () => SES.tasks[SES.i];
+/* Antworten untereinander statt nebeneinander, wenn der Platz für lange Wörter nicht reicht */
+const optLong = o => { const w = Math.max(...o.flatMap(x => String(x).split(/[\s-]/).map(y => y.length))); return o.some(x => String(x).length > 16) || w > (o.length === 3 ? 7 : 12); };
 
 function showTask() {
   let t = curT();
@@ -753,7 +774,7 @@ function showTask() {
   let body = "";
   if (t.type === "choice") {
     SES.opts = shuffle(t.opts);
-    const ot = t.ot || "word", long = ot === "word" && SES.opts.some(o => o.length > 16);
+    const ot = t.ot || "word", long = ot === "word" && optLong(SES.opts);
     body = `<div class="opts ${ot} n${SES.opts.length}${long ? " long" : ""}">${SES.opts.map((o, i) => `<button class="opt" data-opt="${i}">${fracHtml(esc(o))}</button>`).join("")}</div>`;
   } else if (t.type === "num") {
     const fn = t.neg ? "−" : t.dec ? "," : "";
@@ -952,7 +973,7 @@ function micSpeak(btn) {
   const t = curT();
   listen(btn, (text, alts) => {
     const h = $("#heard"); if (h) h.innerHTML = `Ich habe gehört: <b>${esc(text)}</b>`;
-    const ok = [text, ...(alts || [])].some(x => speechMatch(x, t.a));
+    const ok = [text, ...(alts || [])].some(x => speechMatch(x, t.a, t.no));
     if (ok) finish(true, `<div class="sub">Du hast gesagt: „${esc(text)}“</div>`);
     else wrong(`Hmm, ich habe „${esc(text)}“ verstanden. Versuch es nochmal!`);
   }, t.lang === "en" ? "en-US" : "de-DE");
@@ -969,7 +990,7 @@ function checkType() {
   if (SES.answered) return;
   const v = inp.value.trim();
   if (!v) return toast("Schreib zuerst das Wort.");
-  if (v === t.a) { inp.style.borderColor = "var(--ok)"; finish(true); return; }
+  if (v === t.a || (t.alts || []).includes(v)) { inp.style.borderColor = "var(--ok)"; finish(true); return; }
   const close = lev(v.toLowerCase(), t.a.toLowerCase());
   const hint = v.toLowerCase() === t.a.toLowerCase() ? "Fast! Achte auf groß und klein." : close <= 1 ? "Fast! Nur ein Buchstabe stimmt nicht." : "Hör nochmal genau hin!";
   if (SES.tries + 1 >= maxTries(t)) {
@@ -985,6 +1006,7 @@ function nextTask() {
   showTask();
 }
 function showResult() {
+  SES.done = true;
   const d = D(), r = SES.n ? SES.ok / SES.n : 0, st = r >= 0.9 ? 3 : r >= 0.7 ? 2 : 1;
   d.bestStreak = Math.max(d.bestStreak || 0, SES.best);
   stopSay(); hideFb();

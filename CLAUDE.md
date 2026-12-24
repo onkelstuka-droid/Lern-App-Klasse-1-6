@@ -148,6 +148,15 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 - Schwierigkeit in Rennen + Würfel-Abenteuer: `hrAdapt(p, ok)` – 2-mal hintereinander falsch → `p.easy` (Aufgaben aus der Klasse davor, Kl. 1: nur `HR_EASY1`), 3-mal richtig → wieder normal; Hinweis im Ergebnis-Text + „🐢 leichter“ bei „X ist dran“. `HR_NO_GAME` = schriftliches Rechnen (r_schr, r_mult, r_div4, r_divr) nie in Spielen mit Zeit.
 - Kleinkram: Hauptstädte mit Artikel (`vonL`: „von den Philippinen“, „vom Saarland“ → „dem Saarland“), Textaufgabe Kl. 3 Helm 25–95 € (war teurer als das Fahrrad).
 
+## Große Durchsicht (1.34, 24.12.2026)
+- Wunsch: „die Kinder-Lern-App durchschauen, ob es Fehler gibt“. Regeln daraus für neue Aufgaben:
+  - **Nie zwei richtige Antworten**: `clash(a, b)`/`BROAD` (Oberbegriffe: Vogel ↔ Eule/Ente …) für Bilder-Auswahl, `PIC_ALSO` (Bild heißt auch anders: 🥕 Karotte → nicht bei K anbieten), `EN_BROAD` (bird ↔ duck), `PL_ALSO` (zweite Mehrzahl laut Duden: Pizzas, Schale, Magneten …). Farben und Formen werden getrennt gefragt (`FORMW`). „sie (viele)“ steht beim Verben-Beugen immer da. Englische Zeitformen-Sätze brauchen ein Signalwort (yesterday, Look! …). Sätze ordnen: falsche Sätze haben nie das 2. Wort am Platz.
+  - **Bilder in Spielen immer zeigen**: vorher wurde `t.vis` ab 1500 Zeichen weggelassen → Uhr, Kästchen und Symmetrie fehlten in Rennen/Brett/„Wahr oder falsch“. „Wahr oder falsch“ nimmt keine Hör-Aufgaben (`autoSay`) und keine langen Texte (`cls: "story"`).
+- `parseSpokenNum`: „2,5“, „-3“, „1.250“, „zwei Komma null fünf“. `speechMatch(heard, answers, no)`: `t.no` = Wörter, die nicht gelten (Einzahl bei Mehrzahl-Aufgaben).
+- Diktat: `DIKTAT_SATZ` (Beispielsatz bei gleich klingenden Wörtern), `DIKTAT_AUCH` → `t.alts` (Phantasie, Yacht, Biographie).
+- Übung mittendrin beendet → Punkte und Taler der Runde bleiben (`closeSession`, `SES.done`).
+- `optLong(opts)`: lange Antwort-Wörter untereinander. `fixOldTasks` (einmalig, `G.fix = 134`) ersetzt fehlerhafte gespeicherte Wiederhol-Aufgaben.
+
 ## Neue Fächer (1.21, `src/data2.js` + `src/units2.js`, im Build nach units.js)
 - Wunsch: „Erdkunde und so weiter – alles reinbauen, du entscheidest“. `AREAS.push` lesen 📚 (teal), engl 🇬🇧 (berry), welt 🌍 „Welt und Natur“ (leaf), form 📐 „Formen“ (indigo); `AREA`/`UNIT` werden danach ergänzt. Neue Farben in style.css (`--teal --berry --leaf --indigo`).
 - **Englisch** (35 Lektionen Kl. 1–6, ids `en_*`): Wortschatz `EN_WORDS` (Bild|englisch|deutsch|Kategorie|Alternativen, 12 Kategorien `EN_CATS` mit Klasse), Aufgaben `enTask` hear (englisch hören → Bild) / en2de / de2en / speak (Spracherkennung `lang:"en"` → `listen(…, "en-US")`, Ersatz de2en). Zahlen (`enNum`), Wochentage/Monate, Sätze und Grammatik `EN_Q` (hello, fragen, plural, be, have, simple, prep, past, prog, comp, will, dodoes, saetze) über `enQ` (Lücke ___/… → englische Antwort, „Was heißt „x“?“ → deutsch, mode toEn/toDe).

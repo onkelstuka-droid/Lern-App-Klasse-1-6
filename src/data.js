@@ -191,6 +191,11 @@ const DIKTAT = {
   6: "Diskussion,Information,Kommunikation,Reparatur,Temperatur,Kilogramm,Prozent,Säugetier,Wissenschaft,Persönlichkeit,Gemeinschaft,Erlebnis,Geheimnis,Spaziergang,außerdem,deshalb,trotzdem,Biografie,Hypothese,Labyrinth,Pinguin,Rhythmus,Philosophie,Charakter"
 };
 
+/* gleich klingende Wörter (wahr/war, Meer/mehr): Satz dazu vorlesen, sonst kann man es nicht wissen */
+const DIKTAT_SATZ = { wahr: "Das ist wirklich wahr.", Meer: "Das Schiff fährt auf dem Meer.", Lied: "Wir singen ein Lied.", Uhr: "Die Uhr zeigt die Zeit." };
+/* auch richtig geschrieben (Duden) */
+const DIKTAT_AUCH = { Fantasie: ["Phantasie"], Jacht: ["Yacht"], Biografie: ["Biographie"] };
+
 /* Wörter zum Nachspuren (Klasse 1–2) */
 const TRACE_WORDS = "Mama,Papa,Oma,Opa,Haus,Hund,Ball,Igel,Sonne,Mond,Auto,Maus,Ente,Esel,Nase,Hose,Kind,Baum,Eis,Ufo";
 

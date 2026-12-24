@@ -333,8 +333,8 @@ function hrAsk() {
   const t = q.t;
   $("#hrPanel").innerHTML = `<div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.an, p.num)}</span> <b>${esc(p.name)}</b>${p.atChi ? " 🚧" : p.atTree ? " 🌳" : ""}<span class="sp"></span><b id="hrSec">${HR.s.limit}</b> s</div>
     <div class="hr-time"><i id="hrBar"></i></div>
-    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
-    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && q.opts.some(o => o.length > 16) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
+    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
+    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && optLong(q.opts) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
   if (G.set.auto) say(t.say || plain(t.q));
   let last = HR.s.limit;
   clearInterval(HR.tm);

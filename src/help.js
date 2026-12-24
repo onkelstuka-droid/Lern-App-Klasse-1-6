@@ -3,6 +3,13 @@
    BEI JEDER NEUEN VERSION: oben in CHANGELOG einen Eintrag ergänzen (kurze, einfache Sätze für Eltern/Kinder) und die GUIDE anpassen,
    wenn sich etwas ändert, das dort erklärt wird. Dann erscheint nach dem Update einmal der Hinweis „Neu in Version …“. */
 const CHANGELOG = [
+  { v: "1.34.0", d: "24.12.2026", t: [
+    "🔍 <b>Große Durchsicht:</b> Alle 227 Lektionen und die Spiele wurden geprüft und Fehler behoben.",
+    "🕐 Bei „Zusammen spielen“ (bunt gemischt) und bei „Wahr oder falsch“ sieht man bei Uhr-Aufgaben jetzt auch die <b>Uhr</b>. Vorher fehlte das Bild.",
+    "✅ Aufgaben, bei denen <b>zwei Antworten richtig</b> waren, gibt es nicht mehr (zum Beispiel grünes Quadrat: „grün“ oder „Quadrat“?).",
+    "🎤 Gesprochene <b>Komma- und Minuszahlen</b> („zwei Komma fünf“, „minus drei“) werden jetzt richtig verstanden.",
+    "⭐ Wer eine Übung mittendrin beendet, <b>behält seine Punkte</b>.",
+    "🎧 Diktat: Bei Wörtern, die gleich klingen (wahr und war), wird ein Satz dazu vorgelesen." ] },
   { v: "1.33.0", d: "11.12.2026", t: [
     "🔳 <b>QR-Code:</b> Die App kannst du jetzt auch per QR-Code weitergeben. Tippe auf der Startseite auf „🔳 QR-Code“ (oder ⚙️ → „App an andere schicken“). Das andere Handy scannt den Code einfach mit der Kamera.",
     "📱 Es gibt zwei Codes: einen für die <b>Android-App</b> und einen für den <b>Browser</b> – der klappt auf jedem Handy, auch auf dem iPhone." ] },

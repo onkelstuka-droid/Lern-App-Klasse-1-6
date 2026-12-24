@@ -34,7 +34,7 @@ Sorry!|Entschuldigung!|Danke!;Hallo!;Bitte!
 How are you?|Wie geht es dir?|Wie heißt du?;Wie alt bist du?;Wo wohnst du?
 I'm fine.|Mir geht es gut.|Ich bin müde.;Ich heiße Tom.;Ich bin sieben.
 What's your name?|Wie heißt du?|Wie geht es dir?;Wo wohnst du?;Wie alt bist du?
-My name is Tom.|Ich heiße Tom.|Ich bin Tom sein Freund.;Tom ist mein Bruder.;Ich mag Tom.
+My name is Tom.|Ich heiße Tom.|Ich bin Toms Freund.;Tom ist mein Bruder.;Ich mag Tom.
 How old are you?|Wie alt bist du?|Wie heißt du?;Wie geht es dir?;Wo bist du?
 I'm seven.|Ich bin sieben.|Ich habe sieben.;Ich heiße Sieben.;Es ist sieben Uhr.
 See you!|Bis bald!|Ich sehe dich nicht.;Hallo!;Schau mal!`,
@@ -88,18 +88,18 @@ You ___ a nice bag.|have|has;are|you → have
 The cat ___ a long tail.|has|have;is|the cat = it → has
 I ___ got a pet.|have|has;am|I → have got
 He ___ got a brother.|has|have;is|he → has got`,
-  simple: `He ___ football every day. (play)|plays|play;playing;played|he, she, it: -s anhängen!
-I ___ milk in the morning. (drink)|drink|drinks;drinking;drank|I: kein -s
+  simple: `He ___ football every day. (play)|plays|play;playing;plaies|he, she, it: -s anhängen!
+I ___ milk in the morning. (drink)|drink|drinks;drinking;drinkes|I: kein -s
 She ___ to school. (go)|goes|go;gos;going|go → goes
 My mum ___ a car. (drive)|drives|drive;driving;drived|she/my mum → -s
 We ___ TV in the evening. (watch)|watch|watches;watchs;watching|we: kein -s
 Lisa ___ her teeth. (brush)|brushes|brush;brushs;brushing|nach sh: -es
 The baby ___ a lot. (cry)|cries|crys;cry;cryes|y → ies
-They ___ in a big house. (live)|live|lives;living;lived|they: kein -s
+They ___ in a big house. (live)|live|lives;living;lifes|they: kein -s
 Tom ___ his homework. (do)|does|do;dos;doing|do → does
 It ___ a lot in April. (rain)|rains|rain;raining;rainy|it → -s
-You ___ very well. (sing)|sing|sings;singing;sang|you: kein -s
-My cat ___ all day. (sleep)|sleeps|sleep;sleeping;slept|my cat = it → -s
+You ___ very well. (sing)|sing|sings;singing;singes|you: kein -s
+My cat ___ all day. (sleep)|sleeps|sleep;sleeping;sleepes|my cat = it → -s
 He ___ not like fish.|does|do;is;has|Verneinung bei he/she/it: does not
 I ___ not like spiders.|do|does;am;have|Verneinung bei I/you/we/they: do not`,
   prep: `auf|on|in;under;next to
@@ -117,28 +117,28 @@ The bike is ___ the car. (neben)|next to|under;in;on`,
   past: `Yesterday I ___ to school. (go)|went|goed;go;gone|go → went (unregelmäßig)
 Last week we ___ football. (play)|played|plaied;play;plays|regelmäßig: -ed
 She ___ a cake yesterday. (make)|made|maked;make;makes|make → made
-I ___ a dog in the park. (see)|saw|seed;see;seen|see → saw
-They ___ to music. (listen)|listened|listenned;listen;listens|regelmäßig: -ed
-He ___ an apple. (eat)|ate|eated;eat;eaten|eat → ate
-We ___ in a hotel. (stay)|stayed|staied;stay;stays|regelmäßig: -ed
-My dad ___ me a book. (buy)|bought|buyed;buy;buys|buy → bought
-I ___ very happy. (be)|was|were;am;is|I/he/she/it → was
-They ___ at home. (be)|were|was;are;is|we/you/they → were
-She ___ a letter. (write)|wrote|writed;write;written|write → wrote
-We ___ a lot of fun. (have)|had|haved;have;has|have → had
-The dog ___ away. (run)|ran|runned;run;runs|run → ran
-I ___ my homework. (do)|did|doed;do;done|do → did
-He ___ the window. (open)|opened|openned;open;opens|regelmäßig: -ed
-She ___ to the shop. (come)|came|comed;come;comes|come → came`,
+Yesterday I ___ a dog in the park. (see)|saw|seed;see;seen|see → saw
+Last night they ___ to music. (listen)|listened|listenned;listen;listens|regelmäßig: -ed
+An hour ago he ___ an apple. (eat)|ate|eated;eat;eaten|eat → ate
+Last summer we ___ in a hotel. (stay)|stayed|staied;stay;stays|regelmäßig: -ed
+Yesterday my dad ___ me a book. (buy)|bought|buyed;buy;buys|buy → bought
+I ___ very happy yesterday. (be)|was|were;am;is|I/he/she/it → was
+They ___ at home last Sunday. (be)|were|was;are;is|we/you/they → were
+Last week she ___ a letter. (write)|wrote|writed;write;written|write → wrote
+We ___ a lot of fun yesterday. (have)|had|haved;have;has|have → had
+Yesterday the dog ___ away. (run)|ran|runned;run;runs|run → ran
+I ___ my homework yesterday. (do)|did|doed;do;done|do → did
+He ___ the window two minutes ago. (open)|opened|openned;open;opens|regelmäßig: -ed
+Yesterday she ___ to the shop. (come)|came|comed;come;comes|come → came`,
   prog: `Look! The dog ___ . (run)|is running|runs;run;are running|be + -ing
 I ___ a book at the moment. (read)|am reading|reading;read;is reading|I → am + -ing
 They ___ football now. (play)|are playing|is playing;plays;playing|they → are + -ing
 Listen! She ___ . (sing)|is singing|are singing;sings;singing|she → is + -ing
 We ___ dinner right now. (eat)|are eating|is eating;eats;eating|we → are + -ing
-He ___ in the pool. (swim)|is swimming|is swiming;swims;are swimming|swim → swimming (Doppel-m)
+Look! He ___ in the pool. (swim)|is swimming|is swiming;swims;are swimming|swim → swimming (Doppel-m)
 Be quiet! The baby ___ . (sleep)|is sleeping|sleeps;are sleeping;sleeping|the baby = it → is + -ing
-It ___ outside. (rain)|is raining|rains;are raining;raining|it → is + -ing
-You ___ a nice picture. (paint)|are painting|is painting;paints;painting|you → are + -ing
+Look! It ___ outside. (rain)|is raining|rains;are raining;raining|it → is + -ing
+Right now you ___ a nice picture. (paint)|are painting|is painting;paints;painting|you → are + -ing
 Mum ___ a cake now. (make)|is making|is makeing;makes;are making|make → making (e fällt weg)`,
   comp: `big – bigger – …|biggest|bigest;more big;most big
 small – smaller – …|smallest|smalest;most small;more small
@@ -542,7 +542,7 @@ Ich verstehe nur Bahnhof.|Ich verstehe gar nichts.|Ich warte auf den Zug.;Ich ma
 Er macht aus einer Mücke einen Elefanten.|Er übertreibt.|Er kann zaubern.;Er mag Tiere.;Er hat Angst.
 Das ist ein Kinderspiel.|Das ist ganz leicht.|Das ist nur für Kinder.;Das ist verboten.;Das ist sehr schwer.
 Sie ist mit dem linken Fuß aufgestanden.|Sie hat schlechte Laune.|Sie hat sich verletzt.;Sie ist früh aufgestanden.;Sie hat gute Laune.
-Er hat einen Kater.|Ihm geht es nach dem Feiern schlecht.|Er hat eine Katze.;Er ist sehr fröhlich.;Er ist krank vom Essen.
+Er hat die Nase voll.|Er hat keine Lust mehr.|Er hat Schnupfen.;Er hat eine große Nase.;Er riecht etwas Leckeres.
 Das kommt mir spanisch vor.|Das ist mir seltsam.|Das ist auf Spanisch.;Das kenne ich gut.;Das schmeckt lecker.
 Wir sitzen alle in einem Boot.|Wir haben dasselbe Problem.|Wir machen eine Bootsfahrt.;Wir sind auf dem See.;Wir streiten uns.
 Ich habe einen Frosch im Hals.|Ich bin heiser.|Ich habe einen Frosch verschluckt.;Ich habe Hunger.;Ich muss niesen.`;

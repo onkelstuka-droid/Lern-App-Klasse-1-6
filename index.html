@@ -121,6 +121,7 @@ h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 .v-field { display: inline-grid; gap: 6px; padding: 10px; background: #f3f7fb; border-radius: 16px; margin: 8px 0; }
 .f-row { display: flex; gap: 5px; }
 .f-row i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #c6d4e3; background: #fff; }
+@media (max-width: 350px) { .f-row i { width: 20px; height: 20px; } }
 .f-row i.on { background: var(--coral); border-color: #d95b4d; }
 .f-row i.gap { margin-left: 10px; }
 .v-tens { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px; margin: 10px 0; }
@@ -159,15 +160,15 @@ h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 .frac i { font-style: normal; padding: 0 .15em; }
 .frac i:first-child { border-bottom: .09em solid currentColor; padding-bottom: .05em; }
 
-.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .opt { background: #fff; border-radius: 20px; min-height: 78px; padding: 10px; font-size: 26px; font-weight: 600; box-shadow: 0 5px 0 var(--line); border: 3px solid var(--line); position: relative; }
 .opt:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
 .opts.big .opt { font-family: "Andika", "Fredoka", sans-serif; font-size: 40px; min-height: 92px; }
 .opts.emoji .opt { font-size: 56px; min-height: 104px; }
 .opts.word .opt { font-size: 21px; }
-.opts.n2 { grid-template-columns: 1fr 1fr; }
-.opts.n3 { grid-template-columns: 1fr 1fr 1fr; }
-.opts.word.long { grid-template-columns: 1fr; }
+.opts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opts.word.long { grid-template-columns: minmax(0, 1fr); }
+.opts.word .opt { overflow-wrap: anywhere; }
 .opt .lab { display: block; font-size: 14px; font-weight: 500; color: var(--muted); font-family: "Fredoka", sans-serif; }
 .opt.ok { background: var(--okbg); border-color: var(--ok); box-shadow: 0 5px 0 var(--ok); }
 .opt.bad { background: var(--badbg); border-color: var(--bad); box-shadow: 0 5px 0 var(--bad); animation: shake .35s; }
@@ -394,6 +395,7 @@ body.noscroll #toast { bottom: 90px; }
 .g-msg { text-align: center; font-weight: 600; font-size: 18px; margin: 6px 0 10px; min-height: 24px; }
 .g-win { font-weight: 700; font-size: 19px; color: #a36a00; margin: 4px 0; }
 .race-vis { transform: scale(.85); transform-origin: top center; max-height: 220px; overflow: hidden; }
+.race-vis .v-clock, .race-vis .v-grid { width: 150px; height: 150px; margin-bottom: -16px; }
 .tf-ans { font-size: 24px; margin-top: 8px; }
 .tf-yes { background: var(--okbg) !important; border-color: var(--ok) !important; }
 .tf-no { background: var(--badbg) !important; border-color: var(--bad) !important; }
@@ -968,6 +970,7 @@ body[data-season="winter"] .tr-crown { filter: saturate(.35) brightness(1.3); }
 .qr-svg { display: block; width: min(300px, 74vw); height: auto; margin: 0 auto; image-rendering: pixelated; }
 .qr-help { font-size: 16px; line-height: 1.4; margin: 12px 2px; text-align: left; }
 .qr-help small { color: var(--muted); font-size: 14px; }
+@media (max-width: 350px) { .qcard .v-emo { font-size: 60px; } .v-pics { font-size: 24px; } }
 </style>
 <script>if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()})})}</script>
 </head><body>
@@ -1176,6 +1179,11 @@ const DIKTAT = {
   5: "Bibliothek,Maschine,Theater,Physik,Experiment,Interesse,Fantasie,Gymnasium,Rhythmus,Kontinent,Atmosphäre,Rezept,Pyramide,Zylinder,Kilometer,Thermometer,Ingenieur,Chaos,Clown,Atlas,Jacht,Vase,Mathematik,Chemie",
   6: "Diskussion,Information,Kommunikation,Reparatur,Temperatur,Kilogramm,Prozent,Säugetier,Wissenschaft,Persönlichkeit,Gemeinschaft,Erlebnis,Geheimnis,Spaziergang,außerdem,deshalb,trotzdem,Biografie,Hypothese,Labyrinth,Pinguin,Rhythmus,Philosophie,Charakter"
 };
+
+/* gleich klingende Wörter (wahr/war, Meer/mehr): Satz dazu vorlesen, sonst kann man es nicht wissen */
+const DIKTAT_SATZ = { wahr: "Das ist wirklich wahr.", Meer: "Das Schiff fährt auf dem Meer.", Lied: "Wir singen ein Lied.", Uhr: "Die Uhr zeigt die Zeit." };
+/* auch richtig geschrieben (Duden) */
+const DIKTAT_AUCH = { Fantasie: ["Phantasie"], Jacht: ["Yacht"], Biografie: ["Biographie"] };
 
 /* Wörter zum Nachspuren (Klasse 1–2) */
 const TRACE_WORDS = "Mama,Papa,Oma,Opa,Haus,Hund,Ball,Igel,Sonne,Mond,Auto,Maus,Ente,Esel,Nase,Hose,Kind,Baum,Eis,Ufo";
@@ -1513,6 +1521,11 @@ const SHORTW = KL1W.filter(x => x.w.length <= 6 && /^[A-ZÄÖÜ][a-zäöüß]+$/
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const ANLW = {};
 for (const [k, v] of Object.entries(ANL)) ANLW[k] = list(v).map(x => { const i = x.indexOf(" "); return { e: x.slice(0, i), w: x.slice(i + 1) }; });
+/* Bilder, die Kinder auch anders nennen (🥕 Karotte, 🐇 Kaninchen …): nicht als falsche Antwort bei diesem Buchstaben */
+const PIC_ALSO = { "🐇": "K", "🥕": "K", "🍊": "AM", "🍰": "T", "🧸": "B", "🌍": "GKW", "🚂": "ZED", "🚆": "EBL", "🚲": "R", "🐼": "B", "🧥": "M", "🐆": "LGT", "🐁": "R", "🦕": "S", "🧦": "S", "👵": "GF", "🐝": "W", "🚇": "ZB", "🐙": "TK", "🛋️": "C", "🥜": "E", "🌹": "B", "⏰": "W", "💻": "L", "🤠": "H", "🎩": "Z", "🎁": "P", "🐄": "R", "🥫": "K", "🤡": "K", "🐬": "F", "🛸": "R" };
+/* Oberbegriffe: auf dem Bild von der Eule ist auch ein „Vogel“ → beide nie zusammen anbieten */
+const BROAD = { Vogel: "Eule,Ente,Pinguin,Huhn", Auto: "Polizeiauto,Feuerwehrauto,Krankenwagen,Lastwagen,Bus", Baum: "Tannenbaum", Schiff: "Segelboot", Achtung: "Achtung Kinder,Ausrufezeichen", verboten: "Rauchen verboten,Stoppschild", Planet: "Erde", Ozean: "Welle", Berg: "Gebirge,Vulkan", Gebirge: "Vulkan", Ball: "Basketball", Haus: "Schule", Regen: "Gewitter", Blitz: "Gewitter", Tennis: "Tischtennis", "fröhlich": "verliebt" };
+const clash = (a, b) => (BROAD[a.w] || "").split(",").includes(b.w) || (BROAD[b.w] || "").split(",").includes(a.w) || (a.alt || []).includes(b.w) || (b.alt || []).includes(a.w);
 const CONFUSE = { V: "FW", F: "V", C: "KZ", K: "CQ", Q: "K", Y: "JI", J: "Y", Z: "C", W: "V" };
 function otherLetters(ch, n, pool = ABC) { return sample([...pool].filter(c => c !== ch && !(CONFUSE[ch] || "").includes(c) && !(CONFUSE[c] || "").includes(ch)), n); }
 const Ll = ch => ch + ch.toLowerCase();
@@ -1526,7 +1539,7 @@ function letterTask(ch, kinds) {
   }
   if (k === "pic") {
     const it = pick(ANLW[ch]);
-    const wrong = otherLetters(ch, 3, Object.keys(ANLW).join("")).map(c => pick(ANLW[c]));
+    const wrong = otherLetters(ch, 8, Object.keys(ANLW).join("")).map(c => ANLW[c].filter(x => !(PIC_ALSO[x.e] || "").includes(ch))).filter(l => l.length).slice(0, 3).map(pick);
     return C(`Welches Bild fängt mit ${ch} an?`, it.e, wrong.map(x => x.e), { say: `Welches Bild fängt mit ${ch} an?`, vis: V.big(Ll(ch)), ot: "emoji", key, labels: Object.fromEntries([it, ...wrong].map(x => [x.e, x.w])), hint: `${it.e} ${it.w} fängt mit ${ch} an.` });
   }
   if (k === "case") return C(`Welcher kleine Buchstabe gehört zu ${ch}?`, ch.toLowerCase(), otherLetters(ch, 3).map(c => c.toLowerCase()), { say: `Welcher kleine Buchstabe gehört zum großen ${ch}?`, vis: V.big(ch), ot: "big", key });
@@ -1725,23 +1738,27 @@ function dreiTask() {
 }
 
 /* ---------- Was ist das? (sprechen) ---------- */
-const CATQ = { farb: "Wie heißt die Farbe oder Form?", gefuehl: "Wie fühlt sich das Gesicht?", zeichen: "Was bedeutet das Zeichen?", laender: "Welches Land hat diese Flagge?" };
+const FORMW = new Set(["Stern", "Herz", "Dreieck", "Quadrat", "Kreis", "Raute"]);
+const CATQ = { gefuehl: "Wie fühlt sich das Gesicht?", zeichen: "Was bedeutet das Zeichen?", laender: "Welches Land hat diese Flagge?" };
 function speakTask(it) {
-  const pool = WL[it.cat].filter(x => x.w !== it.w);
-  const q = CATQ[it.cat] || "Was ist das?";
+  // Farben und Formen getrennt fragen: 🟩 ist „Quadrat“ und auch „grün“
+  const pool = WL[it.cat].filter(x => x.w !== it.w && !clash(x, it) && (it.cat !== "farb" || FORMW.has(x.w) === FORMW.has(it.w)));
+  const q = it.cat === "farb" ? (FORMW.has(it.w) ? "Welche Form ist das?" : "Welche Farbe ist das?") : CATQ[it.cat] || "Was ist das?";
   return { type: "speak", q: q + " Sag es laut!", say: q, vis: V.emo(it.e), a: [it.w, ...it.alt], word: it.w, key: "W:" + it.w,
     fb: C(q, it.w, sample(pool, 3).map(x => x.w), { vis: V.emo(it.e), ot: "word" }) };
 }
 function speakTasks(cats, n = 10) { const pool = cats.flatMap(c => WL[c]); return sample(pool, n).map(speakTask); }
+/* zweite richtige Mehrzahl laut Duden → nie als „falsch“ anbieten, beim Sprechen auch gelten lassen */
+const PL_ALSO = { Pizza: ["Pizzas"], Schal: ["Schale"], Magnet: ["Magneten"], Luftballon: ["Luftballone"], Mund: ["Munde", "Münde"], Keks: ["Keks"], Globus: ["Globusse"], Kaktus: ["Kaktusse"], Tornado: ["Tornadoes"] };
 function pluralWrong(w, pl) {
   const um = w.length <= 5 ? w.replace(/[aou](?!.*[aou])/, c => ({ a: "ä", o: "ö", u: "ü" })[c]) : w;
   const c = w.endsWith("e") ? [w + "n", w + "s", w + "r", w, um + "n"] : [w + "e", w + "en", w + "s", w + "er", um + "e", um + "er", w];
-  return sample([...new Set(c)].filter(x => x !== pl), 3);
+  return sample([...new Set(c)].filter(x => x !== pl && !(PL_ALSO[w] || []).includes(x)), 3);
 }
 function pluralTask(it, speak) {
   const fb = C(`Ein${it.art === "die" ? "e" : ""} ${it.w} – viele …?`, it.pl, pluralWrong(it.w, it.pl), { vis: V.emo(it.e + " → " + it.e + it.e + it.e), ot: "word", say: `ein${it.art === "die" ? "e" : ""} ${it.w}, viele …?`, key: "P:" + it.w });
   if (!speak) return fb;
-  return { type: "speak", q: `Ein${it.art === "die" ? "e" : ""} ${it.w} – viele …? Sag es laut!`, say: `ein${it.art === "die" ? "e" : ""} ${it.w}, viele …?`, vis: fb.vis, a: [it.pl], word: it.pl, key: "P:" + it.w, fb };
+  return { type: "speak", q: `Ein${it.art === "die" ? "e" : ""} ${it.w} – viele …? Sag es laut!`, say: `ein${it.art === "die" ? "e" : ""} ${it.w}, viele …?`, vis: fb.vis, a: [it.pl, ...(PL_ALSO[it.w] || [])], no: [it.w], word: it.pl, key: "P:" + it.w, fb };
 }
 
 /* ---------- Deutsch ---------- */
@@ -1760,7 +1777,7 @@ function tenseForms(v) { // Satzrest (z. B. „ein Buch“) steht zwischen Hilfs
   };
 }
 function tenseTask(all) {
-  const v = pick(VTL), f = tenseForms(v), names = all ? Object.keys(f) : ["Präsens", "Präteritum", "Perfekt", "Futur I"], t = pick(names), s = pick(SUBJ);
+  const v = pick(VTL), f = tenseForms(v), names = all ? Object.keys(f) : ["Präsens", "Präteritum", "Perfekt", "Futur I"], t = pick(names), s = pick(SUBJ.filter(x => !v.obj.includes(x))); // nicht „Oma hilft der Oma“
   const sent = `${s} ${f[t]}.`;
   return C(`In welcher Zeitform steht der Satz?`, t, sample(names.filter(x => x !== t), 3), { vis: V.word(sent), ot: "word", say: `${sent} In welcher Zeitform steht der Satz?`, hint: `${t}: ${s} ${f[t]}.` });
 }
@@ -1827,8 +1844,8 @@ U("z_stell", "zahl", 4, "🧮", "Stellenwerte", T10(() => { const parts = PLACE.
 U("z_rund4", "zahl", 4, "🎯", "Runden", T10(() => { const n = R(1000, 99999), [p, w] = pick([[100, "Hunderter"], [1000, "Tausender"], [10000, "Zehntausender"]]); return N(`Runde ${fmtN(n)} auf ${w}.`, roundTo(n, p), { hint: "Schau auf die Ziffer rechts daneben: 0–4 abrunden, 5–9 aufrunden.", say: `Runde ${n} auf ${w}.` }); }));
 U("z_neg", "zahl", 5, "🌡️", "Negative Zahlen", T10(() => { const k = R(0, 2); if (k === 0) return cmpTask(-10, 10); if (k === 1) { const t = R(-8, 5), d = R(2, 9), up = Math.random() < 0.5; return N(`Es ist ${fmtN(t)} °C. Es wird ${d} Grad ${up ? "wärmer" : "kälter"}. Wie warm ist es jetzt?`, up ? t + d : t - d, { vis: V.thermo(t), neg: true, say: `Es ist ${t} Grad. Es wird ${d} Grad ${up ? "wärmer" : "kälter"}. Wie warm ist es jetzt?` }); } const ns = sample([...Array(21)].map((_, i) => i - 10), 4); return C("Welche Zahl ist am kleinsten?", fmtN(Math.min(...ns)), ns.filter(x => x !== Math.min(...ns)).map(fmtN), { ot: "big" }); }));
 U("z_rom", "zahl", 5, "🏛️", "Römische Zahlen", T10(() => { const n = R(1, 100 + R(0, 1) * 1900); return Math.random() < 0.5 ? C(`Welche Zahl ist ${roman(n)}?`, n, nearNums(n, () => n + R(-11, 11), 1), { ot: "big", say: `Welche Zahl ist ${[...roman(n)].join(" ")}?`, hint: "I=1, V=5, X=10, L=50, C=100, D=500, M=1000", key: "RM:" + n }) : C(`Wie schreibt man ${n} römisch?`, roman(n), nearNums(n, () => n + pick([-10, -5, -1, 1, 4, 5, 9, 10]), 1).map(roman), { ot: "word", hint: "I=1, V=5, X=10, L=50, C=100, D=500, M=1000", key: "RM:" + n }); }));
-U("z_teil", "zahl", 5, "🔍", "Teiler und Vielfache", T10(() => { const k = R(0, 2); if (k === 0) { const d = R(2, 9), n = Math.random() < 0.5 ? d * R(3, 12) : R(20, 99); return C(`Ist ${n} durch ${d} teilbar?`, n % d ? "nein" : "ja", [n % d ? "ja" : "nein"], { ot: "word", max: 2, hint: n % d ? `${n} : ${d} geht nicht auf.` : `${n} : ${d} = ${n / d}` }); } if (k === 1) { const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48]), divs = [...Array(n)].map((_, i) => i + 1).filter(i => n % i === 0 && i > 1 && i < n), nd = [...Array(n)].map((_, i) => i + 1).filter(i => n % i && i > 1); return C(`Welche Zahl ist ein Teiler von ${n}?`, pick(divs), sample(nd, 3), { ot: "big" }); } const m = R(3, 9), v = m * R(3, 12); return C(`Welche Zahl ist ein Vielfaches von ${m}?`, v, nearNums(v, () => v + R(-6, 6)).filter(x => x % m), { ot: "big", hint: `Vielfache von ${m}: ${m}, ${m * 2}, ${m * 3}, …` }); }));
-U("z_dez", "zahl", 6, "🔸", "Dezimalzahlen", T10(() => { const k = R(0, 2); if (k === 0) return cmpTask(1, 99, R(1, 2)); if (k === 1) { const n = R(101, 999) / 100; return N(`Runde ${fmtN(n)} auf Zehntel.`, Math.round(n * 10) / 10, { dec: true, hint: "Schau auf die Hundertstel-Ziffer." }); } const ns = [R(1, 9) / 10, R(10, 99) / 100, R(1, 9) / 10 + R(1, 9) / 100, R(101, 199) / 1000 * 10].map(x => Math.round(x * 1000) / 1000); const mx = Math.max(...ns); return C("Welche Zahl ist am größten?", fmtN(mx), ns.filter(x => x !== mx).map(fmtN), { ot: "big", hint: "Vergleiche Stelle für Stelle: erst Einer, dann Zehntel, dann Hundertstel." }); }));
+U("z_teil", "zahl", 5, "🔍", "Teiler und Vielfache", T10(() => { const k = R(0, 2); if (k === 0) { const d = R(2, 9), n = Math.random() < 0.5 ? d * R(3, 12) : R(20, 99); return C(`Ist ${n} durch ${d} teilbar?`, n % d ? "nein" : "ja", [n % d ? "ja" : "nein"], { ot: "word", max: 2, hint: n % d ? `${n} : ${d} geht nicht auf.` : `${n} : ${d} = ${n / d}` }); } if (k === 1) { const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48]), divs = [...Array(n)].map((_, i) => i + 1).filter(i => n % i === 0 && i > 1 && i < n), nd = [...Array(n)].map((_, i) => i + 1).filter(i => n % i && i > 1); return C(`Welche Zahl ist ein Teiler von ${n}?`, pick(divs), sample(nd, 3), { ot: "big" }); } const m = R(3, 9), v = m * R(3, 12); return C(`Welche Zahl ist ein Vielfaches von ${m}?`, v, nearNums(v, () => { const x = v + R(-6, 6); return x % m ? x : v; }), { ot: "big", hint: `Vielfache von ${m}: ${m}, ${m * 2}, ${m * 3}, …` }); }));
+U("z_dez", "zahl", 6, "🔸", "Dezimalzahlen", T10(() => { const k = R(0, 2); if (k === 0) return cmpTask(1, 99, R(1, 2)); if (k === 1) { const n = R(101, 999) / 100; return N(`Runde ${fmtN(n)} auf Zehntel.`, Math.round(n * 10) / 10, { dec: true, hint: "Schau auf die Hundertstel-Ziffer." }); } const e = R(0, 4), ns = [R(1, 9) / 10, R(11, 99) / 100, R(1, 9) / 100, R(101, 989) / 1000].map(x => Math.round((e + x) * 1000) / 1000); if (new Set(ns).size < 4) return null; const mx = Math.max(...ns); return C("Welche Zahl ist am größten?", fmtN(mx), ns.filter(x => x !== mx).map(fmtN), { ot: "big", hint: "Vergleiche Stelle für Stelle: erst Einer, dann Zehntel, dann Hundertstel." }); }));
 U("z_prim", "zahl", 6, "💎", "Primzahlen", T10(() => { if (Math.random() < 0.5) { const n = R(2, 60); return C(`Ist ${n} eine Primzahl?`, isPrime(n) ? "ja" : "nein", [isPrime(n) ? "nein" : "ja"], { ot: "word", max: 2, hint: "Primzahlen kann man nur durch 1 und sich selbst teilen: 2, 3, 5, 7, 11, 13 …" }); } const p = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]); return C("Welche Zahl ist eine Primzahl?", p, sample([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 21, 22, 25, 27, 33, 35, 39, 49, 51], 3), { ot: "big" }); }));
 U("z_ggt", "zahl", 6, "🤝", "ggT und kgV", T10(() => { const g = R(2, 6), a = g * R(2, 7), b = g * R(2, 7); if (a === b) return null; return Math.random() < 0.5 ? N(`Was ist die größte Zahl, durch die man ${a} und ${b} teilen kann? (ggT)`, gcd(a, b), { say: `Was ist die größte Zahl, durch die man ${a} und ${b} teilen kann?`, hint: "ggT = größter gemeinsamer Teiler: die größte Zahl, durch die beide teilbar sind." }) : N(`Was ist die kleinste Zahl, die durch ${a / g} und durch ${b / g} teilbar ist? (kgV)`, lcm(a / g, b / g), { say: `Was ist die kleinste Zahl, die man durch ${a / g} und durch ${b / g} teilen kann?`, hint: "kgV = kleinstes gemeinsames Vielfaches: die kleinste Zahl in beiden Einmaleins-Reihen." }); }));
 
@@ -1967,7 +1984,7 @@ U("s_erg", "schr", 1, "🧮", "Ergebnis mit dem Finger schreiben", () => uniqTas
 }));
 U("s_name", "schr", 1, "📛", "Meinen Namen schreiben", () => { const n = (typeof P === "function" && P() && P().name) || "Name"; const nm = hasGlyphs(n) && n.length <= 8 ? n : "Mama"; return [0, 1, 2].map(() => ({ type: "trace", g: nm, q: `Fahr den Namen „${nm}“ nach.`, say: `Fahr den Namen ${nm} mit dem Finger nach.` })); });
 U("s_wort", "schr", 2, "📝", "Wörter nachspuren", () => sample(list(TRACE_WORDS), 5).map(w => ({ type: "trace", g: w, q: `Fahr das Wort „${w}“ nach.`, say: `Fahr das Wort ${w} nach.`, key: "SW:" + w })));
-for (let k = 2; k <= 6; k++) U("s_dik" + k, "schr", k, "🎧", k === 2 ? "Diktat: kurze Wörter" : k === 3 ? "Diktat: ie, ck, tz, ß" : k === 4 ? "Diktat: lange Wörter" : k === 5 ? "Diktat: Fremdwörter" : "Diktat: schwierige Wörter", () => sample(list(DIKTAT[k]), 10).map(w => ({ type: "type", a: w, q: "Hör gut zu und schreib das Wort.", say: w, autoSay: true, key: "D:" + w })));
+for (let k = 2; k <= 6; k++) U("s_dik" + k, "schr", k, "🎧", k === 2 ? "Diktat: kurze Wörter" : k === 3 ? "Diktat: ie, ck, tz, ß" : k === 4 ? "Diktat: lange Wörter" : k === 5 ? "Diktat: Fremdwörter" : "Diktat: schwierige Wörter", () => sample(list(DIKTAT[k]), 10).map(w => ({ type: "type", a: w, q: "Hör gut zu und schreib das Wort.", say: DIKTAT_SATZ[w] ? `${w}. ${DIKTAT_SATZ[w]}` : w, alts: DIKTAT_AUCH[w], autoSay: true, key: "D:" + w })));
 
 /* --- Was ist das? (Bilder benennen, sprechen) --- */
 const WU = [["tiere", 1], ["obst", 1], ["essen", 1], ["fahr", 1], ["haus", 1], ["kleid", 1], ["farb", 1], ["natur", 2], ["gefuehl", 2], ["berufe", 2], ["schule", 2], ["zeichen", 2], ["sport", 3], ["laender", 4], ["welt", 5], ["wiss", 6]];
@@ -1977,11 +1994,11 @@ for (let k = 3; k <= 6; k++) U("w_mix" + k, "wort", k, "🎁", "Bunt gemischt", 
 
 /* --- Deutsch --- */
 U("d_silb", "deut", 1, "👏", "Silben klatschen", T10(() => { const it = pick(SIL), n = it.w.split("-").length, w = it.w.replace(/-/g, ""); return C(`Wie viele Silben hat „${w}“?`, n, [1, 2, 3, 4, 5].filter(x => x !== n).slice(0, 3), { vis: V.emo(it.e, w), ot: "big", say: `${w}. Klatsch mit! Wie viele Silben hat ${w}?`, hint: `${it.w.replace(/-/g, " – ")} → ${n} Silbe${n > 1 ? "n" : ""}`, key: "SB:" + w }); }));
-U("d_lies", "deut", 1, "👀", "Wort lesen – Bild finden", T10(() => { const it = pick(SHORTW); return C("Lies das Wort. Welches Bild passt?", it.e, sample(SHORTW.filter(x => x.w !== it.w), 3).map(x => x.e), { vis: V.word(it.w), ot: "emoji", say: "Lies das Wort. Welches Bild passt?", key: "LS:" + it.w, labels: Object.fromEntries(SHORTW.map(x => [x.e, x.w])) }); }));
-U("d_vorlesen", "deut", 1, "🗣️", "Wörter laut vorlesen", () => sample(SHORTW, 10).map(it => ({ type: "speak", q: "Lies das Wort laut vor!", say: "Lies das Wort laut vor!", vis: V.word(it.w), a: [it.w], word: it.w, key: "VL:" + it.w, fb: C("Lies das Wort. Welches Bild passt?", it.e, sample(SHORTW.filter(x => x.w !== it.w), 3).map(x => x.e), { vis: V.word(it.w), ot: "emoji" }) })));
+U("d_lies", "deut", 1, "👀", "Wort lesen – Bild finden", T10(() => { const it = pick(SHORTW), o = sample(SHORTW.filter(x => x.w !== it.w && !clash(x, it)), 3); return C("Lies das Wort. Welches Bild passt?", it.e, o.map(x => x.e), { vis: V.word(it.w), ot: "emoji", say: "Lies das Wort. Welches Bild passt?", key: "LS:" + it.w, labels: Object.fromEntries([it, ...o].map(x => [x.e, x.w])) }); }));
+U("d_vorlesen", "deut", 1, "🗣️", "Wörter laut vorlesen", () => sample(SHORTW, 10).map(it => ({ type: "speak", q: "Lies das Wort laut vor!", say: "Lies das Wort laut vor!", vis: V.word(it.w), a: [it.w], word: it.w, key: "VL:" + it.w, fb: C("Lies das Wort. Welches Bild passt?", it.e, sample(SHORTW.filter(x => x.w !== it.w && !clash(x, it)), 3).map(x => x.e), { vis: V.word(it.w), ot: "emoji" }) })));
 U("d_reim", "deut", 1, "🎵", "Reime finden", T10(() => { const p = pick(RM), [a, b] = shuffle(p); const wrong = sample(RM.filter(x => x !== p), 3).map(x => pick(x)); return C(`Was reimt sich auf „${a.w}“?`, `${b.e} ${b.w}`, wrong.map(x => `${x.e} ${x.w}`), { vis: V.emo(a.e, a.w), ot: "word", say: `Was reimt sich auf ${a.w}?`, hint: `${a.w} – ${b.w}` }); }));
-U("d_nomen", "deut", 2, "🏷️", "Nomen finden", T10(() => { const n = pick(list(NOMEN)); return C("Welches Wort ist ein Nomen?", n.toUpperCase(), sample([...list(VERBEN), ...list(ADJEKTIVE)], 3).map(x => x.toUpperCase()), { ot: "word", say: "Welches Wort ist ein Nomen? Tipp: Vor ein Nomen kann man der, die oder das setzen.", hint: `${n} ist ein Nomen – man kann der, die oder das davor setzen.` }); }));
-U("d_gross", "deut", 2, "🔠", "Groß oder klein?", T10(() => { const k = R(0, 2), w = pick(list(k === 0 ? NOMEN : k === 1 ? VERBEN : ADJEKTIVE)); const right = w, other = k === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1); return C("Wie schreibt man das Wort richtig?", right, [other], { ot: "word", max: 2, say: `Wie schreibt man ${w} richtig? Groß oder klein?`, hint: k === 0 ? "Nomen schreibt man groß." : "Verben und Adjektive schreibt man klein." }); }));
+U("d_nomen", "deut", 2, "🏷️", "Nomen finden", T10(() => { const n = pick(list(NOMEN)); return C("Welches Wort ist ein Nomen?", n.toUpperCase(), sample([...list(VERBEN).filter(x => x !== "essen"), ...list(ADJEKTIVE)], 3).map(x => x.toUpperCase()), { ot: "word", say: "Welches Wort ist ein Nomen? Tipp: Vor ein Nomen kann man der, die oder das setzen.", hint: `${n} ist ein Nomen – man kann der, die oder das davor setzen.` }); }));
+U("d_gross", "deut", 2, "🔠", "Groß oder klein?", T10(() => { const k = R(0, 2), w = pick(list(k === 0 ? NOMEN : k === 1 ? VERBEN : ADJEKTIVE).filter(x => x !== "essen")); const right = w, other = k === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1); return C("Wie schreibt man das Wort richtig?", right, [other], { ot: "word", max: 2, say: `Wie schreibt man ${w} richtig? Groß oder klein?`, hint: k === 0 ? "Nomen schreibt man groß." : "Verben und Adjektive schreibt man klein." }); }));
 U("d_mz", "deut", 2, "👯", "Einzahl und Mehrzahl", T10(() => pluralTask(pick(ALLW.filter(x => x.pl && x.pl !== "-" && x.pl !== x.w && x.art !== "-")), false)));
 U("d_luecke", "deut", 2, "🕳️", "Welcher Buchstabe fehlt?", T10(luckeTask));
 U("d_satz", "deut", 2, "❓", "Punkt, Fragezeichen, Ausrufezeichen", T10(() => { const [s, z] = pick(SATZEND.split(";")).split("|"); return C("Welches Zeichen gehört ans Ende?", z, [".", "?", "!"].filter(x => x !== z), { vis: V.word(s + ' <span class="qbox">?</span>'), ot: "big", say: `${s}. Welches Zeichen gehört ans Ende? Punkt, Fragezeichen oder Ausrufezeichen?`, hint: z === "?" ? "Eine Frage endet mit ?" : z === "!" ? "Ein Ausruf oder Befehl endet mit !" : "Ein Erzählsatz endet mit einem Punkt." }); }));
@@ -1989,21 +2006,21 @@ U("d_wart", "deut", 3, "🏷️", "Nomen, Verb oder Adjektiv?", T10(() => { cons
 U("d_art", "deut", 3, "🎩", "der, die oder das?", T10(() => { const it = pick(ALLW.filter(x => ["der", "die", "das"].includes(x.art) && !PLURAL_ONLY.has(x.w) && /^[A-ZÄÖÜ]/.test(x.w))); return C(`… ${it.w}`, it.art, ["der", "die", "das"].filter(x => x !== it.art), { vis: V.emo(it.e, it.w), ot: "big", say: `der, die oder das ${it.w}?`, hint: `${it.art} ${it.w}`, key: "A:" + it.w }); }));
 U("d_ie", "deut", 3, "🐝", "i oder ie?", T10(() => { const [w, x] = pick(list(IE)).split(":"); const i = w.toLowerCase().indexOf(x); const gap = w.slice(0, i) + '<span class="qbox">?</span>' + w.slice(i + x.length); return C("i oder ie?", i === 0 && w[0] === "I" ? x.toUpperCase().slice(0, 1) + x.slice(1) : x, [i === 0 && w[0] === "I" ? (x === "i" ? "Ie" : "I") : x === "i" ? "ie" : "i"], { vis: V.word(gap), ot: "big", max: 2, say: `${w}. Schreibt man das mit i oder mit ie?`, hint: `Richtig: ${w}`, key: "IE:" + w }); }));
 U("d_gegen", "deut", 3, "↔️", "Gegenteile", T10(() => { const ps = pairs(GEGEN), p = pick(ps), [a, b] = Math.random() < 0.5 ? p : [p[1], p[0]]; return C(`Was ist das Gegenteil von „${a}“?`, b, sample(ps.filter(x => x !== p).flat(), 3), { ot: "word" }); }));
-U("d_verb", "deut", 3, "🏃", "Verben beugen", T10(() => { const v = pick(KJ), i = R(0, 5), f = v.f[i]; return C(`${PRON[i].replace(" (viele)", "")} ___ (${v.v})`, f, [...new Set(v.f)].filter(x => x !== f), { ot: "word", say: `Welche Form passt? ${PRON[i] === "sie (viele)" ? "sie, also viele," : PRON[i]} … mit dem Verb ${v.v}.`, hint: `${PRON[i]} ${f}`, key: `K:${v.v}:${i}` }); }));
+U("d_verb", "deut", 3, "🏃", "Verben beugen", T10(() => { const v = pick(KJ), i = R(0, 5), f = v.f[i]; return C(`${PRON[i]} ___ (${v.v})`, f, [...new Set(v.f)].filter(x => x !== f), { ot: "word", say: `Welche Form passt? ${PRON[i] === "sie (viele)" ? "sie, also viele," : PRON[i]} … mit dem Verb ${v.v}.`, hint: `${PRON[i]} ${f}`, key: `K:${v.v}:${i}` }); }));
 U("d_zus", "deut", 3, "🧩", "Wörter zusammensetzen", T10(() => { const [w1, a1, w2, a2, r] = pick(ZUS.split(";")).split("|"); const others = ["der", "die", "das"].filter(x => x !== a2); return C(`${a1} ${w1} + ${a2} ${w2} = ?`, `${a2} ${r}`, [`${others[0]} ${r}`, `${others[1]} ${r}`, `${a1} ${w2}${w1.toLowerCase()}`], { ot: "word", say: `Setze zusammen: ${a1} ${w1} und ${a2} ${w2}. Wie heißt das neue Wort mit Artikel?`, hint: "Das letzte Wort bestimmt den Artikel." }); }));
 U("d_zeit", "deut", 4, "⏳", "Zeitformen", T10(() => tenseTask(false)));
 U("d_praet", "deut", 4, "📜", "Verben in der Vergangenheit", T10(praetTask));
 U("d_dass", "deut", 4, "🤔", "das oder dass?", () => qTasks(Q.dass, 10, { max: 2 }));
 U("d_satzgl", "deut", 4, "🧱", "Subjekt und Prädikat", T10(() => satzglTask(["S", "P"])));
 U("d_wf", "deut", 4, "🌳", "Wortfamilien", () => qTasks(Q.wf));
-U("d_wart5", "deut", 5, "🏷️", "Alle Wortarten", T10(() => { const [w, a] = pick(list(WART5)).split("|"); return C(`Welche Wortart ist „${w}“?`, a, sample(WART5_ALL.filter(x => x !== a), 3), { ot: "word" }); }));
+U("d_wart5", "deut", 5, "🏷️", "Alle Wortarten", T10(() => { const [w, a] = pick(list(WART5)).split("|"); return C(`Welche Wortart ist „${w}“?`, a, sample(WART5_ALL.filter(x => x !== a && !(["Artikel", "Pronomen"].includes(x) && ["Artikel", "Pronomen"].includes(a))), 3), { ot: "word" }); }));
 U("d_zeit5", "deut", 5, "⏳", "Alle sechs Zeitformen", T10(() => tenseTask(true)));
 U("d_steig", "deut", 5, "📈", "Adjektive steigern", T10(steigTask));
 U("d_komma", "deut", 5, "✒️", "Kommas setzen", () => qTasks(Q.komma));
 U("d_satzgl5", "deut", 5, "🧱", "Satzglieder und Objekte", T10(() => satzglTask(["S", "P", "A", "D"])));
 U("d_fall", "deut", 6, "🎯", "Die vier Fälle", () => qTasks(Q.fall, 10, {}).map(t => ({ ...t, vis: V.word(t.q), q: "In welchem Fall steht das fett gedruckte Wort?", say: `${t.q.replace(/<[^>]+>/g, "")} In welchem Fall steht „${(t.q.match(/<b>(.*?)<\/b>/) || ["", ""])[1]}“?` })));
 U("d_aktiv", "deut", 6, "🔄", "Aktiv und Passiv", () => qTasks(Q.aktiv));
-U("d_sss", "deut", 6, "🐍", "s, ss oder ß?", T10(() => { const [w, x] = pick(list(SSS)).split(":"); const i = w.lastIndexOf(x); return C("s, ss oder ß?", x, ["s", "ss", "ß"].filter(y => y !== x), { vis: V.word(w.slice(0, i) + '<span class="qbox">?</span>' + w.slice(i + x.length)), ot: "big", say: `${w}. Mit s, mit Doppel-s oder mit scharfem ß?`, hint: `Richtig: ${w}. Nach langem Vokal oder ei/au: ß. Nach kurzem Vokal: ss.`, key: "SS:" + w }); }));
+U("d_sss", "deut", 6, "🐍", "s, ss oder ß?", T10(() => { const [w, x] = pick(list(SSS)).split(":"); const i = w.lastIndexOf(x); return C("s, ss oder ß?", x, ["s", "ss", "ß"].filter(y => y !== x), { vis: V.word(w.slice(0, i) + '<span class="qbox">?</span>' + w.slice(i + x.length)), ot: "big", say: `${w}. Mit s, mit Doppel-s oder mit scharfem ß?`, hint: `Richtig: ${w}. ${x === "ß" ? "Langer Vokal (oder ei, au) und scharfes s: ß." : x === "ss" ? "Kurzer Vokal: ss." : w === "Bus" ? "„Bus“ ist eine Ausnahme: nur ein s." : "Das s klingt weich, wie gesummt – auch wenn man das Wort verlängert: Haus – Häuser, Glas – Gläser."}`, key: "SS:" + w }); }));
 U("d_syn", "deut", 6, "🔁", "Wörter mit gleicher Bedeutung", () => qTasks(Q.syn));
 U("d_fremd", "deut", 6, "🌍", "Fremdwörter verstehen", () => qTasks(Q.fremd));
 
@@ -2046,7 +2063,7 @@ Sorry!|Entschuldigung!|Danke!;Hallo!;Bitte!
 How are you?|Wie geht es dir?|Wie heißt du?;Wie alt bist du?;Wo wohnst du?
 I'm fine.|Mir geht es gut.|Ich bin müde.;Ich heiße Tom.;Ich bin sieben.
 What's your name?|Wie heißt du?|Wie geht es dir?;Wo wohnst du?;Wie alt bist du?
-My name is Tom.|Ich heiße Tom.|Ich bin Tom sein Freund.;Tom ist mein Bruder.;Ich mag Tom.
+My name is Tom.|Ich heiße Tom.|Ich bin Toms Freund.;Tom ist mein Bruder.;Ich mag Tom.
 How old are you?|Wie alt bist du?|Wie heißt du?;Wie geht es dir?;Wo bist du?
 I'm seven.|Ich bin sieben.|Ich habe sieben.;Ich heiße Sieben.;Es ist sieben Uhr.
 See you!|Bis bald!|Ich sehe dich nicht.;Hallo!;Schau mal!`,
@@ -2100,18 +2117,18 @@ You ___ a nice bag.|have|has;are|you → have
 The cat ___ a long tail.|has|have;is|the cat = it → has
 I ___ got a pet.|have|has;am|I → have got
 He ___ got a brother.|has|have;is|he → has got`,
-  simple: `He ___ football every day. (play)|plays|play;playing;played|he, she, it: -s anhängen!
-I ___ milk in the morning. (drink)|drink|drinks;drinking;drank|I: kein -s
+  simple: `He ___ football every day. (play)|plays|play;playing;plaies|he, she, it: -s anhängen!
+I ___ milk in the morning. (drink)|drink|drinks;drinking;drinkes|I: kein -s
 She ___ to school. (go)|goes|go;gos;going|go → goes
 My mum ___ a car. (drive)|drives|drive;driving;drived|she/my mum → -s
 We ___ TV in the evening. (watch)|watch|watches;watchs;watching|we: kein -s
 Lisa ___ her teeth. (brush)|brushes|brush;brushs;brushing|nach sh: -es
 The baby ___ a lot. (cry)|cries|crys;cry;cryes|y → ies
-They ___ in a big house. (live)|live|lives;living;lived|they: kein -s
+They ___ in a big house. (live)|live|lives;living;lifes|they: kein -s
 Tom ___ his homework. (do)|does|do;dos;doing|do → does
 It ___ a lot in April. (rain)|rains|rain;raining;rainy|it → -s
-You ___ very well. (sing)|sing|sings;singing;sang|you: kein -s
-My cat ___ all day. (sleep)|sleeps|sleep;sleeping;slept|my cat = it → -s
+You ___ very well. (sing)|sing|sings;singing;singes|you: kein -s
+My cat ___ all day. (sleep)|sleeps|sleep;sleeping;sleepes|my cat = it → -s
 He ___ not like fish.|does|do;is;has|Verneinung bei he/she/it: does not
 I ___ not like spiders.|do|does;am;have|Verneinung bei I/you/we/they: do not`,
   prep: `auf|on|in;under;next to
@@ -2129,28 +2146,28 @@ The bike is ___ the car. (neben)|next to|under;in;on`,
   past: `Yesterday I ___ to school. (go)|went|goed;go;gone|go → went (unregelmäßig)
 Last week we ___ football. (play)|played|plaied;play;plays|regelmäßig: -ed
 She ___ a cake yesterday. (make)|made|maked;make;makes|make → made
-I ___ a dog in the park. (see)|saw|seed;see;seen|see → saw
-They ___ to music. (listen)|listened|listenned;listen;listens|regelmäßig: -ed
-He ___ an apple. (eat)|ate|eated;eat;eaten|eat → ate
-We ___ in a hotel. (stay)|stayed|staied;stay;stays|regelmäßig: -ed
-My dad ___ me a book. (buy)|bought|buyed;buy;buys|buy → bought
-I ___ very happy. (be)|was|were;am;is|I/he/she/it → was
-They ___ at home. (be)|were|was;are;is|we/you/they → were
-She ___ a letter. (write)|wrote|writed;write;written|write → wrote
-We ___ a lot of fun. (have)|had|haved;have;has|have → had
-The dog ___ away. (run)|ran|runned;run;runs|run → ran
-I ___ my homework. (do)|did|doed;do;done|do → did
-He ___ the window. (open)|opened|openned;open;opens|regelmäßig: -ed
-She ___ to the shop. (come)|came|comed;come;comes|come → came`,
+Yesterday I ___ a dog in the park. (see)|saw|seed;see;seen|see → saw
+Last night they ___ to music. (listen)|listened|listenned;listen;listens|regelmäßig: -ed
+An hour ago he ___ an apple. (eat)|ate|eated;eat;eaten|eat → ate
+Last summer we ___ in a hotel. (stay)|stayed|staied;stay;stays|regelmäßig: -ed
+Yesterday my dad ___ me a book. (buy)|bought|buyed;buy;buys|buy → bought
+I ___ very happy yesterday. (be)|was|were;am;is|I/he/she/it → was
+They ___ at home last Sunday. (be)|were|was;are;is|we/you/they → were
+Last week she ___ a letter. (write)|wrote|writed;write;written|write → wrote
+We ___ a lot of fun yesterday. (have)|had|haved;have;has|have → had
+Yesterday the dog ___ away. (run)|ran|runned;run;runs|run → ran
+I ___ my homework yesterday. (do)|did|doed;do;done|do → did
+He ___ the window two minutes ago. (open)|opened|openned;open;opens|regelmäßig: -ed
+Yesterday she ___ to the shop. (come)|came|comed;come;comes|come → came`,
   prog: `Look! The dog ___ . (run)|is running|runs;run;are running|be + -ing
 I ___ a book at the moment. (read)|am reading|reading;read;is reading|I → am + -ing
 They ___ football now. (play)|are playing|is playing;plays;playing|they → are + -ing
 Listen! She ___ . (sing)|is singing|are singing;sings;singing|she → is + -ing
 We ___ dinner right now. (eat)|are eating|is eating;eats;eating|we → are + -ing
-He ___ in the pool. (swim)|is swimming|is swiming;swims;are swimming|swim → swimming (Doppel-m)
+Look! He ___ in the pool. (swim)|is swimming|is swiming;swims;are swimming|swim → swimming (Doppel-m)
 Be quiet! The baby ___ . (sleep)|is sleeping|sleeps;are sleeping;sleeping|the baby = it → is + -ing
-It ___ outside. (rain)|is raining|rains;are raining;raining|it → is + -ing
-You ___ a nice picture. (paint)|are painting|is painting;paints;painting|you → are + -ing
+Look! It ___ outside. (rain)|is raining|rains;are raining;raining|it → is + -ing
+Right now you ___ a nice picture. (paint)|are painting|is painting;paints;painting|you → are + -ing
 Mum ___ a cake now. (make)|is making|is makeing;makes;are making|make → making (e fällt weg)`,
   comp: `big – bigger – …|biggest|bigest;more big;most big
 small – smaller – …|smallest|smalest;most small;more small
@@ -2554,7 +2571,7 @@ Ich verstehe nur Bahnhof.|Ich verstehe gar nichts.|Ich warte auf den Zug.;Ich ma
 Er macht aus einer Mücke einen Elefanten.|Er übertreibt.|Er kann zaubern.;Er mag Tiere.;Er hat Angst.
 Das ist ein Kinderspiel.|Das ist ganz leicht.|Das ist nur für Kinder.;Das ist verboten.;Das ist sehr schwer.
 Sie ist mit dem linken Fuß aufgestanden.|Sie hat schlechte Laune.|Sie hat sich verletzt.;Sie ist früh aufgestanden.;Sie hat gute Laune.
-Er hat einen Kater.|Ihm geht es nach dem Feiern schlecht.|Er hat eine Katze.;Er ist sehr fröhlich.;Er ist krank vom Essen.
+Er hat die Nase voll.|Er hat keine Lust mehr.|Er hat Schnupfen.;Er hat eine große Nase.;Er riecht etwas Leckeres.
 Das kommt mir spanisch vor.|Das ist mir seltsam.|Das ist auf Spanisch.;Das kenne ich gut.;Das schmeckt lecker.
 Wir sitzen alle in einem Boot.|Wir haben dasselbe Problem.|Wir machen eine Bootsfahrt.;Wir sind auf dem See.;Wir streiten uns.
 Ich habe einen Frosch im Hals.|Ich bin heiser.|Ich habe einen Frosch verschluckt.;Ich habe Hunger.;Ich muss niesen.`;
@@ -2573,9 +2590,12 @@ Object.assign(AREA, Object.fromEntries(AREAS.map(a => [a.id, a])));
 const enT = s => `[en:${s}]`;
 V.text = t => `<div class="v-text">${t}</div>`;
 /* mehrere Antworten ohne doppelte Bilder/Wörter */
+/* Bilder, auf die auch das andere Wort passt (duck ist auch ein bird) → nicht zusammen beim Hören */
+const EN_BROAD = { bird: "duck,owl,chicken", boat: "ship", tired: "sleep", book: "read", happy: "laugh", cold: "snow", hungry: "eat", play: "run" };
+const enClash = (a, b) => (EN_BROAD[a.en] || "").split(",").includes(b.en) || (EN_BROAD[b.en] || "").split(",").includes(a.en);
 function distinctPick(pool, it, n, keys) {
   const out = [], seen = new Set(keys.map(k => it[k]));
-  for (const x of shuffle(pool)) { if (out.length >= n) break; if (keys.some(k => seen.has(x[k]))) continue; keys.forEach(k => seen.add(x[k])); out.push(x); }
+  for (const x of shuffle(pool)) { if (out.length >= n) break; if (keys.some(k => seen.has(x[k])) || (keys.includes("e") && enClash(x, it))) continue; keys.forEach(k => seen.add(x[k])); out.push(x); }
   return out;
 }
 /* Fragen-Zeilen mit festen Paaren „a|b,c|d“ */
@@ -2685,7 +2705,7 @@ U("sa_jz", "welt", 1, "🍂", "Jahreszeiten", T10(() => { if (Math.random() < 0.
 U("sa_tage", "welt", 1, "📅", "Wochentage", T10(() => { const r = Math.random(); if (r < 0.15) return C("Wie viele Tage hat eine Woche?", 7, [5, 6, 10], { ot: "big" }); if (r < 0.25) return C("Welche Tage sind Wochenende?", "Samstag und Sonntag", ["Montag und Dienstag", "Freitag und Montag", "Mittwoch und Sonntag"], { ot: "word" }); return orderTask(WEEKDAYS, "Tag"); }));
 U("sa_koerper", "welt", 1, "👃", "Mein Körper und die Sinne", T10(() => { if (Math.random() < 0.5) { const [e, w] = pick(BODYL); return C("Wie heißt dieser Körperteil?", w, sample(BODYL.filter(x => x[1] !== w), 3).map(x => x[1]), { vis: V.emo(e), ot: "word", key: "KÖ:" + w }); } return qTasks(SINNE, 1)[0]; }));
 U("sa_monate", "welt", 2, "🗓️", "Monate und Jahr", T10(() => { const r = R(0, 3); if (r === 0) return orderTask(MONTHS, "Monat"); if (r === 1) { const i = R(0, 11), d = MONTH_DAYS[i]; return C(`Wie viele Tage hat der ${MONTHS[i]}?`, i === 1 ? "28 (im Schaltjahr 29)" : d, i === 1 ? [30, 31, 27] : [28, 30, 31].filter(x => x !== d).concat([29]), { ot: "word", hint: "Knöchel-Regel: Monate auf dem Knöchel haben 31 Tage.", key: "MT:" + i }); } if (r === 2) { const i = R(0, 11), s = ["Winter", "Winter", "Frühling", "Frühling", "Frühling", "Sommer", "Sommer", "Sommer", "Herbst", "Herbst", "Herbst", "Winter"][i]; return C(`In welcher Jahreszeit liegt der ${MONTHS[i]}?`, s, SEASONS.filter(x => x !== s), { ot: "word", hint: "Der Frühling beginnt im März, der Sommer im Juni, der Herbst im September, der Winter im Dezember." }); } return C("Wie viele Monate hat ein Jahr?", 12, [10, 7, 52], { ot: "big" }); }));
-U("sa_babys", "welt", 2, "🐣", "Tiere und ihre Kinder", T10(() => { const [e, t, b] = pick(BAB); return C(`Wie heißt das Kind vom ${t === "Katze" || t === "Kuh" || t === "Ziege" ? "der " + t : t}?`.replace("vom der", "von der"), b, sample(BAB.filter(x => x[2] !== b), 3).map(x => x[2]), { vis: V.emo(e), ot: "word", key: "TK:" + t }); }));
+U("sa_babys", "welt", 2, "🐣", "Tiere und ihre Kinder", T10(() => { const [e, t, b] = pick(BAB); return C(`Wie heißt das Kind vom ${t === "Katze" || t === "Kuh" || t === "Ziege" ? "der " + t : t === "Bär" ? "Bären" : t}?`.replace("vom der", "von der"), b, sample(BAB.filter(x => x[2] !== b), 3).map(x => x[2]), { vis: V.emo(e), ot: "word", key: "TK:" + t }); }));
 U("sa_verkehr", "welt", 2, "🚦", "Sicher im Verkehr", () => qTasks(VERKEHR));
 function compassSvg(k) {
   const a = k * 45, dirs = ["N", "O", "S", "W"].map((d, i) => `<text x="${60 + 46 * Math.sin(i * Math.PI / 2)}" y="${60 - 46 * Math.cos(i * Math.PI / 2) + 6}">${d}</text>`).join("");
@@ -2693,14 +2713,14 @@ function compassSvg(k) {
 }
 const DIR8 = ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"];
 U("sa_himmel", "welt", 3, "🧭", "Himmelsrichtungen", T10(() => { if (Math.random() < 0.5) { const k = R(0, 7); return C("In welche Richtung zeigt der Pfeil?", DIR8[k], sample(DIR8.filter((_, i) => i !== k), 3), { vis: compassSvg(k), ot: "word", hint: "N = Norden, O = Osten, S = Süden, W = Westen", key: "HR:" + k }); } return qTasks(HIMMEL, 1)[0]; }));
-U("sa_tiere", "welt", 3, "🦎", "Tiergruppen und Pflanzen", T10(() => { if (Math.random() < 0.6) { const [e, t, g] = pick(TGR); return C(`Zu welcher Tiergruppe gehört: ${t}?`, g, sample(TIERGRUPPEN.filter(x => x !== g), 3), { vis: V.emo(e, t), ot: "word", key: "TG:" + t, hint: t === "Delfin" || t === "Wal" || t === "Fledermaus" ? `${t}e säugen ihre Jungen mit Milch – also Säugetiere!` : undefined }); } return qTasks(NATUR3, 1)[0]; }));
+U("sa_tiere", "welt", 3, "🦎", "Tiergruppen und Pflanzen", T10(() => { if (Math.random() < 0.6) { const [e, t, g] = pick(TGR); return C(`Zu welcher Tiergruppe gehört: ${t}?`, g, sample(TIERGRUPPEN.filter(x => x !== g), 3), { vis: V.emo(e, t), ot: "word", key: "TG:" + t, hint: t === "Delfin" || t === "Wal" || t === "Fledermaus" ? `${t === "Fledermaus" ? "Fledermäuse" : t + "e"} säugen ihre Jungen mit Milch – also Säugetiere!` : undefined }); } return qTasks(NATUR3, 1)[0]; }));
 U("sa_wasser", "welt", 3, "💧", "Wasser und Wetter", () => qTasks(WASSER));
 U("sa_gesund", "welt", 3, "🥦", "Gesund leben und Müll trennen", () => qTasks(GESUND));
 U("sa_bl", "welt", 4, "🏛️", "Bundesländer und Hauptstädte", T10(() => { const i = R(0, BL.length - 1), [l, h] = BL[i], o = sample(BL.filter((_, k) => k !== i), 3); return Math.random() < 0.6 || l === h ? C(`Was ist die Hauptstadt von ${vonL(l)}?`, h, o.map(x => x[1]), { ot: "word", key: "BL:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[0]), { ot: "word", key: "BL:" + l }); }));
 U("sa_de", "welt", 4, "🇩🇪", "Deutschland: Flüsse, Berge, Nachbarn", () => qTasks(DEUTSCHLAND));
 U("sa_strom", "welt", 4, "🧲", "Strom und Magnete", () => qTasks(STROM));
 U("sa_koerper4", "welt", 4, "🫀", "Unser Körper", () => qTasks(KOERPER4));
-U("sa_kont", "welt", 5, "🌎", "Kontinente und Ozeane", T10(() => { const r = R(0, 2); if (r === 0) return qTasks(KONT_Q, 1)[0]; if (r === 1) { const [e, t, k] = pick(KT); return C(`Auf welchem Kontinent lebt das Tier in freier Natur? (${t})`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(e, t), ot: "word", key: "KT:" + t }); } const [f, l, , k] = pick(LWE.filter(x => x[3] !== "-")); return C(`Auf welchem Kontinent liegt ${l}?`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(f), ot: "word", key: "KL:" + l }); }));
+U("sa_kont", "welt", 5, "🌎", "Kontinente und Ozeane", T10(() => { const r = R(0, 2); if (r === 0) return qTasks(KONT_Q, 1)[0]; if (r === 1) { const [e, t, k] = pick(KT); return C(`Auf welchem Kontinent lebt das Tier in freier Natur? (${t})`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(e, t), ot: "word", key: "KT:" + t }); } const [f, l, , k] = pick(LWE.filter(x => x[3] !== "-")); return C(`Auf welchem Kontinent ${["USA", "Philippinen"].includes(l) ? "liegen die" : "liegt"} ${l}?`, k, sample(KONTINENTE.filter(x => x !== k), 3), { vis: V.emo(f), ot: "word", key: "KL:" + l }); }));
 U("sa_europa", "welt", 5, "🇪🇺", "Europa: Länder und Hauptstädte", T10(() => { const i = R(0, LEU.length - 1), [f, l, h] = LEU[i], o = sample(LEU.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${vonL(l)}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "EU:" + l }) : C(`${h} ist die Hauptstadt von …`, l, o.map(x => x[1]), { ot: "word", key: "EU:" + l }); }));
 U("sa_flagge", "welt", 5, "🏳️", "Flaggen erkennen", T10(() => { const L = Math.random() < 0.7 ? LEU : LWE, i = R(0, L.length - 1), [f, l] = L[i]; return C("Zu welchem Land gehört diese Flagge?", l, sample(L.filter((_, k) => k !== i), 3).map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "FL:" + l }); }));
 U("sa_welt", "welt", 6, "🗺️", "Länder der Welt", T10(() => { const i = R(0, LWE.length - 1), [f, l, h] = LWE[i], o = sample(LWE.filter((_, k) => k !== i), 3); return Math.random() < 0.5 ? C(`Was ist die Hauptstadt von ${vonL(l)}?`, h, o.map(x => x[2]), { vis: V.emo(f), ot: "word", key: "WL:" + l }) : C("Zu welchem Land gehört diese Flagge?", l, o.map(x => x[1]), { vis: `<div class="v-flag">${f}</div>`, ot: "word", key: "WF:" + l }); }));
@@ -2799,7 +2819,7 @@ U("rg_geld1", "rech", 1, "💶", "Geld zählen (Euro)", T10(() => { const [v, s]
 U("rg_geld2", "rech", 2, "🪙", "Euro und Cent", T10(() => { const k = R(0, 2); if (k === 0) { const [v, s] = moneySum([1, 2, 5, 10, 20, 50], 100, R(2, 5)); return N("Wie viel Cent sind das?", s, { vis: moneyHtml(v), say: "Zähle die Münzen. Wie viel Cent sind das?" }); } if (k === 1) { const e = R(1, 9); return N(`Wie viel Cent sind ${e} €?`, e * 100, { hint: "1 € = 100 ct", say: `Wie viel Cent sind ${e} Euro?` }); } const [v, s] = moneySum([10, 20, 50, 100, 200, 500], 1500, R(3, 5)); return C("Wie viel Geld ist das?", euro(s), nearNums(s, () => s + pick([-100, -50, -20, -10, 10, 20, 50, 100]), 10).map(euro), { vis: moneyHtml(v), ot: "word", say: "Zähle das Geld. Wie viel ist das?" }); }));
 const hm = m => `${Math.floor(m / 60) % 24}:${pad2(m % 60)} Uhr`, hmSay = m => `${Math.floor(m / 60) % 24} Uhr${m % 60 ? " " + (m % 60) : ""}`;
 U("rg_zeit3", "rech", 3, "⏱️", "Zeitspannen (Minuten)", T10(() => { const k = R(0, 3); if (k === 0) return C("Wie viele Minuten hat eine Stunde?", 60, [100, 30, 24], { ot: "big" }); const s = R(7 * 12, 17 * 12) * 5, d = R(2, 18) * 5; return k === 1 ? N(`Von ${hm(s)} bis ${hm(s + d)}. Wie viele Minuten sind das?`, d, { say: `Von ${hmSay(s)} bis ${hmSay(s + d)}. Wie viele Minuten sind das?`, hint: "Zähle erst bis zur vollen Stunde, dann weiter." }) : C(`Es ist ${hm(s)}. Wie spät ist es in ${d} Minuten?`, hm(s + d), nearNums(s + d, () => s + d + pick([-10, -5, 5, 10, 60, -60])).map(hm), { ot: "word", say: `Es ist ${hmSay(s)}. Wie spät ist es in ${d} Minuten?` }); }));
-U("rg_zeit4", "rech", 4, "🎬", "Zeit: Stunden und Minuten", T10(() => { const k = R(0, 3); if (k === 0) { const h = R(1, 4), m = R(1, 11) * 5; return N(`${h} h ${m} min = ? min`, h * 60 + m, { hint: "1 h = 60 min", say: `${h} Stunden und ${m} Minuten sind wie viele Minuten?` }); } if (k === 1) { const t = R(7, 30) * 10; return C(`${t} min sind …`, `${Math.floor(t / 60)} h ${t % 60} min`, nearNums(t, () => t + pick([-60, -30, -10, 10, 30, 60]), 60).map(x => `${Math.floor(x / 60)} h ${x % 60} min`), { ot: "word", say: `${t} Minuten sind wie viele Stunden und Minuten?` }); } if (k === 2) { const s = R(14 * 12, 19 * 12) * 5, d = R(13, 30) * 5; return C(`Ein Film beginnt um ${hm(s)} und dauert ${Math.floor(d / 60)} h ${d % 60} min. Wann ist er zu Ende?`, hm(s + d), nearNums(s + d, () => s + d + pick([-15, -10, 10, 15, 60, -60])).map(hm), { ot: "word", say: `Ein Film beginnt um ${hmSay(s)} und dauert ${Math.floor(d / 60)} Stunde und ${d % 60} Minuten. Wann ist er zu Ende?` }); } return qTasks(`Wie viele Sekunden hat eine Minute?|60|100;24;30
+U("rg_zeit4", "rech", 4, "🎬", "Zeit: Stunden und Minuten", T10(() => { const k = R(0, 3); if (k === 0) { const h = R(1, 4), m = R(1, 11) * 5; return N(`${h} h ${m} min = ? min`, h * 60 + m, { hint: "1 h = 60 min", say: `${h} Stunden und ${m} Minuten sind wie viele Minuten?` }); } if (k === 1) { const t = R(7, 30) * 10; return C(`${t} min sind …`, `${Math.floor(t / 60)} h ${t % 60} min`, nearNums(t, () => t + pick([-60, -30, -10, 10, 30, 60]), 60).map(x => `${Math.floor(x / 60)} h ${x % 60} min`), { ot: "word", say: `${t} Minuten sind wie viele Stunden und Minuten?` }); } if (k === 2) { const s = R(14 * 12, 19 * 12) * 5, d = R(13, 30) * 5; return C(`Ein Film beginnt um ${hm(s)} und dauert ${Math.floor(d / 60)} h ${d % 60} min. Wann ist er zu Ende?`, hm(s + d), nearNums(s + d, () => s + d + pick([-15, -10, 10, 15, 60, -60])).map(hm), { ot: "word", say: `Ein Film beginnt um ${hmSay(s)} und dauert ${Math.floor(d / 60)} ${d >= 120 ? "Stunden" : "Stunde"}${d % 60 ? ` und ${d % 60} Minuten` : ""}. Wann ist er zu Ende?` }); } return qTasks(`Wie viele Sekunden hat eine Minute?|60|100;24;30
 Wie viele Stunden hat ein Tag?|24|12;60;100
 Wie viele Tage hat ein Jahr (kein Schaltjahr)?|365|360;300;400
 Wie viele Tage hat ein Schaltjahr?|366|365;360;400
@@ -2810,8 +2830,8 @@ UNITS.forEach(u => { UNIT[u.id] = u; });
 const ORD_S = [...STORIES[2], ...STORIES[3]].flatMap(s => s.t.split(/(?<=[.!?])\s+/)).filter(x => { const n = x.split(" ").length; return n >= 4 && n <= 8 && !/[„“:]/.test(x); });
 U("le_ordnen", "lesen", 3, "🧩", "Wörter zu einem Satz ordnen", T10(() => {
   const s = pick(ORD_S), w = s.replace(/[.!?]$/, "").split(" "), end = s.slice(-1);
-  const wrong = new Set();
-  for (let k = 0; wrong.size < 3 && k < 40; k++) { const p = shuffle(w).join(" "); if (p !== w.join(" ")) wrong.add(p + end); }
+  const wrong = new Set(); // 2. Wort nie an seinem Platz: sonst könnte ein anderer richtiger Satz dabei sein („Geburtstag hat Lea heute“)
+  for (let k = 0; wrong.size < 3 && k < 80; k++) { const p = shuffle(w).join(" "); if (p !== w.join(" ") && p.split(" ")[1] !== w[1]) wrong.add(p + end); }
   return C("Welcher Satz ist richtig geordnet?", s, [...wrong], { vis: `<div class="v-chips">${shuffle(w).map(x => `<span>${x}</span>`).join("")}</div>`, ot: "word", say: "Bring die Wörter in die richtige Reihenfolge. Welcher Satz ist richtig?", key: "OR:" + s });
 }));
 U("le_odd", "lesen", 4, "🕵️", "Welches Wort passt nicht?", () => sample(qLines(ODD), 10).map(x => C("Welches Wort passt nicht dazu?", x.a, x.w, { vis: V.text(x.q), ot: "word", hint: x.h })));
@@ -4365,7 +4385,7 @@ function gRace(body) {
   let t = next(), score = 0, time = 60;
   const draw = () => {
     const a = Number(t.a), opts = shuffle([a, ...nearNums(a, () => a + pick([-10, -3, -2, -1, 1, 2, 3, 10]), 0)]);
-    body.innerHTML = `<div class="qcard"><div class="qtext ${t.cls || ""}">${fracHtml(t.q.replace(/\?/g, '<span class="qbox">?</span>'))}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
+    body.innerHTML = `<div class="qcard"><div class="qtext ${t.cls || ""}">${fracHtml(t.q.replace(/\?/g, '<span class="qbox">?</span>'))}</div>${t.vis ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
       <div class="opts big n4">${opts.map(o => `<button class="opt" data-gk="${o}">${fmtN(o)}</button>`).join("")}</div>`;
     gInfo(`⏱ ${time} · ✅ ${score}`);
   };
@@ -4405,7 +4425,7 @@ function gTTT(body) {
   };
   GAME.on = k => {
     const i = Number(k);
-    if (busy || b[i]) return;
+    if (busy || b[i] || win("k") || win("l")) return;
     b[i] = "k"; tone([700], "sine", 0, 0.08, 0.05); draw();
     if (end()) return;
     busy = true;
@@ -4479,8 +4499,9 @@ function gMole(body) {
 /* ---------- Buchstaben-Salat (Lernspiel): Wort aus durcheinander gewürfelten Buchstaben ---------- */
 function gScramble(body) {
   const words = sample(wordPool().filter(x => x.w.length <= 9), 6);
-  let wi = 0, score = 0, tiles = [], built = [];
+  let wi = 0, score = 0, tiles = [], built = [], busy = false;
   const setup = () => {
+    busy = false;
     const w = words[wi].w.toUpperCase();
     let t; do { t = shuffle([...w]); } while (t.join("") === w && w.length > 1);
     tiles = t.map((c, i) => ({ c, i, used: false })); built = [];
@@ -4496,16 +4517,17 @@ function gScramble(body) {
   };
   const next = () => { wi++; if (wi >= 6) gameOver(`Du hast ${score} von 6 Wörtern richtig gelegt!`, score, score * 3); else { setup(); draw(); } };
   GAME.on = k => {
+    if (busy) return; // Wort ist schon fertig, gleich kommt das nächste
     const w = words[wi].w.toUpperCase();
     if (k === "del") { const t = built.pop(); if (t) t.used = false; draw(); return; }
-    if (k === "skip") { draw(`Das Wort war: ${words[wi].w}`); say(words[wi].w); setTimeout(next, 1500); return; }
+    if (k === "skip") { busy = true; draw(`Das Wort war: ${words[wi].w}`); say(words[wi].w); setTimeout(next, 1500); return; }
     const t = tiles[Number(k.slice(1))];
     if (!t || t.used) return;
     t.used = true; built.push(t); tone([700], "sine", 0, 0.06, 0.04);
     if (built.length === w.length) {
-      if (built.map(x => x.c).join("") === w) { score++; draw(`🎉 Richtig: ${words[wi].w}!`); say(words[wi].w); tone([660, 880, 1100]); setTimeout(next, 1300); return; }
-      draw("Fast! Versuch es nochmal."); tone([240], "triangle", 0, 0.15, 0.06);
-      setTimeout(() => { tiles.forEach(x => (x.used = false)); built = []; draw(); }, 900);
+      if (built.map(x => x.c).join("") === w) { score++; busy = true; draw(`🎉 Richtig: ${words[wi].w}!`); say(words[wi].w); tone([660, 880, 1100]); setTimeout(next, 1300); return; }
+      busy = true; draw("Fast! Versuch es nochmal."); tone([240], "triangle", 0, 0.15, 0.06);
+      setTimeout(() => { busy = false; tiles.forEach(x => (x.used = false)); built = []; draw(); }, 900);
       return;
     }
     draw();
@@ -4577,7 +4599,7 @@ function gFour(body) {
   };
   GAME.on = k => {
     const c = Number(k);
-    if (busy || g[0][c]) return;
+    if (busy || g[0][c] || wins(1) || wins(2)) return;
     drop(c, 1); tone([600], "sine", 0, 0.08, 0.05); draw();
     if (end()) return;
     busy = true;
@@ -4594,13 +4616,13 @@ function gTF(body) {
     for (let k = 0; k < 40; k++) {
       let ts; try { ts = pick(units).gen(); } catch (e) { continue; }
       const t = pick(ts);
-      if (!t) continue;
+      if (!t || t.autoSay || t.cls === "story") continue; // Hör-Aufgaben und lange Texte passen hier nicht
       if (t.type === "choice" && t.ot !== "emoji" && !t.labels && t.opts.length >= 2 && plain(t.q).length < 90) {
         const right = Math.random() < 0.5, ans = right ? t.a : pick(t.opts.filter(o => o !== t.a));
         return { t, ans, right };
       }
       if (t.type === "num" && !t.autoSay && plain(t.q).length < 70) {
-        const right = Math.random() < 0.5, a = Number(t.a), ans = right ? a : pick(nearNums(a, () => a + pick([-10, -2, -1, 1, 2, 10]), -1000));
+        const right = Math.random() < 0.5, a = Number(t.a), ans = right ? a : pick(nearNums(a, () => a + pick([-10, -2, -1, 1, 2, 10]), t.neg ? -1000 : 0));
         return { t, ans: fmtN(ans), right };
       }
     }
@@ -4609,18 +4631,18 @@ function gTF(body) {
   };
   let q = make(), n = 0, score = 0, busy = false;
   const draw = (fb) => {
-    body.innerHTML = `<div class="qcard"><div class="qtext">${fracHtml(q.t.q)}</div>${q.t.vis && q.t.vis.length < 1500 ? `<div class="race-vis">${q.t.vis}</div>` : ""}<div class="tf-ans">Antwort: <b>${fracHtml(esc(String(q.ans)))}</b></div></div>
+    body.innerHTML = `<div class="qcard"><div class="qtext">${fracHtml(q.t.q)}</div>${q.t.vis ? `<div class="race-vis">${q.t.vis}</div>` : ""}<div class="tf-ans">Antwort: <b>${fracHtml(esc(String(q.ans)))}</b></div></div>
       <div class="g-msg">${fb || `Aufgabe ${n + 1} von 15 – stimmt die Antwort?`}</div>
       <div class="opts n2"><button class="opt tf-yes" data-gk="1">✅ Stimmt</button><button class="opt tf-no" data-gk="0">❌ Stimmt nicht</button></div>`;
     gInfo(`✅ ${score}`);
   };
-  GAME.on = k => {
+  const me = GAME.on = k => {
     if (busy) return;
     busy = true;
     const ok = (k === "1") === q.right;
     if (ok) { score++; tone([660, 990], "sine", 0.06, 0.12, 0.08); } else tone([220], "triangle", 0, 0.15, 0.08);
     draw(ok ? "🎉 Richtig!" : `Nicht ganz – richtig ist: ${fracHtml(esc(String(q.t.type === "num" ? fmtN(Number(q.t.a)) : q.t.a)))}`);
-    setTimeout(() => { n++; busy = false; if (n >= 15) gameOver(`Du hast ${score} von 15 richtig erkannt!`, score, score); else { q = make(); draw(); if (G.set.auto) say(speechText(q.t.say || q.t.q)); } }, ok ? 700 : 1600);
+    setTimeout(() => { if (!GAME || GAME.on !== me) return; n++; busy = false; if (n >= 15) gameOver(`Du hast ${score} von 15 richtig erkannt!`, score, score); else { q = make(); draw(); if (G.set.auto) say(speechText(q.t.say || q.t.q)); } }, ok ? 700 : 1600);
   };
   draw();
   say("Stimmt die Antwort oder stimmt sie nicht?");
@@ -5000,8 +5022,8 @@ function hrAsk() {
   const t = q.t;
   $("#hrPanel").innerHTML = `<div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.an, p.num)}</span> <b>${esc(p.name)}</b>${p.atChi ? " 🚧" : p.atTree ? " 🌳" : ""}<span class="sp"></span><b id="hrSec">${HR.s.limit}</b> s</div>
     <div class="hr-time"><i id="hrBar"></i></div>
-    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
-    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && q.opts.some(o => o.length > 16) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
+    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
+    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && optLong(q.opts) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
   if (G.set.auto) say(t.say || plain(t.q));
   let last = HR.s.limit;
   clearInterval(HR.tm);
@@ -5374,8 +5396,8 @@ function bdAsk(rescue) {
   $("#bdPanel").innerHTML = `${q.rescue ? `<div class="cr-note">🛝 Achtung, Rutsche! Richtig antworten – dann hältst du dich fest!</div>` : q.fox ? `<div class="cr-note bn-note"><span class="bn-hi bn-fx">${BN_FOX}</span> Der schlaue Fuchs will deine Karotten klauen! Richtig antworten – dann trickst du ihn aus${BD.foxBag ? ` und bekommst seine ${BD.foxBag} geklauten Karotten` : ""}!</div>` : q.hunt ? `<div class="cr-note bn-note"><span class="bn-hi">${BN_HUNTER}</span> Der Jäger ist ganz nah! Richtig antworten – dann versteckst du dich schnell hinter dem Busch!</div>` : ""}
     <div class="hr-who" style="--c:${p.c}"><span class="hr-mini">${racerHtml(p.fig, p.num)}</span> <b>${esc(p.name)}</b><span class="sp"></span>${lim ? `<b id="hrSec">${lim}</b> s` : ""}</div>
     ${lim ? `<div class="hr-time"><i id="hrBar"></i></div>` : ""}
-    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis && t.vis.length < 1500 ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
-    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && q.opts.some(o => o.length > 16) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
+    <div class="qcard"><button class="say-btn" data-gk="say" aria-label="Vorlesen">🔊</button><div class="qtext ${t.cls || ""}">${fracHtml(t.cls === "calc" ? t.q.replace(/\?/g, '<span class="qbox">?</span>') : t.q)}</div>${t.vis ? `<div class="race-vis">${t.vis}</div>` : ""}</div>
+    <div class="opts ${q.big ? "big" : q.ot} n${q.opts.length}${q.ot === "word" && optLong(q.opts) ? " long" : ""}">${q.opts.map((o, i) => `<button class="opt" data-gk="a:${i}">${fracHtml(esc(String(o)))}</button>`).join("")}</div>`;
   if (G.set.auto) say(t.say || plain(t.q));
   clearInterval(BD.tm);
   if (lim) {
@@ -6118,6 +6140,13 @@ function seasonSetHtml() {
    BEI JEDER NEUEN VERSION: oben in CHANGELOG einen Eintrag ergänzen (kurze, einfache Sätze für Eltern/Kinder) und die GUIDE anpassen,
    wenn sich etwas ändert, das dort erklärt wird. Dann erscheint nach dem Update einmal der Hinweis „Neu in Version …“. */
 const CHANGELOG = [
+  { v: "1.34.0", d: "24.12.2026", t: [
+    "🔍 <b>Große Durchsicht:</b> Alle 227 Lektionen und die Spiele wurden geprüft und Fehler behoben.",
+    "🕐 Bei „Zusammen spielen“ (bunt gemischt) und bei „Wahr oder falsch“ sieht man bei Uhr-Aufgaben jetzt auch die <b>Uhr</b>. Vorher fehlte das Bild.",
+    "✅ Aufgaben, bei denen <b>zwei Antworten richtig</b> waren, gibt es nicht mehr (zum Beispiel grünes Quadrat: „grün“ oder „Quadrat“?).",
+    "🎤 Gesprochene <b>Komma- und Minuszahlen</b> („zwei Komma fünf“, „minus drei“) werden jetzt richtig verstanden.",
+    "⭐ Wer eine Übung mittendrin beendet, <b>behält seine Punkte</b>.",
+    "🎧 Diktat: Bei Wörtern, die gleich klingen (wahr und war), wird ein Satz dazu vorgelesen." ] },
   { v: "1.33.0", d: "11.12.2026", t: [
     "🔳 <b>QR-Code:</b> Die App kannst du jetzt auch per QR-Code weitergeben. Tippe auf der Startseite auf „🔳 QR-Code“ (oder ⚙️ → „App an andere schicken“). Das andere Handy scannt den Code einfach mit der Kamera.",
     "📱 Es gibt zwei Codes: einen für die <b>Android-App</b> und einen für den <b>Browser</b> – der klappt auf jedem Handy, auch auf dem iPhone." ] },
@@ -6275,7 +6304,7 @@ function qrSvg(key) { // weißer Rand (4 Felder), schwarze Felder als ein Pfad
 /* ======================= LERN-APP KLASSE 1–6 =======================
    Speicher: localStorage „lernapp_v1“ (alle Kinder), Bilder je Kind „lernapp_bilder_<id>“. */
 "use strict";
-const APP_VER = "1.33.0";
+const APP_VER = "1.34.0";
 const STORE = "lernapp_v1";
 
 /* ---------- Speicher ---------- */
@@ -6286,7 +6315,20 @@ function loadG() {
   o.data = o.data || {};
   o.set = Object.assign({ auto: true, sfx: true, voice: "", rate: 1, goal: 15, autosave: true, bkremind: true }, o.set || {});
   delete o.set.style; delete o.set.vmap; // Vorlese-Figuren gibt es seit 1.3 nicht mehr
+  if ((o.fix || 0) < 134) { try { fixOldTasks(o.data); } catch (e) {} o.fix = 134; }
   return o;
+}
+/* 1.34: gemerkte Wiederhol-Aufgaben, die zwei richtige Antworten hatten, durch die verbesserten ersetzen */
+function fixOldTasks(data) {
+  for (const d of Object.values(data)) for (const [k, r] of Object.entries((d && d.rev) || {})) {
+    if (!r.t) continue;
+    const w = k.slice(2), it = ALLW.find(x => x.w === w && String(r.t.vis).includes(x.e));
+    if (/^K:.*:5$/.test(k)) r.t.q = r.t.q.replace(/^sie ___/, "sie (viele) ___");
+    else if (/^W:/.test(k) && it) r.t = speakTask(it);
+    else if (/^P:/.test(k) && it) r.t = pluralTask(it, r.t.type === "speak");
+    else if (/^(LS|VL):/.test(k) || (/^B:/.test(k) && r.t.ot === "emoji")) delete r.t; // kommt beim nächsten Üben neu dazu
+    else if (/^D:/.test(k)) { r.t.alts = DIKTAT_AUCH[w]; if (DIKTAT_SATZ[w]) r.t.say = `${w}. ${DIKTAT_SATZ[w]}`; }
+  }
 }
 let G = loadG();
 function save() {
@@ -6511,13 +6553,14 @@ function stopListen() { if (MIC && DICT) DICT.stop(); MIC = null; }
 /* gesprochene Antworten prüfen */
 const normDe = s => String(s).toLowerCase().replace(/[.,!?;:"„“”'’…()]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
 const FILL = new Set("der die das den dem ein eine einen ist es sind zwei viele ich glaube äh ähm hm ja ok und the a an it is s this that".split(" "));
-function speechMatch(heard, answers) {
+function speechMatch(heard, answers, no = []) { // no = Wörter, die nicht gelten (Einzahl „Hund“, wenn „Hunde“ gefragt ist)
+  const NO = new Set(no.map(normDe));
   const h = normDe(heard), toks = h.split(" ").filter(w => !FILL.has(w));
   for (const a of answers) {
     const v = normDe(a);
     if (!v) continue;
     if ((" " + h + " ").includes(" " + v + " ")) return true;
-    if (!v.includes(" ")) { for (const w of toks) { const tol = v.length >= 9 ? 2 : v.length >= 4 ? 1 : 0; if (lev(w, v) <= tol) return true; } }
+    if (!v.includes(" ")) { for (const w of toks) { if (NO.has(w) && w !== v) continue; const tol = v.length >= 9 ? 2 : v.length >= 4 ? 1 : 0; if (lev(w, v) <= tol) return true; } }
     else if (lev(toks.join(" "), v) <= Math.floor(v.length / 6)) return true;
   }
   return false;
@@ -6540,16 +6583,17 @@ function wordsToInt(s) {
   return any ? total + cur : null;
 }
 function parseSpokenNum(text) {
-  let s = normDe(text).replace(/(\d)\s+(?=\d{3}\b)/g, "$1").replace(/(\d)\.(\d{3})/g, "$1$2");
-  const neg = /\bminus\b|^−|^-/.test(s);
-  const dm = s.match(/-?\d+(?:[.,]\d+)?/);
-  if (dm) { const n = Number(dm[0].replace(",", ".")); return neg && n > 0 ? -n : n; }
-  s = s.replace(/\bminus\b/g, "").replace(/\s+/g, "");
-  const [a, b] = s.split("komma");
-  const ia = wordsToInt(a || "");
+  // Ziffern: „2,5“, „-3“, „1.250“, „12 345“ (vor 1.34 gingen Komma und Minus verloren)
+  const z = String(text).toLowerCase().replace(/[−–]/g, "-").replace(/(\d)[\s.](?=\d{3}(?!\d))/g, "$1").replace(/(\d)\s*(?:,|komma)\s*(?=\d)/g, "$1.");
+  const neg = /\bminus\b/.test(z) || /(^|\s)-\s*\d/.test(z);
+  const dm = z.match(/\d+(?:\.\d+)?/);
+  if (dm) { const n = Number(dm[0]); return neg && n > 0 ? -n : n; }
+  let s = normDe(text);
+  const [a, b] = s.replace(/\bminus\b/g, "").split("komma");
+  const ia = wordsToInt((a || "").replace(/\s+/g, ""));
   if (ia === null) return null;
   let n = ia;
-  if (b) { const digs = [...b].length ? b : ""; const ib = wordsToInt(digs); if (ib !== null) n = Number(ia + "." + ib); }
+  if (b && b.trim()) { const ds = b.trim().split(/\s+/).map(wordsToInt); if (ds.every(x => x !== null)) n = Number(ia + "." + ds.join("")); } // „null fünf“ → 05
   return neg ? -n : n;
 }
 
@@ -7009,11 +7053,17 @@ function openSession(o) {
 }
 function closeSession() {
   stopSay(); stopListen(); hideFb();
+  if (SES && !SES.done && SES.xp > 0) { // mittendrin beendet (z. B. aus Versehen zurück): Punkte trotzdem behalten (1.34)
+    const d = D(), old = d.xp; d.xp += SES.xp; gainPoints(old, d.xp); save();
+    toast(`Übung beendet. Deine ${SES.xp} Punkte behältst du! ⭐`);
+  }
   SES = null; PADS = null;
   $("#ses").hidden = true; document.body.style.overflow = "";
   render();
 }
 const curT = () => SES.tasks[SES.i];
+/* Antworten untereinander statt nebeneinander, wenn der Platz für lange Wörter nicht reicht */
+const optLong = o => { const w = Math.max(...o.flatMap(x => String(x).split(/[\s-]/).map(y => y.length))); return o.some(x => String(x).length > 16) || w > (o.length === 3 ? 7 : 12); };
 
 function showTask() {
   let t = curT();
@@ -7027,7 +7077,7 @@ function showTask() {
   let body = "";
   if (t.type === "choice") {
     SES.opts = shuffle(t.opts);
-    const ot = t.ot || "word", long = ot === "word" && SES.opts.some(o => o.length > 16);
+    const ot = t.ot || "word", long = ot === "word" && optLong(SES.opts);
     body = `<div class="opts ${ot} n${SES.opts.length}${long ? " long" : ""}">${SES.opts.map((o, i) => `<button class="opt" data-opt="${i}">${fracHtml(esc(o))}</button>`).join("")}</div>`;
   } else if (t.type === "num") {
     const fn = t.neg ? "−" : t.dec ? "," : "";
@@ -7226,7 +7276,7 @@ function micSpeak(btn) {
   const t = curT();
   listen(btn, (text, alts) => {
     const h = $("#heard"); if (h) h.innerHTML = `Ich habe gehört: <b>${esc(text)}</b>`;
-    const ok = [text, ...(alts || [])].some(x => speechMatch(x, t.a));
+    const ok = [text, ...(alts || [])].some(x => speechMatch(x, t.a, t.no));
     if (ok) finish(true, `<div class="sub">Du hast gesagt: „${esc(text)}“</div>`);
     else wrong(`Hmm, ich habe „${esc(text)}“ verstanden. Versuch es nochmal!`);
   }, t.lang === "en" ? "en-US" : "de-DE");
@@ -7243,7 +7293,7 @@ function checkType() {
   if (SES.answered) return;
   const v = inp.value.trim();
   if (!v) return toast("Schreib zuerst das Wort.");
-  if (v === t.a) { inp.style.borderColor = "var(--ok)"; finish(true); return; }
+  if (v === t.a || (t.alts || []).includes(v)) { inp.style.borderColor = "var(--ok)"; finish(true); return; }
   const close = lev(v.toLowerCase(), t.a.toLowerCase());
   const hint = v.toLowerCase() === t.a.toLowerCase() ? "Fast! Achte auf groß und klein." : close <= 1 ? "Fast! Nur ein Buchstabe stimmt nicht." : "Hör nochmal genau hin!";
   if (SES.tries + 1 >= maxTries(t)) {
@@ -7259,6 +7309,7 @@ function nextTask() {
   showTask();
 }
 function showResult() {
+  SES.done = true;
   const d = D(), r = SES.n ? SES.ok / SES.n : 0, st = r >= 0.9 ? 3 : r >= 0.7 ? 2 : 1;
   d.bestStreak = Math.max(d.bestStreak || 0, SES.best);
   stopSay(); hideFb();
