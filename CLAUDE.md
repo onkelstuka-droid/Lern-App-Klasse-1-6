@@ -157,6 +157,8 @@ Wünsche (21.11.2026): Kinder Klasse 1–6; Buchstaben, Zahlen, Rechnen; mit dem
 - Übung mittendrin beendet → Punkte und Taler der Runde bleiben (`closeSession`, `SES.done`).
 - `optLong(opts)`: lange Antwort-Wörter untereinander. `fixOldTasks` (einmalig, `G.fix = 134`) ersetzt fehlerhafte gespeicherte Wiederhol-Aufgaben.
 
+- 1.34.1 (Foto vom Samsung: Hinweis „Neu in Version“ war höher als der Bildschirm, Knöpfe nicht erreichbar): `.modal-box` höchstens so hoch wie der Bildschirm, `.modal-msg` scrollt, Knöpfe bleiben sichtbar; `newsPopup` zeigt höchstens 3 Punkte. Fenster immer auch mit kleinem Bildschirm (360×560) und großer Handy-Schrift prüfen.
+
 ## Neue Fächer (1.21, `src/data2.js` + `src/units2.js`, im Build nach units.js)
 - Wunsch: „Erdkunde und so weiter – alles reinbauen, du entscheidest“. `AREAS.push` lesen 📚 (teal), engl 🇬🇧 (berry), welt 🌍 „Welt und Natur“ (leaf), form 📐 „Formen“ (indigo); `AREA`/`UNIT` werden danach ergänzt. Neue Farben in style.css (`--teal --berry --leaf --indigo`).
 - **Englisch** (35 Lektionen Kl. 1–6, ids `en_*`): Wortschatz `EN_WORDS` (Bild|englisch|deutsch|Kategorie|Alternativen, 12 Kategorien `EN_CATS` mit Klasse), Aufgaben `enTask` hear (englisch hören → Bild) / en2de / de2en / speak (Spracherkennung `lang:"en"` → `listen(…, "en-US")`, Ersatz de2en). Zahlen (`enNum`), Wochentage/Monate, Sätze und Grammatik `EN_Q` (hello, fragen, plural, be, have, simple, prep, past, prog, comp, will, dodoes, saetze) über `enQ` (Lücke ___/… → englische Antwort, „Was heißt „x“?“ → deutsch, mode toEn/toDe).

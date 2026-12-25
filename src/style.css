@@ -102,7 +102,7 @@ h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 19px; }
 .v-big { font-family: "Andika", "Fredoka", sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; margin: 8px 0; }
 .v-word { font-family: "Andika", "Fredoka", sans-serif; font-size: 36px; font-weight: 700; margin: 8px 0; line-height: 1.25; }
 .v-word b { color: var(--org); text-decoration: underline; text-decoration-thickness: 3px; }
-.v-emo { font-size: 92px; line-height: 1.1; margin: 6px 0; }
+.v-emo { font-size: 92px; line-height: 1.1; margin: 6px 0; overflow-wrap: anywhere; }
 .v-cap { font-size: 22px; font-weight: 600; color: var(--muted); }
 .qbox { display: inline-block; min-width: 1.1em; padding: 0 .12em; border: 3px dashed var(--sky); border-radius: 10px; color: var(--sky); line-height: 1.1; }
 .v-count { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 40px; margin: 8px 0; }
@@ -279,8 +279,13 @@ canvas.paint { width: 100%; height: 50vh; background: #fff; border-radius: 20px;
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* Frage-Fenster */
-.modal { position: fixed; inset: 0; z-index: 70; background: rgba(35, 50, 74, .45); display: grid; place-items: center; padding: 20px; animation: fadein .15s; }
-.modal-box { background: #fff; border-radius: 26px; padding: 20px; width: min(360px, 100%); text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.modal { position: fixed; inset: 0; z-index: 70; background: rgba(35, 50, 74, .45); display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(16px + env(safe-area-inset-bottom, 0px)); animation: fadein .15s; }
+.modal-box { background: #fff; border-radius: 26px; padding: 20px; width: min(360px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+/* 1.34.1: langer Text scrollt im Fenster, die Knöpfe bleiben immer sichtbar */
+.modal-box > * { flex: none; }
+.modal-box > .modal-msg { flex: 0 1 auto; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; }
+.news-pop { display: block; text-align: left; line-height: 1.35; }
+.news-pop span { display: block; margin-top: 8px; }
 .modal-msg { font-size: 22px; font-weight: 600; margin: 4px 0 8px; }
 .modal-msg small { font-size: 16px; font-weight: 500; color: var(--muted); }
 .modal .padbar { flex-wrap: nowrap; }

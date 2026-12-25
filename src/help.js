@@ -3,6 +3,8 @@
    BEI JEDER NEUEN VERSION: oben in CHANGELOG einen Eintrag ergänzen (kurze, einfache Sätze für Eltern/Kinder) und die GUIDE anpassen,
    wenn sich etwas ändert, das dort erklärt wird. Dann erscheint nach dem Update einmal der Hinweis „Neu in Version …“. */
 const CHANGELOG = [
+  { v: "1.34.1", d: "25.12.2026", t: [
+    "📱 <b>Fenster passen jetzt auf jedes Handy:</b> Auf manchen Handys waren die Knöpfe unten nicht zu sehen und man kam nicht weiter. Jetzt bleiben die Knöpfe immer sichtbar, langer Text lässt sich mit dem Finger schieben." ] },
   { v: "1.34.0", d: "24.12.2026", t: [
     "🔍 <b>Große Durchsicht:</b> Alle 227 Lektionen und die Spiele wurden geprüft und Fehler behoben.",
     "🕐 Bei „Zusammen spielen“ (bunt gemischt) und bei „Wahr oder falsch“ sieht man bei Uhr-Aufgaben jetzt auch die <b>Uhr</b>. Vorher fehlte das Bild.",
@@ -147,7 +149,7 @@ function newsPopup(tries = 0) {
   if (SES || GAME || document.querySelector(".modal")) { if (tries < 20) setTimeout(() => newsPopup(tries + 1), 15000); return; }
   newsMark();
   const c = CHANGELOG[0];
-  ask(`🆕 <b>Neu in Version ${APP_VER}</b><br><small>${c.t.map(x => "• " + x).join("<br>")}</small>`, "Alles ansehen", "Später", "🎉")
+  ask(`🆕 <b>Neu in Version ${APP_VER}</b><small class="news-pop">${c.t.slice(0, 3).map(x => `<span>${x}</span>`).join("")}${c.t.length > 3 ? `<span>… und noch mehr</span>` : ""}</small>`, "Alles ansehen", "Okay", "🎉")
     .then(ok => { if (ok) go({ v: "news" }); });
 }
 setTimeout(newsPopup, 3000);
